@@ -96,30 +96,32 @@ fn layout_node(node, x, y, width, height, output) {
             child_height = height
             child_x = x
             child_y = y
-        } else if direction == "row" {
-            requested = numeric(node_field(child, "width", none), -1)
-            if requested >= 0 {
-                child_width = requested
-            } else {
-                if node_field(child, "grow", false) == true or node_type(child) == "spacer" or fills_available(child) { child_width = remaining }
-                else { child_width = 120 }
-            }
-            child_height = numeric(node_field(child, "height", none), height)
-            child_x = x + cursor
-            child_y = y
-            cursor += child_width
         } else {
-            requested = numeric(node_field(child, "height", none), -1)
-            if requested >= 0 {
-                child_height = requested
+            if direction == "row" {
+                requested = numeric(node_field(child, "width", none), -1)
+                if requested >= 0 {
+                    child_width = requested
+                } else {
+                    if node_field(child, "grow", false) == true or node_type(child) == "spacer" or fills_available(child) { child_width = remaining }
+                    else { child_width = 120 }
+                }
+                child_height = numeric(node_field(child, "height", none), height)
+                child_x = x + cursor
+                child_y = y
+                cursor += child_width
             } else {
-                if node_field(child, "grow", false) == true or node_type(child) == "spacer" or fills_available(child) { child_height = remaining }
-                else { child_height = 36 }
+                requested = numeric(node_field(child, "height", none), -1)
+                if requested >= 0 {
+                    child_height = requested
+                } else {
+                    if node_field(child, "grow", false) == true or node_type(child) == "spacer" or fills_available(child) { child_height = remaining }
+                    else { child_height = 36 }
+                }
+                child_width = numeric(node_field(child, "width", none), width)
+                child_x = x
+                child_y = y + cursor
+                cursor += child_height
             }
-            child_width = numeric(node_field(child, "width", none), width)
-            child_x = x
-            child_y = y + cursor
-            cursor += child_height
         }
         array_push(output, node_id(child))
         array_push(output, child_x)
