@@ -126,8 +126,7 @@ fn layout(root, width, height) {
 }
 
 fn contains(rect, px, py) {
-    return px >= rect.x and py >= rect.y and
-        px < rect.x + rect.width and py < rect.y + rect.height
+    return px >= rect.x and py >= rect.y and px < rect.x + rect.width and py < rect.y + rect.height
 }
 
 fn hit_test_deep(rect, px, py, found) {
