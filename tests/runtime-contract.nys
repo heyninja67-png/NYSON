@@ -1,0 +1,15 @@
+// Contract tests to be run by the future Stage 0 Nyson VM.
+use std.core as core
+use std.text as text
+use std.collections as collections
+
+core.assert_equal(text.length("Nyson"), 5, "Text length")
+core.assert_equal(text.at("Nyson", 0), "N", "Text indexing")
+
+let values = []
+collections.push(values, "primeiro")
+collections.push(values, "segundo")
+core.assert_equal(collections.length(values), 2, "Collection length")
+core.assert_equal(collections.get({nome: "Nyson"}, "nome", ""), "Nyson", "Map get")
+
+say "runtime-contract: OK"
