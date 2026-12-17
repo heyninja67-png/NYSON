@@ -30,11 +30,11 @@ Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML para implement
 - A análise semântica inicial valida nomes duplicados de estado/evento, inicializadores de state e referências de eventos em listeners.
 - `src/runtime/v3_worlds.nys` cria instâncias de world, inicializa valores/states, permite atualizar state e enfileira entregas para listeners declarados. O CI testa esse núcleo.
 - O dispatcher ainda não executa os corpos dos listeners nem chama intrinsics Android; isso permanece pendente.
-- `src/compiler/v3_modules.nys` resolve dependências em ordem topológica e retorna os ASTs nessa ordem. O CI analisa os arquivos reais `apps/studio/app.nys`, `platform.nys` e `view_tree.nys` e verifica a ordem de dependência.
-- Essa validação comprova parsing e resolução de módulos; não executa worlds, estados, listeners ou a interface Android.
+- `src/compiler/v3_modules.nys` resolve dependências em ordem topológica e retorna os ASTs nessa ordem. O CI analisa os 13 arquivos reais de `apps/studio/*.nys` e verifica a ordem de dependência de `app.nys`, `platform.nys` e `view_tree.nys`.
+- Essa validação comprova parsing dos fontes e resolução do grafo direto do app; não compila nem executa a aplicação Studio completa.
 - O frontend ampliado em `src/v3/compiler/*` está escrito em Nyson, mas ainda não está integrado ao Stage 0. Ele é distinto do subconjunto executável `src/compiler/v3_*`.
 - A gramática/semântica ainda não está completa: faltam resolução e vinculação de símbolos entre módulos, AST completa de campos e declarations, verificação de tipos/efeitos e integração executável dos recursos de worlds/state/events.
-- O runtime de worlds, estados e eventos 0.3 não está pronto.
+- O runtime de worlds está em estágio inicial: cria instâncias, inicializa/atualiza state e enfileira entregas com o AST do listener. A execução dos corpos dos listeners, integração de intrinsics e runtime reativo completo ainda faltam.
 - O contrato Android em `apps/studio/platform.nys` é uma especificação, não uma API executável.
 - O modelo do produto está em `apps/studio/studio.nys`.
 - Não existe APK nativo do Nyson Studio neste momento.
