@@ -54,11 +54,12 @@ jobs:
       - name: Package Nyson runtime and Nyson source modules as APK assets
         run: |
           ASSETS="apps/studio/android/app/src/main/assets"
-          mkdir -p "$ASSETS/runtime/arm64-v8a" "$ASSETS/runtime/x86_64"
+          mkdir -p "apps/studio/android/app/src/main/jniLibs/arm64-v8a" "apps/studio/android/app/src/main/jniLibs/x86_64"
           mkdir -p "$ASSETS/src/compiler" "$ASSETS/src/runtime" "$ASSETS/src/stdlib"
           mkdir -p "$ASSETS/apps/studio"
-          cp build/nyson-arm64 "$ASSETS/runtime/arm64-v8a/nyson"
-          cp build/nyson-x86_64 "$ASSETS/runtime/x86_64/nyson"
+          cp build/nyson-arm64 "apps/studio/android/app/src/main/jniLibs/arm64-v8a/libnyson.so"
+          cp build/nyson-x86_64 "apps/studio/android/app/src/main/jniLibs/x86_64/libnyson.so"
+          chmod 755 apps/studio/android/app/src/main/jniLibs/*/libnyson.so
           cp -R src/compiler/. "$ASSETS/src/compiler/"
           cp -R src/runtime/. "$ASSETS/src/runtime/"
           cp -R src/stdlib/. "$ASSETS/src/stdlib/"
