@@ -18,6 +18,7 @@ grep -q 'FS_LIST' build/studio-host-protocol.log
 grep -q 'main.nys' build/studio-host-protocol.log
 grep -q 'FS_READ' build/studio-host-protocol.log
 grep -q 'FS_WRITE' build/studio-host-protocol.log
+grep -q 'FS_CREATE' build/studio-host-protocol.log
 grep -q 'untitled.nys' build/studio-host-protocol.log
 grep -q 'Arquivo salvo' build/studio-host-protocol.log
 
