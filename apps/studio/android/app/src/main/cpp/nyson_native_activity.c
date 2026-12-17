@@ -186,9 +186,14 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN){
   int k=AKeyEvent_getKeyCode(e),meta=AKeyEvent_getMetaState(e),cp=key_unicode(h,e);
   const char*key="OTHER";char raw[8]={0},escaped[32],payload[256];
-  if(k==AKEYCODE_DEL)key="BACKSPACE";
+  if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Z)key="UNDO";
+  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Y)key="REDO";
+  else if(k==AKEYCODE_DEL)key="BACKSPACE";
+  else if(k==AKEYCODE_FORWARD_DEL)key="DELETE";
   else if(k==AKEYCODE_DPAD_LEFT)key="LEFT";
   else if(k==AKEYCODE_DPAD_RIGHT)key="RIGHT";
+  else if(k==AKEYCODE_MOVE_HOME)key="HOME";
+  else if(k==AKEYCODE_MOVE_END)key="END";
   else if(k==AKEYCODE_ENTER){key="TEXT";safe_copy(raw,sizeof(raw),"\n");}
   else if(k==AKEYCODE_TAB){key="TEXT";safe_copy(raw,sizeof(raw),"    ");}
   else if(cp>0){
@@ -199,7 +204,7 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
     else{raw[0]=(char)(0xF0|(cp>>18));raw[1]=(char)(0x80|((cp>>12)&0x3F));raw[2]=(char)(0x80|((cp>>6)&0x3F));raw[3]=(char)(0x80|(cp&0x3F));}
   }else return 0;
   json_escape(raw,escaped,sizeof(escaped));
-  snprintf(payload,sizeof(payload),"{\"key\":\"%s\",\"text\":\"%s\",\"shift\":%s}",key,escaped,(meta&AMETA_SHIFT_ON)?"true":"false");
+  snprintf(payload,sizeof(payload),"{\"key\":\"%s\",\"text\":\"%s\",\"shift\":%s,\"ctrl\":%s}",key,escaped,(meta&AMETA_SHIFT_ON)?"true":"false",(meta&AMETA_CTRL_ON)?"true":"false");
   send_event(h,"EditorKeyPressed",payload);
   return 1;
  }
