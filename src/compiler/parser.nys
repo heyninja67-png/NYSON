@@ -47,6 +47,16 @@ fn parse_program(parser) {
 }
 
 fn parse_statement(parser) {
+    if match(parser, ["MODULE"]) {
+        let name = expect(parser, "IDENTIFIER", "Esperado nome do módulo").value
+        while check(parser, ".") {
+            advance(parser)
+            name = name + "." + expect(parser, "IDENTIFIER", "Esperado parte do módulo").value
+        }
+        match(parser, [";"])
+        return node("MODULE", name, [])
+    }
+
     if match(parser, ["USE"]) {
         let module_name = expect(parser, "IDENTIFIER", "Esperado nome do módulo").value
         while check(parser, ".") {
