@@ -42,7 +42,6 @@ world NysonStudioApplication {
     state commandQuery: Text = ""
     state viewportWidth: Count = 1280
     state viewportHeight: Count = 720
-    state viewRoot: Any = none
     state viewLayout: List<Any> = []
     state editorRect: List<Any> = [0, 0, 0, 0]
 
@@ -73,10 +72,9 @@ world NysonStudioApplication {
     event StudioUiAction { action: Text, value: Text, number: Count }
 
     listen ApplicationStarted {
-        viewRoot = view.NysonStudioViewTree.root
-        viewLayout = renderer.layout(viewRoot, viewportWidth, viewportHeight)
+        viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
         editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
-        platform.ui_render_tree(viewRoot)
+        platform.ui_render_tree(view.NysonStudioViewTree.root)
         platform.ui_render_layout(viewLayout)
         started = true
         status = "Nyson Studio iniciado"
@@ -92,7 +90,7 @@ world NysonStudioApplication {
     listen ApplicationResumed {
         resumed = true
         when started {
-            viewLayout = renderer.layout(viewRoot, viewportWidth, viewportHeight)
+            viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
             editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
             platform.ui_render_tree(viewRoot)
             platform.ui_render_layout(viewLayout)
