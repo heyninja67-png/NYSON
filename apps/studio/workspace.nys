@@ -6,9 +6,9 @@ module nyson.studio.workspace
 fn file_path_at(files, target_index) {
     var index = 0
     var selected_path = ""
-    for each file in files {
+    while index < len(files) {
         if index == target_index {
-            selected_path = file.path
+            selected_path = files[index].path
         }
         index += 1
     }
