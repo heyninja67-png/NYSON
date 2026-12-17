@@ -135,7 +135,7 @@ fn visit_statements(statements, state) {
             }
         }
         visit_statements(statement.children, state)
-        visit_statements(statement.else_children, state)
+        if native.map_has(statement, "else_children") { visit_statements(statement.else_children, state) }
     }
 }
 
