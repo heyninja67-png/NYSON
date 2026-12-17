@@ -32,7 +32,9 @@ let sources = [
     {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")}
 ]
 
+say "Before Studio module graph"
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
+say "After Studio module graph"
 core.assert_equal(graph.order.length, 12, "Resolves all linked Studio modules")
 core.assert_equal(graph.programs.length, 12, "Returns all linked Studio dependency ASTs")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform dependency first")
@@ -44,7 +46,9 @@ core.assert_equal(collections.contains(graph.order, "nyson.studio.workspace"), t
 core.assert_equal(collections.contains(graph.order, "std.collections"), true, "Links the Nyson collections standard library")
 
 let app_program = graph.programs[graph.programs.length - 1]
+say "Before Studio world instance"
 let studio_instance = worlds.create_instance(app_program, "NysonStudioApplication")
+say "After Studio world instance"
 core.assert_equal(worlds.get_state(studio_instance, "started"), false, "Initializes actual Studio started state")
 core.assert_equal(worlds.get_state(studio_instance, "status"), "Inicializando Nyson Studio", "Initializes actual Studio status")
 core.assert_equal(studio_instance.events[0], "ApplicationStarted", "Registers actual Studio lifecycle event")
@@ -53,7 +57,9 @@ core.assert_equal(startup_deliveries, 1, "Queues actual Studio startup listener"
 core.assert_equal(worlds.take_next(studio_instance).event, "ApplicationStarted", "Delivers actual Studio startup event")
 
 let view_program = graph.programs[1]
+say "Before Studio view instance"
 let view_instance = worlds.create_instance(view_program, "NysonStudioViewTree")
+say "After Studio view instance"
 core.assert_equal(view_instance.values[0].name, "root", "Loads actual Studio view tree value")
 core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarative UI tree object")
 core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
