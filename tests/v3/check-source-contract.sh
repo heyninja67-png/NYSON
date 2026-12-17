@@ -13,6 +13,7 @@ frontend="$root/src/v3/compiler/frontend.nys"
 workspace="$root/apps/studio/workspace.nys"
 shell="$root/apps/studio/shell.nys"
 theme="$root/apps/studio/theme.nys"
+viewtree="$root/apps/studio/view_tree.nys"
 
 require_pattern() {
   local file="$1"
@@ -78,6 +79,12 @@ require_pattern "$shell" "SettingsToggled" "Studio settings state"
 require_pattern "$theme" "world NysonStudioTheme" "Studio theme model"
 require_pattern "$theme" "colorBackground" "Studio background token"
 require_pattern "$theme" "fontCode" "Studio code font token"
+
+require_pattern "$viewtree" "world NysonStudioViewTree" "declarative Studio view tree"
+require_pattern "$viewtree" "id: \"application-shell\"" "Studio application shell layout"
+require_pattern "$viewtree" "id: \"source-editor\"" "Nyson source editor view"
+require_pattern "$viewtree" "id: \"integrated-console\"" "integrated Studio console view"
+require_pattern "$viewtree" "action: \"run-project\"" "Studio run action"
 
 echo "Nyson 0.3 source-contract checks: PASS"
 echo "Note: these are source integrity checks, not executable parser conformance tests."
