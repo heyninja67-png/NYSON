@@ -76,7 +76,15 @@ fn visit_expression(expression, state) {
 }
 
 fn visit_statements(statements, state) {
+    let declared_names = []
     for each statement in statements {
+        if statement.expression != null and statement.expression.kind == "DECLARE" {
+            if collections.contains(declared_names, statement.expression.name) {
+                fail(state, "Declaração local duplicada: " + statement.expression.name)
+            } else {
+                collections.push(declared_names, statement.expression.name)
+            }
+        }
         visit_expression(statement.expression, state)
         visit_expression(statement.condition, state)
         visit_statements(statement.children, state)
