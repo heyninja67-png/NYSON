@@ -391,7 +391,6 @@ fn parse_payload(source) {
 }
 
 let sources = [
-    {source: io.read_text("src/stdlib/collections.nys")},
     {source: io.read_text("apps/studio/app.nys")},
     {source: io.read_text("apps/studio/platform.nys")},
     {source: io.read_text("apps/studio/view_tree.nys")},
