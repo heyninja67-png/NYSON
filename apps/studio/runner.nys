@@ -129,6 +129,7 @@ let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplic
 worlds.dispatch_event(studio, "ApplicationStarted", {})
 worlds.execute_next(studio)
 drain_platform_effects(studio)
+io.write_line("READY")
 
 var running = true
 var line = ""
