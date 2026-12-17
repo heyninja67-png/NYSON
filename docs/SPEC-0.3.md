@@ -1,6 +1,6 @@
 # Nyson 0.3 — Especificação de linguagem
 
-**Estado:** proposta normativa e implementação inicial do frontend. O frontend ainda não está integrado ao runtime/CI Stage 0.
+**Estado:** proposta normativa com um subconjunto executável de lexer/parser/análise semântica/IR/VM em `src/compiler/v3_*`, integrado aos testes do Stage 0. O frontend ampliado em `src/v3/compiler/*`, o runtime reativo completo e o bytecode 0.3 ainda não estão integrados.
 
 Nyson 0.3 é reativa: mundos possuem estado, fluxos executam trabalho suspensível e ouvintes recebem eventos tipados.
 
@@ -101,12 +101,14 @@ Nyson 0.3 é uma ruptura de linguagem. A sintaxe 0.2 não será reinterpretada s
 - [x] Modelo conceitual e gramática inicial.
 - [x] Primeiro lexer 0.3 em Nyson.\n- [x] Modelo compartilhado de tokens/AST e pontos de entrada do frontend em Nyson (ainda sem execução validada).
 - [x] Parser ampliado em fonte Nyson para módulos/imports, records, procedures, intrinsics e expressões postfix.
-- [ ] Testes executáveis do frontend 0.3.
+- [x] Testes executáveis do subconjunto Stage 0 (lexer, parser, semântica inicial, IR, VM e pipeline), incluindo funções parametrizadas, `if/else` e `while`.
+- [ ] Integração e testes do frontend ampliado em `src/v3/compiler/*`.
 - [ ] Diagnósticos estruturados e recuperação de erros.
 - [ ] Verificador de tipos e efeitos.
 - [ ] Runtime de mundos, estados e eventos.
 - [ ] Bytecode 0.3 e verificador.
-- [ ] Integração com Stage 0 e CI.
+- [x] Integração do subconjunto executável `src/compiler/v3_*` com Stage 0 e CI.
+- [ ] Integração do frontend ampliado e do bytecode/runtime 0.3 completos.
 - [ ] Bootstrap self-hosted comprovado.
 
 Não anuncie itens pendentes como recursos prontos.
