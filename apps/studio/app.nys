@@ -26,6 +26,7 @@ world NysonStudioApplication {
     state projectFiles: List<Any> = []
     state activeFile: Text = ""
     state editorBuffer: Text = ""
+    state consoleOutput: Text = "A saída do compilador aparecerá aqui."
     state cursorOffset: Count = 0
     state selectionAnchor: Count = 0
     state selectionStart: Count = 0
@@ -56,6 +57,8 @@ world NysonStudioApplication {
     event EditorContentChanged { contents: Text }
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
+    event CompilerBuildCompleted { success: Bool, output: Text }
+    event CompilerExecutionCompleted { success: Bool, output: Text }
     event NewFileRequested {}
     event SaveRequested {}
     event ApplicationStatusChanged { message: Text }
@@ -69,6 +72,7 @@ world NysonStudioApplication {
         platform.ui_set_binding("status", status)
         platform.ui_set_binding("projectName", projectName)
         platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("consoleOutput", consoleOutput)
         platform.ui_set_binding("projectFiles", projectFiles)
         platform.ui_set_binding("activeFile", activeFile)
         platform.ui_set_binding("dirty", dirty)
@@ -83,6 +87,7 @@ world NysonStudioApplication {
             platform.ui_set_binding("projectName", projectName)
             platform.ui_set_binding("projectFiles", projectFiles)
             platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("consoleOutput", consoleOutput)
             platform.ui_set_binding("activeFile", activeFile)
             platform.ui_set_binding("dirty", dirty)
         }
@@ -98,6 +103,28 @@ world NysonStudioApplication {
             viewportHeight = viewport.height
             platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
         }
+    }
+
+    listen CompilerBuildCompleted as built {
+        when built.success {
+            status = "Build concluído"
+        } otherwise {
+            status = "Falha no build"
+        }
+        consoleOutput = built.output
+        platform.ui_set_binding("consoleOutput", consoleOutput)
+        platform.ui_set_binding("status", status)
+    }
+
+    listen CompilerExecutionCompleted as executed {
+        when executed.success {
+            status = "Execução concluída"
+        } otherwise {
+            status = "Falha na execução"
+        }
+        consoleOutput = executed.output
+        platform.ui_set_binding("consoleOutput", consoleOutput)
+        platform.ui_set_binding("status", status)
     }
 
     listen ApplicationStatusChanged as changed {
@@ -258,6 +285,8 @@ world NysonStudioApplication {
             searchVisible = true
             platform.ui_set_visibility("project-explorer", false)
             platform.ui_set_visibility("search-panel", true)
+        } otherwise when action.action == "compiler.run" or action.action == "compiler.build" or action.action == "compiler.check" {
+            emit StudioActionRequested(action.action)
         } otherwise when action.action == "panel-extensions" {
             status = "Extensões ainda não disponíveis"
             platform.ui_set_binding("status", status)
@@ -302,9 +331,14 @@ world NysonStudioApplication {
         } otherwise when action.id == "editor.find" {
             searchVisible = true
             platform.ui_set_visibility("search-panel", true)
-        } otherwise when action.id == "compiler.check" or action.id == "compiler.run" or action.id == "compiler.build" {
-            status = "Compilador Nyson 0.3 ainda não está integrado ao runtime"
+        } otherwise when action.id == "compiler.check" or action.id == "compiler.build" {
+            status = "Compilando projeto Nyson..."
             platform.ui_set_binding("status", status)
+            platform.compiler_build(editorBuffer)
+        } otherwise when action.id == "compiler.run" {
+            status = "Compilando e executando Nyson..."
+            platform.ui_set_binding("status", status)
+            platform.compiler_run(editorBuffer)
         }
     }
 }
