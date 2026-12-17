@@ -1,0 +1,17 @@
+module std.core
+
+fn type_of(value) {
+    return nyson.type_of(value)
+}
+
+fn assert(condition, message) {
+    if not condition {
+        fail(message)
+    }
+}
+
+fn assert_equal(actual, expected, message) {
+    if actual != expected {
+        fail(message + " | esperado: " + text.to_string(expected) + " | recebido: " + text.to_string(actual))
+    }
+}
