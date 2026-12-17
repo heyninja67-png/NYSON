@@ -43,7 +43,7 @@ world NysonStudioApplication {
     event ProjectDirectorySelected { path: Text }
     event ProjectFilesListed { path: Text, files: List<Any> }
     event FileContentsLoaded { path: Text, contents: Text }
-    event FileWriteCompleted { path: Text, success: Bool }
+    event FileWriteCompleted { path: Text, contents: Text, success: Bool }
     event FileSelected { path: Text }
     event EditorContentChanged { contents: Text }
     event NewFileRequested {}
@@ -170,7 +170,7 @@ world NysonStudioApplication {
     listen FileWriteCompleted as completed {
         when completed.path == activeFile {
             when completed.success {
-                savedBuffer = editorBuffer
+                savedBuffer = completed.contents
                 status = "Arquivo salvo"
                 platform.ui_set_binding("dirty", dirty)
                 platform.ui_set_binding("status", status)
