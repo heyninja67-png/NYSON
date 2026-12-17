@@ -29,6 +29,9 @@ let records_source = "record StudioCommand { id: Text } world Commands { value r
 let records_program = parser.parse(lexer.tokenize(records_source))
 let commands_instance = worlds.create_instance(records_program, "Commands")
 core.assert_equal(commands_instance.values[0].name, "registry", "Keeps world record-list value")
-core.assert_equal(collections.get(commands_instance.values[0].value[0], "id", ""), "project.open", "Initializes record constructor fields")
+core.assert_equal(commands_instance.values[0].value[0].kind, "RECORD", "Preserves record value kind")
+core.assert_equal(commands_instance.values[0].value[0].type, "StudioCommand", "Keeps record constructor type")
+core.assert_equal(commands_instance.values[0].value[0].fields[0].name, "id", "Keeps record field name")
+core.assert_equal(commands_instance.values[0].value[0].fields[0].value, "project.open", "Initializes record constructor fields")
 
 say "Nyson 0.3 world instance and event queue: OK"
