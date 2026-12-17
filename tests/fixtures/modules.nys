@@ -1,0 +1,2 @@
+use std.text as text
+say text.length("Nyson")
