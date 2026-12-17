@@ -16,6 +16,7 @@ use nyson.studio.ui_runtime as ui_runtime
 use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
+use std.collections as collections
 
 world NysonStudioApplication {
     state started: Bool = false
@@ -36,6 +37,8 @@ world NysonStudioApplication {
     state redoBuffer: Text = ""
     state undoAvailable: Bool = false
     state redoAvailable: Bool = false
+    state undoStack: List<Text> = []
+    state redoStack: List<Text> = []
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
@@ -193,6 +196,8 @@ world NysonStudioApplication {
             savedBuffer = loaded.contents
             undoBuffer = ""
             redoBuffer = ""
+            undoStack = []
+            redoStack = []
             undoAvailable = false
             redoAvailable = false
             cursorOffset = 0
@@ -236,21 +241,23 @@ world NysonStudioApplication {
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
-            when key.key == "UNDO" and undoAvailable {
-                redoBuffer = editorBuffer
-                editorBuffer = undoBuffer
-                undoAvailable = false
+            when key.key == "UNDO" and collections.length(undoStack) > 0 {
+                collections.push(redoStack, editorBuffer)
+                editorBuffer = undoStack[collections.length(undoStack) - 1]
+                undoStack = collections.slice(undoStack, 0, collections.length(undoStack) - 1)
+                undoAvailable = collections.length(undoStack) > 0
                 redoAvailable = true
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-            } otherwise when key.key == "REDO" and redoAvailable {
-                undoBuffer = editorBuffer
-                editorBuffer = redoBuffer
-                undoAvailable = true
-                redoAvailable = false
+            } otherwise when key.key == "REDO" and collections.length(redoStack) > 0 {
+                collections.push(undoStack, editorBuffer)
+                editorBuffer = redoStack[collections.length(redoStack) - 1]
+                redoStack = collections.slice(redoStack, 0, collections.length(redoStack) - 1)
+                undoAvailable = collections.length(undoStack) > 0
+                redoAvailable = collections.length(redoStack) > 0
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
@@ -379,6 +386,8 @@ world NysonStudioApplication {
         }
 
         when changed and key.key != "UNDO" and key.key != "REDO" {
+            collections.push(undoStack, beforeEdit)
+            redoStack = []
             undoBuffer = beforeEdit
             undoAvailable = true
             redoAvailable = false
@@ -500,6 +509,8 @@ world NysonStudioApplication {
             savedBuffer = ""
             undoBuffer = ""
             redoBuffer = ""
+            undoStack = []
+            redoStack = []
             undoAvailable = false
             redoAvailable = false
             cursorOffset = 0
