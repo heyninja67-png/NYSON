@@ -19,12 +19,10 @@ Um `world` é a unidade de composição e execução. Contém valores, estados, 
 
     world Contador {
         state total: Count = 0
-
         flow incrementar(passo: Count) -> Count {
             total += passo
             yield total
         }
-
         listen app.started {
             incrementar(1)
         }
@@ -32,39 +30,35 @@ Um `world` é a unidade de composição e execução. Contém valores, estados, 
 
 Um mundo não é uma classe: é uma instância isolada de estado e processamento de eventos.
 
-## Declarações de aplicação
+## Declarações
 
+- `module caminho.nome`: declara o módulo.
+- `use caminho.nome as apelido`: importa outro módulo.
+- `world Nome { ... }`: unidade de composição reativa.
 - `value nome = expressão`: valor imutável.
 - `state nome: Tipo = expressão`: estado mutável do mundo.
 - `derive nome: Tipo <- expressão`: valor derivado.
 - `flow nome(parâmetros) -> Tipo { ... }`: operação suspensível.
+- `proc nome(parâmetros) -> Tipo { ... }`: procedimento síncrono.
+- `record Nome { campo: Tipo }`: tipo composto.
+- `intrinsic nome(parâmetros) -> Tipo`: contrato de operação fornecida pelo host mínimo.
 - `listen Evento as nome { ... }`: inscrição em evento tipado.
 - `event Nome { campo: Tipo }`: declaração de payload.
 - `emit Nome(argumentos)`: publicação de evento.
-- `yield expressão`: conclusão de um fluxo.
-- `await expressão`: suspensão até outro fluxo concluir.
-- `spawn expressão`: inicia tarefa filha estruturada.
-- `when condição { ... } otherwise { ... }`: seleção condicional.
 - `grant capacidade`: declara efeito externo exigido.
 
-## Linguagem de implementação do compilador
+## Instruções e expressões
 
-O compilador também é escrito em Nyson. Para permitir ferramentas determinísticas sem transformar tudo em tarefas assíncronas, a linguagem define:
-
-- `proc nome(args) -> Tipo { ... }`: procedimento puro e síncrono.
-- `record Nome { campo: Tipo }`: tipo composto imutável por padrão.
-- `intrinsic nome(args) -> Tipo`: contrato de operação fornecida pelo pequeno host nativo.
-- `var nome: Tipo = expressão`: variável local mutável em um bloco.
-- `return expressão`: retorno de procedimento.
-- `while condição { ... }` e `break`: controle interno do compilador.
-- `if condição { ... } else { ... }`: seleção em procedimentos.
-- Listas com `[]`, chamadas `f(a)`, acesso `valor.campo` e indexação `lista[n]`.
-
-Essas construções são parte da linguagem Nyson, não uma linguagem externa. Intrinsics são a fronteira pequena e explícita entre o bytecode e o host Stage 0.
+- `yield expressão`, `await expressão`, `spawn expressão`.
+- `when condição { ... } otherwise { ... }`.
+- `if condição { ... } else { ... }`, `while condição { ... }`, `break`.
+- `var nome: Tipo = expressão`, `return expressão`.
+- Listas `[a, b]`, chamadas `função(a)`, acesso `valor.campo` e indexação `lista[n]`.
+- Operadores aritméticos, comparativos e lógicos; atribuição `=`, `+=`, `-=`, `*=`, `/=`.
 
 ## Tipos
 
-`Bool`, `Count`, `Number`, `Text`, `Bytes`, `Unit`, `Never`, `List<T>`, `Map<K,V>`, `Option<T>`, `Result<T,E>) e `Flow<T>`. Count é inteiro não negativo.
+`Bool`, `Count`, `Number`, `Text`, `Bytes`, `Unit`, `Never`, `List<T>`, `Map<K,V>`, `Option<T>`, `Result<T,E>` e `Flow<T>`. Count é inteiro não negativo.
 
 ## Estado transacional
 
@@ -81,20 +75,22 @@ A política do processo pode negar uma capacidade declarada.
 
 ## Gramática de alto nível
 
-    world      := "world" Identifier "{" member* "}"
-    member     := value | state | derive | flow | listener | event | grant | proc | record | intrinsic
-    value      := "value" Identifier "=" expression
-    state      := "state" Identifier ":" Type "=" expression
-    derive     := "derive" Identifier ":" Type "<-" expression
-    flow       := "flow" Identifier "(" parameters? ")" returnType block
-    listener   := "listen" Identifier ("as" Identifier)? block
-    event      := "event" Identifier "{" field* "}"
-    proc       := "proc" Identifier "(" parameters? ")" returnType block
-    record     := "record" Identifier "{" field* "}"
-    intrinsic  := "intrinsic" Identifier "(" parameters? ")" returnType
-    statement  := emit | yield | await | spawn | when | declaration | assignment | expression
+    compilation_unit := module_decl? import_decl* declaration* EOF
+    module_decl      := "module" qualified_name
+    import_decl      := "use" qualified_name ("as" Identifier)?
+    declaration      := world | proc | record | intrinsic
+                      | event | value | state | derive | flow
+    world            := "world" Identifier block
+    proc             := "proc" Identifier parameters return_type? block
+    record           := "record" Identifier fields
+    intrinsic        := "intrinsic" Identifier parameters return_type?
+    event            := "event" Identifier fields
+    flow             := "flow" Identifier parameters return_type? block
+    listener         := "listen" qualified_name ("as" Identifier)? block
+    expression       := primary postfix* (operator expression)*
+    postfix          := call | member_access | index_access
 
-A gramática completa será fechada junto com o parser. O frontend em `src/v3/compiler` é uma implementação inicial, ainda não integrada ao Stage 0.
+A implementação do parser está em `src/v3/compiler/parser.nys`. Ela agora contém caminhos para módulos/imports, records, procedures, intrinsics, chamadas, acesso a propriedades, indexação, listas e atribuições. Isso é implementação-fonte, ainda não uma garantia de compilação: o frontend 0.3 ainda não é executado pelo Stage 0 e precisa de testes próprios antes de ser considerado validado.
 
 ## Compatibilidade
 
@@ -104,8 +100,9 @@ Nyson 0.3 é uma ruptura de linguagem. A sintaxe 0.2 não será reinterpretada s
 
 - [x] Modelo conceitual e gramática inicial.
 - [x] Primeiro lexer 0.3 em Nyson.
-- [x] Primeiro parser 0.3 em Nyson.
-- [ ] Testes executáveis do frontend.
+- [x] Parser ampliado em fonte Nyson para módulos/imports, records, procedures, intrinsics e expressões postfix.
+- [ ] Testes executáveis do frontend 0.3.
+- [ ] Diagnósticos estruturados e recuperação de erros.
 - [ ] Verificador de tipos e efeitos.
 - [ ] Runtime de mundos, estados e eventos.
 - [ ] Bytecode 0.3 e verificador.
