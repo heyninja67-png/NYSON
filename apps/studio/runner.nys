@@ -333,7 +333,9 @@ fn emit_draw_node(node, studio, layouts) {
 }
 
 fn emit_draw_frame(studio) {
-    let root = worlds.get_state(studio, "viewRoot")
+    let view_import = worlds.find_import(studio, "view")
+    let view_world = object_field(view_import.value, "NysonStudioViewTree", null)
+    let root = object_field(view_world, "root", null)
     let layouts = worlds.get_state(studio, "viewLayout")
     io.write_line("FRAME_BEGIN")
     emit_draw_node(root, studio, layouts)
