@@ -55,6 +55,8 @@ fn drain_platform_effects(studio) {
             io.write_line("VISIBILITY\t" + effect.args[0] + "\t" + text.to_string(effect.args[1]))
         } else if effect.name == "ui_focus_node" {
             io.write_line("FOCUS\t" + effect.args[0])
+        } else if effect.name == "fs_create_file" {
+            io.write_line("FS_CREATE\t" + effect.args[0] + "\t" + effect.args[1] + "\t" + effect.args[2])
         } else if effect.name == "fs_list" {
             io.write_line("FS_LIST\t" + effect.args[0] + "\t" + effect.args[1])
         } else if effect.name == "fs_read_text" {
