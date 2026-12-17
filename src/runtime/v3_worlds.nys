@@ -1,5 +1,6 @@
-// Nyson 0.3 world instance and event delivery queue.
-// Listener bodies remain Nyson AST and are not executed by this first runtime slice.
+// Nyson 0.3 world instances, state, event queue and basic listener executor.
+// The executor supports a deliberately small AST subset; host intrinsics and
+// full language control flow are still implemented by later runtime stages.
 module nyson.runtime.v3_worlds
 
 use std.collections as collections
