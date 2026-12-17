@@ -42,6 +42,10 @@ world NysonStudioApplication {
         platform.ui_render_tree(view.NysonStudioViewTree.root)
         started = true
         status = "Nyson Studio iniciado"
+        platform.ui_set_binding("status", status)
+        platform.ui_set_binding("projectName", projectName)
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("projectFiles", projectFiles)
     }
 
     listen ApplicationResumed {
@@ -55,6 +59,7 @@ world NysonStudioApplication {
 
     listen ApplicationStatusChanged as changed {
         status = changed.message
+        platform.ui_set_binding("status", status)
     }
 
     listen ProjectOpenRequested {
@@ -67,6 +72,9 @@ world NysonStudioApplication {
             editorBuffer = ""
             savedBuffer = ""
             status = "Projeto aberto: " + projectName
+            platform.ui_set_binding("projectName", projectName)
+            platform.ui_set_binding("projectFiles", projectFiles)
+            platform.ui_set_binding("status", status)
         }
     }
 
@@ -80,11 +88,15 @@ world NysonStudioApplication {
         editorBuffer = contents
         savedBuffer = contents
         status = "Arquivo aberto: " + platform.path_basename(request.path)
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("status", status)
     }
 
     listen EditorContentChanged as changed {
         editorBuffer = changed.contents
         status = "Alterações não salvas"
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("status", status)
     }
 
     listen NewFileRequested {
@@ -92,18 +104,23 @@ world NysonStudioApplication {
         editorBuffer = ""
         savedBuffer = ""
         status = "Novo arquivo Nyson"
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("status", status)
     }
 
     listen SaveRequested {
         when activeFile == "" {
             status = "Abra ou crie um arquivo antes de salvar"
+            platform.ui_set_binding("status", status)
         } otherwise {
             let saved = platform.fs_write_text(activeFile, editorBuffer)
             when saved {
                 savedBuffer = editorBuffer
                 status = "Arquivo salvo"
+                platform.ui_set_binding("status", status)
             } otherwise {
                 status = "Falha ao salvar arquivo"
+                platform.ui_set_binding("status", status)
             }
         }
     }
@@ -128,15 +145,19 @@ world NysonStudioApplication {
         } otherwise when action.action == "command.palette" {
             commandPaletteVisible = true
             commandQuery = ""
+            platform.ui_set_visibility("command-palette-modal", true)
         } otherwise when action.action == "command.query-changed" {
             commandQuery = action.value
         } otherwise when action.action == "command.invoke" {
             emit StudioActionRequested(action.value)
             commandPaletteVisible = false
+            platform.ui_set_visibility("command-palette-modal", false)
         } otherwise when action.action == "command.close" {
             commandPaletteVisible = false
+            platform.ui_set_visibility("command-palette-modal", false)
         } otherwise when action.action == "settings.close" {
             settingsVisible = false
+            platform.ui_set_visibility("settings-modal", false)
         }
     }
 
