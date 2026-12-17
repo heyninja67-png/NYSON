@@ -6,14 +6,17 @@ use std.io as io
 use std.paths as paths
 
 fn main(arguments) {
-    if collections.length(arguments) < 2 {
+    if collections.length(arguments) == 0 {
         io.write_line("Nyson — compilador self-hosted")
-        io.write_line("Uso: nyson build arquivo.nys [-o programa.nyc]")
+        io.write_line("Uso: nyson run|check|build arquivo.nys")
         return 0
     }
 
     let command = arguments[0]
     if command == "build" {
+        if collections.length(arguments) < 2 {
+            fail("Uso: nyson build arquivo.nys [-o saida.nyc]")
+        }
         let input_path = arguments[1]
         let output_path = paths.replace_extension(input_path, ".nyc")
         if collections.length(arguments) >= 4 and arguments[2] == "-o" {
@@ -25,9 +28,22 @@ fn main(arguments) {
     }
 
     if command == "check" {
+        if collections.length(arguments) < 2 {
+            fail("Uso: nyson check arquivo.nys")
+        }
         let source = io.read_text(arguments[1])
         compiler.compile(source)
         io.write_line("Sintaxe válida.")
+        return 0
+    }
+
+    if command == "run" {
+        if collections.length(arguments) < 2 {
+            fail("Uso: nyson run arquivo.nys")
+        }
+        let source = io.read_text(arguments[1])
+        let program = compiler.compile(source)
+        native.bytecode_run(program)
         return 0
     }
 
