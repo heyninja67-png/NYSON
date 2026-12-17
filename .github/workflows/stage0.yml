@@ -65,11 +65,20 @@ jobs:
             ./build/nyson run "$file" || true
           done
 
-      - name: Run Stage 0 bytecode fixtures
+      - name: Run generated and legacy bytecode fixtures
         run: |
+          mkdir -p build/fixtures
+          for source in tests/fixtures/*.nys; do
+            name="$(basename "$source" .nys)"
+            output="build/fixtures/$name.nyc"
+            echo "Building $source"
+            ./build/nyson build "$source" -o "$output"
+            ./build/nyson verify "$output"
+            ./build/nyson run "$output"
+          done
           failed=0
           for file in tests/fixtures/*.nyc; do
-            echo "Running $file"
+            echo "Running legacy fixture $file"
             ./build/nyson run "$file" || failed=1
           done
           exit "$failed"
