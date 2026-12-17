@@ -333,7 +333,7 @@ fn parse_body_tokens(tokens) {
     return statements
 }
 
-fn read_declaration_parts(parser) {
+fn read_declaration_parts(parser, declaration_kind) {
     let header = []
     let body = []
     let depth = 0
@@ -355,6 +355,9 @@ fn read_declaration_parts(parser) {
         }
     }
 
+    if not found and declaration_kind == "INTRINSIC" {
+        return {header: header, body: body, has_body: false}
+    }
     if not found { native.raise_error("Esperado bloco da declaração antes de " + current(parser).kind + " '" + current(parser).value + "' na linha " + text.to_string(current(parser).line)) }
 
     while depth > 0 and current(parser).kind != "EOF" {
@@ -371,7 +374,7 @@ fn read_declaration_parts(parser) {
 fn parse_declaration(parser) {
     let start = take(parser)
     let name = require(parser, "IDENTIFIER", "Esperado nome da declaração").value
-    let parts = read_declaration_parts(parser)
+    let parts = read_declaration_parts(parser, start.kind)
     let header_node = {kind: "HEADER", tokens: parts.header}
     let body_statements = []
     if start.kind != "EVENT" and start.kind != "RECORD" {
