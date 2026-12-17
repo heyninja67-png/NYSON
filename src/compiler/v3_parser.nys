@@ -303,8 +303,20 @@ fn parse_statement_expression(kind, segment) {
     if kind == "LET" or kind == "VAR" {
         if collections.length(segment) < 4 { native.raise_error("Declaração local incompleta") }
         if segment[1].kind != "IDENTIFIER" { native.raise_error("Esperado nome da variável local") }
-        if segment[2].kind != "=" { native.raise_error("Esperado '=' na declaração local") }
-        return {kind: "DECLARE", name: segment[1].value, mutable: kind == "VAR", value: expression_from_tokens(statement_expression_tokens(segment, 3, false))}
+        let assignment_index = 2
+        let declared_type = []
+        if segment[2].kind == ":" {
+            assignment_index = 3
+            while assignment_index < collections.length(segment) and segment[assignment_index].kind != "=" {
+                collections.push(declared_type, segment[assignment_index])
+                assignment_index += 1
+            }
+        }
+        if assignment_index >= collections.length(segment) or segment[assignment_index].kind != "=" {
+            native.raise_error("Esperado '=' na declaração local")
+        }
+        let initializer = collections.slice(segment, assignment_index + 1, collections.length(segment))
+        return {kind: "DECLARE", name: segment[1].value, mutable: kind == "VAR", declared_type: declared_type, value: expression_from_tokens(initializer)}
     }
     if kind == "EXPRESSION" {
         return expression_from_tokens(statement_expression_tokens(segment, 0, false))
