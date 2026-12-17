@@ -53,8 +53,8 @@ grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
 grep -q '^FOCUS' build/studio-host-protocol.log
 grep -Fq 'hit_test_visible' apps/studio/app.nys
 grep -Fq 'PointerPressed' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
-grep -Fq 'collections.slice(undoStack' apps/studio/app.nys
-grep -Fq 'collections.slice(redoStack' apps/studio/app.nys
+grep -Fq 'undoAvailable' apps/studio/app.nys
+grep -Fq 'redoAvailable' apps/studio/app.nys
 ! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
 
 echo "Nyson Studio host protocol: OK"
