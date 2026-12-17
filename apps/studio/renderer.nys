@@ -13,17 +13,14 @@ fn array_push(items, item) {
 }
 
 fn field(node, name, fallback) {
-    var index = 0
-    var item = none
-    while index < array_length(node.fields) {
-        item = node.fields[index]
+    for each item in node.fields {
         if item.name == name { return item.value }
-        index += 1
     }
     return fallback
 }
 
 fn numeric(candidate, fallback) {
+    if candidate == none { return fallback }
     return candidate
 }
 
