@@ -10,7 +10,7 @@ Toda lógica de produto e composição visual do Studio deve ser executada por N
 - O runner Nyson emite registros de UI e recebe eventos, mas executa sobre Stage 0.
 - Stage 0 ainda é bootstrap C comprimido; não é o runtime Nyson 0.3 completo nem compilador self-hosted.
 - O launcher Android é NativeActivity em C/NDK.
-- O host C não mantém mais árvore de UI, nós, retângulos de layout, buffer do editor nem regras de hit-testing. Recebe `DRAW_RECT`/`DRAW_TEXT`, `EDITOR_GLYPH`/`EDITOR_SELECTION`/`EDITOR_CURSOR` e rasteriza essas primitivas com EGL/GLES. Toques e teclas são encaminhados como eventos brutos; Nyson calcula alvo, foco, ações e edição. O host ainda mantém o processo/runtime, surface, primitivas de rasterização e ponte JNI/SAF.
+- O host C não mantém mais árvore de UI, nós, retângulos de layout, buffer do editor nem regras de hit-testing. Recebe apenas `DRAW_RECT`/`DRAW_TEXT` e rasteriza essas primitivas com EGL/GLES; não mantém buffer, glifos, seleção ou cursor do editor. Toques e teclas são encaminhados como eventos brutos; Nyson calcula alvo, foco, ações e edição. O host ainda mantém o processo/runtime, surface, primitivas de rasterização e ponte JNI/SAF.
 - NysonSafBridgeActivity.java mantém apenas o seletor/permissão SAF e operações de provedor: listar filhos, criar arquivo e abrir streams por URI. A resolução de caminhos relativos foi removida; o workspace Nyson recebe e mantém URIs de arquivos.
 - Gradle, SDK/NDK, YAML e Shell permanecem como infraestrutura de build/teste; não são implementação de produto.
 
@@ -28,8 +28,8 @@ O host não decide quais painéis existem, não cria controles do Studio, não i
 
 - Editor: eventos de teclado encaminhados ao runtime Nyson; inserção, Backspace/Delete, setas, Home/End, navegação por palavra e seleção com Shift tratados no estado Nyson. Undo/redo de um nível é mantido no estado Nyson; histórico multi-etapas ainda falta.
 - Caret e interação: coordenadas brutas do toque são encaminhadas; Nyson usa a geometria calculada pelo renderer para localizar o editor, posicionar o cursor e despachar ações dos botões.
-- Renderer: Nyson percorre a árvore e o layout, calcula visibilidade e emite frames com comandos `DRAW_RECT`/`DRAW_TEXT`; o host só rasteriza. O editor emite glifos, seleção e cursor calculados em Nyson.
-- Testes de protocolo verificam edição por teclado, posicionamento do caret e emissão de primitivas de desenho.
+- Renderer: Nyson percorre a árvore e o layout, calcula visibilidade e emite frames com comandos `DRAW_RECT`/`DRAW_TEXT`; o host só rasteriza. O editor também emite texto, seleção e caret como os mesmos comandos genéricos de desenho Nyson.
+- Testes de protocolo verificam edição, undo/redo de um nível, navegação vertical e horizontal, seleção, foco, frames de desenho e ausência de estado de UI/editor no host.
 - Ainda faltam histórico multi-etapas, IME/composição Unicode robusta, renderização de texto Unicode/fontes reais, clipping/scroll e acessibilidade. O runtime Stage 0 ainda não foi substituído pelo runtime 0.3 self-hosted.
 - O APK da revisão atual ainda precisa concluir build, instalação e smoke test no emulador Android.
 
