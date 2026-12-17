@@ -25,7 +25,7 @@ EVENT	FileCreated	{"path":"content://demo/untitled.nys","success":true}
 EVENT	StudioUiAction	{"action":"editor.content-changed","value":"say new","number":0}
 EVENT	StudioUiAction	{"action":"file.save","value":"","number":0}
 EVENT	FileWriteCompleted	{"path":"content://demo/untitled.nys","contents":"say new","success":true}
-EVENT	StudioUiAction	{"action":"editor.content-changed","value":"fn main() { return 42 }\\n# note","number":0}
+EVENT	StudioUiAction	{"action":"editor.content-changed","value":"fn main() { return 42 }\n# note","number":0}
 EVENT	EditorCursorMoved	{"offset":29}
 EVENT	EditorKeyPressed	{"key":"UP","text":"","shift":false,"ctrl":false}
 EVENT	EditorKeyPressed	{"key":"DOWN","text":"","shift":false,"ctrl":false}
