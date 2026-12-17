@@ -25,7 +25,7 @@ world NysonStudioViewTree {
                             { type: "spacer" },
                             { type: "button", id: "command-palette", text: "Buscar comando", action: "command.palette" },
                             { type: "button", id: "save-file", text: "Salvar", action: "file.save" },
-                            { type: "button", id: "run-project", text: "Executar", action: "compiler.run", enabled: false }
+                            { type: "button", id: "run-project", text: "Executar", action: "compiler.run", enabled: true }
                         ]
                     },
                     {
@@ -97,7 +97,7 @@ world NysonStudioViewTree {
                                     { type: "text", text: "TERMINAL", style: "console-tab-active" }
                                 ]
                             },
-                            { type: "console", id: "integrated-console", placeholder: "A saída do compilador aparecerá aqui." }
+                            { type: "console", id: "integrated-console", textBinding: "consoleOutput", placeholder: "A saída do compilador aparecerá aqui." }
                         ]
                     },
                     {
