@@ -35,5 +35,4 @@ grep -q '^EDITOR_GLYPH' build/studio-host-protocol.log
 grep -q '^EDITOR_CURSOR' build/studio-host-protocol.log
 grep -q '^EDITOR_END$' build/studio-host-protocol.log
 grep -q '^EDITOR_SELECTION' build/studio-host-protocol.log
-grep -q '^FOCUS[[:space:]]source-editor
- build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
