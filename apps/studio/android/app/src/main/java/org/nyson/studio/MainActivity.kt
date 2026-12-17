@@ -33,6 +33,7 @@ import java.io.OutputStreamWriter
 import java.util.concurrent.Executors
 
 private data class StudioHighlight(val line: Int, val column: Int, val length: Int, val style: String)
+private data class StudioLayout(val x: Int, val y: Int, val width: Int, val height: Int)
 
 private data class StudioNode(
     val id: String,
@@ -44,7 +45,8 @@ private data class StudioNode(
     var input: EditText? = null,
     var listContent: LinearLayout? = null,
     var gutter: TextView? = null,
-    var suppressTextEvents: Boolean = false
+    var suppressTextEvents: Boolean = false,
+    var layout: StudioLayout? = null
 )
 
 class MainActivity : ComponentActivity() {
@@ -188,6 +190,20 @@ class MainActivity : ComponentActivity() {
                         else nodes[node.parentId]?.children?.add(node.id)
                         createNativeView(node)
                         attachNativeView(node)
+                    }
+                }
+            }
+            "LAYOUT" -> {
+                if (parts.size < 6) return
+                val rect = StudioLayout(
+                    parts[2].toIntOrNull() ?: return,
+                    parts[3].toIntOrNull() ?: return,
+                    parts[4].toIntOrNull() ?: return,
+                    parts[5].toIntOrNull() ?: return
+                )
+                runOnUiThread {
+                    synchronized(nodes) {
+                        nodes[parts[1]]?.let { node -> applyNysonLayout(node, rect) }
                     }
                 }
             }
@@ -392,6 +408,33 @@ class MainActivity : ComponentActivity() {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         parent.addView(child, params)
+    }
+
+    private fun applyNysonLayout(node: StudioNode, rect: StudioLayout) {
+        node.layout = rect
+        val view = node.view ?: return
+        if (node.parentId.isEmpty()) return
+        val parentNode = nodes[node.parentId] ?: return
+        val parent = parentNode.view as? ViewGroup ?: return
+        val width = rect.width.coerceAtLeast(0)
+        val height = rect.height.coerceAtLeast(0)
+        if (parent is LinearLayout) {
+            val params = view.layoutParams as? LinearLayout.LayoutParams
+                ?: LinearLayout.LayoutParams(width, height)
+            params.width = width
+            params.height = height
+            params.weight = 0f
+            view.layoutParams = params
+        } else if (parent is FrameLayout) {
+            val parentRect = parentNode.layout
+            val params = view.layoutParams as? FrameLayout.LayoutParams
+                ?: FrameLayout.LayoutParams(width, height)
+            params.width = width
+            params.height = height
+            params.leftMargin = rect.x - (parentRect?.x ?: 0)
+            params.topMargin = rect.y - (parentRect?.y ?: 0)
+            view.layoutParams = params
+        }
     }
 
     private fun applyProperty(node: StudioNode, key: String, value: String) {
