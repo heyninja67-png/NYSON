@@ -248,6 +248,23 @@ fn evaluate_runtime_expression(expression, instance, locals) {
         let right = evaluate_runtime_expression(expression.children[1], instance, locals)
         return evaluate_binary(expression.operator, left, right)
     }
+    if expression.kind == "LIST" {
+        let result = []
+        for each item in expression.children {
+            collections.push(result, evaluate_runtime_expression(item, instance, locals))
+        }
+        return result
+    }
+    if expression.kind == "OBJECT" or expression.kind == "RECORD_INIT" {
+        let result_fields = []
+        for each field in expression.fields {
+            collections.push(result_fields, {name: field.key, value: evaluate_runtime_expression(field.value, instance, locals)})
+        }
+        if expression.kind == "RECORD_INIT" {
+            return {kind: "RECORD", type: expression.constructor.value, fields: result_fields}
+        }
+        return {kind: "OBJECT", fields: result_fields}
+    }
     if expression.kind == "CALL" {
         let callee = expression.children[0]
         if callee.kind == "GET" and callee.children[0].kind == "NAME" {
