@@ -14,6 +14,7 @@ record UiNode {
 record UiEvent {
     nodeId: Text
     eventName: Text
+    action: Text
     text: Text
     number: Count
 }
@@ -29,7 +30,7 @@ world NysonStudioUiRuntime {
     event UiInputReceived { input: UiEvent }
     event UiFocusRequested { nodeId: Text }
     event UiRuntimeError { message: Text }
-    event StudioUiAction { input: UiEvent }
+    event StudioUiAction { action: Text, value: Text, number: Count }
     event PlatformRenderTreeRequested { root: UiNode }
     event PlatformClearWindowRequested {}
     event PlatformFocusRequested { nodeId: Text }
@@ -48,7 +49,7 @@ world NysonStudioUiRuntime {
     }
 
     listen UiInputReceived as received {
-        when mounted { emit StudioUiAction(received.input) }
+        when mounted { emit StudioUiAction(received.input.action, received.input.text, received.input.number) }
     }
 
     listen UiFocusRequested as request {
