@@ -9,5 +9,41 @@ intrinsic text_slice(value: Text, start: Count, end: Count) -> Text
 intrinsic text_is_letter(value: Text) -> Bool
 intrinsic text_is_digit(value: Text) -> Bool
 intrinsic number_to_text(value: Count) -> Text
-intrinsic keyword_kind(word: Text) -> Text
 intrinsic fail(message: Text) -> Never
+
+// Keyword-to-token mapping is language logic, not a platform intrinsic.
+proc keyword_kind(word: Text) -> Text {
+    when word == "world" { return "WORLD" }
+    when word == "event" { return "EVENT" }
+    when word == "value" { return "VALUE" }
+    when word == "state" { return "STATE" }
+    when word == "derive" { return "DERIVE" }
+    when word == "flow" { return "FLOW" }
+    when word == "listen" { return "LISTEN" }
+    when word == "as" { return "AS" }
+    when word == "grant" { return "GRANT" }
+    when word == "emit" { return "EMIT" }
+    when word == "yield" { return "YIELD" }
+    when word == "await" { return "AWAIT" }
+    when word == "spawn" { return "SPAWN" }
+    when word == "when" { return "WHEN" }
+    when word == "otherwise" { return "OTHERWISE" }
+    when word == "true" { return "TRUE" }
+    when word == "false" { return "FALSE" }
+    when word == "none" { return "NONE" }
+    when word == "and" { return "AND" }
+    when word == "or" { return "OR" }
+    when word == "not" { return "NOT" }
+    when word == "proc" { return "PROC" }
+    when word == "var" { return "VAR" }
+    when word == "return" { return "RETURN" }
+    when word == "while" { return "WHILE" }
+    when word == "if" { return "IF" }
+    when word == "else" { return "ELSE" }
+    when word == "break" { return "BREAK" }
+    when word == "module" { return "MODULE" }
+    when word == "use" { return "USE" }
+    when word == "record" { return "RECORD" }
+    when word == "intrinsic" { return "INTRINSIC" }
+    return "IDENT"
+}
