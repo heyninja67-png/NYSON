@@ -32,6 +32,8 @@ EVENT	EditorKeyPressed	{"key":"UP","text":"","shift":false,"ctrl":false}
 EVENT	EditorKeyPressed	{"key":"DOWN","text":"","shift":false,"ctrl":false}
 EVENT	ApplicationViewportChanged	{"width":960,"height":540}
 EVENT	PointerPressed	{"x":300,"y":310}
+EVENT	PointerMoved	{"x":324,"y":310}
+EVENT	PointerReleased	{"x":324,"y":310}
 EVENT	StudioUiAction	{"action":"compiler.build","value":"","number":0}
 EVENT	StudioUiAction	{"action":"compiler.run","value":"","number":0}
 EVENT	EditorSelectionChanged	{"start":0,"finish":2}
@@ -62,6 +64,8 @@ grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
 grep -q '^FOCUS' build/studio-host-protocol.log
 grep -Fq 'hit_test_visible' apps/studio/app.nys
 grep -Fq 'PointerPressed' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'PointerMoved' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'PointerReleased' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
 grep -Fq 'undoAvailable' apps/studio/app.nys
 grep -Fq 'redoAvailable' apps/studio/app.nys
 ! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
