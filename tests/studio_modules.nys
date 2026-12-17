@@ -85,3 +85,42 @@ let first_effect = worlds.take_effect(boot_instance)
 core.assert_equal(first_effect.name, "ui_render_tree", "Drains initial render request first")
 core.assert_equal(worlds.pending_effect_count(boot_instance), 6, "Removes consumed platform effect")
 core.assert_equal(worlds.take_effect(boot_instance).name, "ui_set_binding", "Drains binding requests in order")
+
+// Exercise the asynchronous Android file bridge contract using the real
+// Nyson Studio application world and a mock intrinsic module.
+let project_instance = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
+worlds.dispatch_event(project_instance, "ProjectOpenRequested", {})
+worlds.execute_next(project_instance)
+let picker_effect = project_instance.effects[0]
+core.assert_equal(picker_effect.name, "app_pick_project_directory", "Requests Android directory picker")
+core.assert_equal(picker_effect.args[0], "ProjectDirectorySelected", "Registers the directory-picker callback event")
+
+worlds.dispatch_event(project_instance, "ProjectDirectorySelected", {path: "/projects/demo"})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "projectRoot"), "/projects/demo", "Applies selected project directory in Nyson")
+let list_effect = project_instance.effects[project_instance.effects.length - 1]
+core.assert_equal(list_effect.name, "fs_list", "Requests project listing through platform bridge")
+core.assert_equal(list_effect.args[0], "/projects/demo", "Passes selected directory to filesystem host")
+core.assert_equal(list_effect.args[1], "ProjectFilesListed", "Connects directory listing callback to Nyson event")
+
+worlds.dispatch_event(project_instance, "ProjectFilesListed", {path: "/projects/demo", files: [{name: "main.nys"}]})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "projectFiles")[0].name, "main.nys", "Applies filesystem response to Studio state")
+
+worlds.dispatch_event(project_instance, "FileOpenRequested", {path: "/projects/demo/main.nys"})
+worlds.execute_next(project_instance)
+let read_effect = project_instance.effects[project_instance.effects.length - 1]
+core.assert_equal(read_effect.name, "fs_read_text", "Requests file contents through platform bridge")
+core.assert_equal(read_effect.args[1], "FileContentsLoaded", "Connects file read callback to Nyson event")
+
+worlds.dispatch_event(project_instance, "FileContentsLoaded", {path: "/projects/demo/main.nys", contents: "say \"hello\""})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "editorBuffer"), "say \"hello\"", "Loads callback file contents into Nyson editor state")
+
+worlds.dispatch_event(project_instance, "SaveRequested", {})
+worlds.execute_next(project_instance)
+let write_effect = project_instance.effects[project_instance.effects.length - 1]
+core.assert_equal(write_effect.name, "fs_write_text", "Requests file save through platform bridge")
+core.assert_equal(write_effect.args[2], "FileWriteCompleted", "Connects file save callback to Nyson event")
+
+say "Nyson Studio asynchronous platform bridge: OK"
