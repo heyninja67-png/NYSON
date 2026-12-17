@@ -66,8 +66,11 @@ jobs:
       - name: Install and launch on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
+          target: google_apis
           arch: x86_64
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
           script: |
             adb install apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n org.nyson.studio/.MainActivity
