@@ -276,11 +276,11 @@ world NysonStudioApplication {
         } otherwise when key.key == "HOME" or key.key == "END" {
             nextOffset = cursorOffset
             when key.key == "HOME" {
-                while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\\n" {
+                while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\n" {
                     nextOffset -= 1
                 }
             } otherwise {
-                while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\\n" {
+                while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\n" {
                     nextOffset += 1
                 }
             }
@@ -298,9 +298,9 @@ world NysonStudioApplication {
             when key.ctrl {
                 when key.key == "LEFT" {
                     while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) == " " { nextOffset -= 1 }
-                    while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != " " and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\\n" { nextOffset -= 1 }
+                    while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != " " and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\n" { nextOffset -= 1 }
                 } otherwise {
-                    while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != " " and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\\n" { nextOffset += 1 }
+                    while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != " " and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\n" { nextOffset += 1 }
                     while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) == " " { nextOffset += 1 }
                 }
             } otherwise {
@@ -379,12 +379,12 @@ world NysonStudioApplication {
                 targetRow += 1
             }
             while offset < sourceLength and targetRow > 0 {
-                if platform.text_slice(editorBuffer, offset, offset + 1) == "\\n" {
+                if platform.text_slice(editorBuffer, offset, offset + 1) == "\n" {
                     targetRow -= 1
                 }
                 offset += 1
             }
-            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\\n" {
+            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\n" {
                 column -= 12
                 offset += 1
             }
