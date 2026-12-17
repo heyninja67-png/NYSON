@@ -46,4 +46,11 @@ core.assert_equal(graph.programs.length, 3, "Returns parsed programs in dependen
 core.assert_equal(graph.programs[0].children[0].name, "nyson.studio.platform", "Returns platform AST first")
 core.assert_equal(graph.programs[2].children[0].name, "nyson.studio.app", "Returns app AST last")
 
+let view_program = parser.parse(lexer.tokenize(sources[2].source))
+let view_instance = worlds.create_instance(view_program, "NysonStudioViewTree")
+core.assert_equal(view_instance.values[0].name, "root", "Loads actual Studio view tree value")
+core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarative UI tree object")
+core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
+core.assert_equal(view_instance.values[0].value.fields[0].value, "window", "Initializes Studio window node")
+
 say "Nyson Studio source module graph: OK"
