@@ -28,8 +28,8 @@ Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML para implement
 - O parser Stage 0 agora preserva declarações `module`/`use`, aceita essas declarações sem ponto e vírgula e reconhece assinaturas `intrinsic` terminadas por quebra de linha.
 - O AST executável registra linha/coluna em declarações e membros de world.
 - A análise semântica inicial valida nomes duplicados de estado/evento, inicializadores de state e referências de eventos em listeners.
-- `src/runtime/v3_worlds.nys` cria instâncias de world, inicializa valores/states, permite atualizar state e enfileira entregas para listeners declarados. O CI testa esse núcleo.
-- O dispatcher ainda não executa os corpos dos listeners nem chama intrinsics Android; isso permanece pendente.
+- `src/runtime/v3_worlds.nys` cria instâncias de world, inicializa valores/states, permite atualizar state, enfileira eventos e executa um subconjunto de listeners: atribuições a state, leitura de campos, variáveis locais, `when`, `yield` e `return`. O CI testa a execução de um listener que atualiza state.
+- O executor ainda não cobre toda a gramática (incluindo chamadas, `emit`, loops e ramificações `otherwise`) nem despacha intrinsics Android. O listener real de inicialização do Studio ainda depende dessas intrinsics.
 - `src/compiler/v3_modules.nys` resolve dependências em ordem topológica e retorna os ASTs nessa ordem. O CI analisa os 13 arquivos reais de `apps/studio/*.nys` e verifica a ordem de dependência de `app.nys`, `platform.nys` e `view_tree.nys`.
 - Essa validação comprova parsing dos fontes e resolução do grafo direto do app; não compila nem executa a aplicação Studio completa.
 - O frontend ampliado em `src/v3/compiler/*` está escrito em Nyson, mas ainda não está integrado ao Stage 0. Ele é distinto do subconjunto executável `src/compiler/v3_*`.
