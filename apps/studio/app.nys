@@ -16,6 +16,7 @@ use nyson.studio.ui_runtime as ui_runtime
 use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
+use nyson.studio.editor_ops as editor_ops
 
 world NysonStudioApplication {
     state started: Bool = false
@@ -175,10 +176,10 @@ world NysonStudioApplication {
     }
 
     listen EditorTextInput as typed {
-        let before = native.text_slice(editorBuffer, 0, selectionStart)
-        let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
+        let before = editor_ops.text_slice(editorBuffer, 0, selectionStart)
+        let after = editor_ops.text_slice(editorBuffer, selectionEnd, editor_ops.text_length(editorBuffer))
         editorBuffer = before + typed.contents + after
-        cursorOffset = selectionStart + native.text_length(typed.contents)
+        cursorOffset = selectionStart + editor_ops.text_length(typed.contents)
         selectionAnchor = cursorOffset
         selectionStart = cursorOffset
         selectionEnd = cursorOffset
@@ -196,8 +197,8 @@ world NysonStudioApplication {
             selectionStart = cursorOffset - 1
         }
         when selectionStart != selectionEnd {
-            let before = native.text_slice(editorBuffer, 0, selectionStart)
-            let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
+            let before = editor_ops.text_slice(editorBuffer, 0, selectionStart)
+            let after = editor_ops.text_slice(editorBuffer, selectionEnd, editor_ops.text_length(editorBuffer))
             editorBuffer = before + after
             cursorOffset = selectionStart
             selectionAnchor = cursorOffset
@@ -215,7 +216,7 @@ world NysonStudioApplication {
     listen EditorMoveRequested as movement {
         let next = cursorOffset + movement.delta
         when next < 0 { next = 0 }
-        when next > native.text_length(editorBuffer) { next = native.text_length(editorBuffer) }
+        when next > editor_ops.text_length(editorBuffer) { next = editor_ops.text_length(editorBuffer) }
         cursorOffset = next
         when movement.extend {
             selectionStart = selectionAnchor
