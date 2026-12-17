@@ -1,0 +1,9 @@
+use nyson.bytecode as codec
+use std.io as io
+use std.core as core
+
+let bytes = io.read_text("build/hello.nyc")
+let program = codec.decode(bytes)
+core.assert_equal(program.magic, "NYSC", "Magic após decodificação")
+core.assert_equal(program.version, 1, "Versão após decodificação")
+say "bytecode roundtrip: OK"
