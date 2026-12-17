@@ -42,9 +42,10 @@ worlds.dispatch_event(studio, "ApplicationStarted", {})
 worlds.execute_next(studio)
 
 say "Nyson Studio booted: " + worlds.get_state(studio, "status")
-say "Pending Android host effects: " + text.to_string(worlds.pending_effect_count(studio))
+say "Pending Android host effects"
 
+var effect = null
 while worlds.pending_effect_count(studio) > 0 {
-    let effect = worlds.take_effect(studio)
+    effect = worlds.take_effect(studio)
     say "HOST EFFECT platform." + effect.name
 }
