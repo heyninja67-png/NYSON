@@ -1,33 +1,61 @@
 module nyson.studio.theme
 
-// Nyson Studio visual identity and design tokens.
-// The renderer consumes these values; no screen styling is delegated to another UI framework.
+// Nyson Studio visual identity: VS Code-inspired workspace structure,
+// with the deep-violet / electric-cyan / magenta identity from the supplied art.
+// All product styling is declared in Nyson and consumed by the Nyson renderer.
 
 world NysonStudioTheme {
     value productName = "NYSON STUDIO"
-    value productTagline = "IDE NATIVA DA LINGUAGEM NYSON"
+    value productTagline = "THE NATIVE IDE FOR NYSON"
     value themeMode = "dark"
     value windowOrientation = "landscape"
 
-    value colorBackground = "#090D16"
-    value colorSurface = "#111827"
-    value colorSurfaceRaised = "#182235"
-    value colorBorder = "#263449"
-    value colorAccent = "#6D8DFF"
-    value colorAccentGlow = "#253B83"
-    value colorText = "#F4F7FF"
-    value colorTextMuted = "#91A0B8"
-    value colorSuccess = "#48D6A0"
-    value colorWarning = "#FFCA70"
-    value colorError = "#FF7185"
+    // Editor-first dark surfaces.
+    value colorBackground = "#080611"
+    value colorTitleBar = "#0B0915"
+    value colorActivityBar = "#0D0B19"
+    value colorSidebar = "#100E1B"
+    value colorEditor = "#0B0A14"
+    value colorPanel = "#100D1B"
+    value colorSurface = "#151222"
+    value colorSurfaceRaised = "#1D1830"
+    value colorBorder = "#29223D"
+
+    // Nyson signature accents.
+    value colorAccent = "#42A5FF"
+    value colorAccentGlow = "#153A70"
+    value colorCyan = "#50F0F5"
+    value colorMagenta = "#F04CCB"
+    value colorViolet = "#8752FF"
+    value colorText = "#F4F2FF"
+    value colorTextMuted = "#A39BB8"
+    value colorSuccess = "#55D6A5"
+    value colorWarning = "#FFC66D"
+    value colorError = "#FF6685"
+
+    // Editor and syntax palette.
+    value colorSyntaxKeyword = "#C792EA"
+    value colorSyntaxString = "#C3E88D"
+    value colorSyntaxNumber = "#F78C6C"
+    value colorSyntaxFunction = "#82AAFF"
+    value colorSyntaxType = "#FFCB6B"
+    value colorSyntaxComment = "#77718A"
+    value colorSelection = "#29365B"
+    value colorCursor = "#50F0F5"
+    value colorLineNumber = "#625C73"
 
     value fontInterface = "Inter"
     value fontCode = "JetBrains Mono"
     value editorFontSize = 14
     value editorLineHeight = 1.55
-    value panelRadius = 14
-    value controlRadius = 9
-    value compactSpacing = 8
-    value normalSpacing = 16
-    value wideSpacing = 24
+    value titleBarHeight = 44
+    value activityBarWidth = 52
+    value explorerWidth = 224
+    value bottomPanelHeight = 168
+    value statusBarHeight = 24
+    value panelRadius = 8
+    value controlRadius = 6
+    value compactSpacing = 6
+    value normalSpacing = 12
+    value wideSpacing = 20
 }
