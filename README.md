@@ -38,15 +38,15 @@ O exemplo ilustra o modelo 0.3; o runtime de eventos ainda não está implementa
 - `src/v3/compiler/host.nys`: contrato dos intrinsics mínimos necessários ao frontend.
 - `src/compiler/`: geração experimental 0.2, mantida separada durante a migração.
 - `docs/SPEC-0.3.md`: gramática e modelo atual.
-- `studio-android/`: primeiro host Android do Nyson Studio, com editor e operações de arquivo em desenvolvimento.
+- `apps/studio/`: fonte do Nyson Studio e contratos de plataforma escritos em Nyson.
 
 O frontend 0.3 ainda não está integrado ao runtime Stage 0 nem foi validado por CI. Não existe ainda um compilador 0.3 executável ou self-hosted. O bootstrap nativo é a etapa mínima de inicialização; compilador, biblioteca padrão, ferramentas e programas de usuário têm como meta serem escritos em Nyson.
 
 ## Nyson Studio
 
-O primeiro MVP Android está em construção. O build é acompanhado pelo workflow [Nyson Studio Android](.github/workflows/nyson-studio-android.yml). O APK só será anunciado como disponível após build bem-sucedido, publicação do artifact e teste em dispositivo. O runtime Nyson Android ainda não está integrado.
+O Studio está sendo reconstruído com uma regra explícita: interface, editor, gerenciamento de projetos e lógica de interação devem ser Nyson. O protótipo Kotlin e seu workflow de APK foram removidos do branch principal. **Não existe APK Nyson Studio disponível neste momento.**
 
-Consulte [o estado e a arquitetura do Studio](apps/studio/README.md).
+Consulte [o estado do Studio](apps/studio/README.md), o [plano de reconstrução](apps/studio/REBUILD-PLAN.md) e a [arquitetura Android/Termux](docs/STUDIO-ANDROID.md).
 
 ## Documentos
 
