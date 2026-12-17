@@ -3,12 +3,19 @@
 // and forward pointer/key/text events; it must not calculate product layout.
 module nyson.studio.renderer
 
-use std.collections as collections
+fn array_length(items) {
+    return native.collection_length(items)
+}
+
+fn array_push(items, item) {
+    native.collection_push(items, item)
+    return items
+}
 
 fn field(node, name, fallback) {
     let index = 0
     let item = none
-    while index < collections.length(node.fields) {
+    while index < array_length(node.fields) {
         item = node.fields[index]
         if item.name == name { return item.value }
         index += 1
@@ -31,7 +38,7 @@ fn node_type(node) {
 fn layout_node(node, x, y, width, height) {
     let kind = node_type(node)
     let children = field(node, "children", [])
-    let count = collections.length(children)
+    let count = array_length(children)
     let direction = "column"
     let fixed = 0
     let grow_count = 0
@@ -106,7 +113,7 @@ fn layout_node(node, x, y, width, height) {
             cursor += child_height
         }
         child_layout = layout_node(child, child_x, child_y, child_width, child_height)
-        collections.push(layouts, child_layout)
+        array_push(layouts, child_layout)
         index += 1
     }
 
@@ -131,7 +138,7 @@ fn contains(rect, px, py) {
 
 fn hit_test_deep(rect, px, py, found) {
     let children = rect.children
-    let index = collections.length(children) - 1
+    let index = array_length(children) - 1
     let child = none
     let result = found
     while index >= 0 {
