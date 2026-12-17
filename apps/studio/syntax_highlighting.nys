@@ -1,0 +1,49 @@
+// Nyson Studio syntax highlighting.
+// Token classification is implemented in Nyson and reuses the language lexer.
+
+module nyson.studio.syntax_highlighting
+
+use nyson.compiler.v3.lexer as lexer
+use nyson.compiler.v3.ast as ast
+use nyson.studio.platform as platform
+
+record HighlightSpan {
+    line: Count
+    column: Count
+    length: Count
+    style: Text
+}
+
+proc style_for(kind: Text) -> Text {
+    when kind == "WORLD" or kind == "EVENT" or kind == "VALUE" or kind == "STATE" or kind == "DERIVE" or kind == "FLOW" or kind == "LISTEN" or kind == "PROC" or kind == "RECORD" or kind == "INTRINSIC" or kind == "MODULE" or kind == "USE" {
+        return "keyword"
+    }
+    when kind == "WHEN" or kind == "OTHERWISE" or kind == "IF" or kind == "ELSE" or kind == "WHILE" or kind == "BREAK" or kind == "RETURN" or kind == "LET" or kind == "VAR" {
+        return "control"
+    }
+    when kind == "TEXT" { return "string" }
+    when kind == "NUMBER" { return "number" }
+    when kind == "TRUE" or kind == "FALSE" or kind == "NONE" { return "literal" }
+    when kind == "IDENT" { return "identifier" }
+    when kind == "END" { return "none" }
+    return "operator"
+}
+
+proc highlights(source: Text) -> List<HighlightSpan> {
+    let tokens = lexer.scan(source)
+    var spans: List<HighlightSpan> = []
+    var index: Count = 0
+    while index < tokens.length {
+        let item = tokens[index]
+        when item.kind != "END" {
+            spans.push(HighlightSpan {
+                line: item.line,
+                column: item.column,
+                length: platform.text_length(item.value),
+                style: style_for(item.kind)
+            })
+        }
+        index += 1
+    }
+    return spans
+}
