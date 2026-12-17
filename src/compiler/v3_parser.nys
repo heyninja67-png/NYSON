@@ -233,7 +233,47 @@ fn statement_expression_tokens(segment, skip_first, stop_at_block) {
     return result
 }
 
+fn expression_after_operator(segment, operator) {
+    let index = 0
+    let values = []
+    while index < collections.length(segment) and segment[index].kind != operator {
+        index += 1
+    }
+    if index >= collections.length(segment) { return null }
+    index += 1
+    while index < collections.length(segment) and segment[index].kind != ";" {
+        collections.push(values, segment[index])
+        index += 1
+    }
+    return expression_from_tokens(values)
+}
+
+fn statement_name(kind, segment) {
+    if collections.contains(["STATE", "VALUE", "DERIVE", "EVENT", "LISTEN"], kind) and collections.length(segment) > 1 {
+        return segment[1].value
+    }
+    return ""
+}
+
+fn statement_binding(kind, segment) {
+    if kind != "LISTEN" { return "" }
+    let index = 0
+    while index < collections.length(segment) {
+        if segment[index].kind == "AS" and index + 1 < collections.length(segment) {
+            return segment[index + 1].value
+        }
+        index += 1
+    }
+    return ""
+}
+
 fn parse_statement_expression(kind, segment) {
+    if kind == "VALUE" or kind == "STATE" {
+        return expression_after_operator(segment, "=")
+    }
+    if kind == "DERIVE" {
+        return expression_after_operator(segment, "<-")
+    }
     if collections.contains(["YIELD", "RETURN", "AWAIT", "SPAWN"], kind) {
         return expression_from_tokens(statement_expression_tokens(segment, 1, false))
     }
@@ -278,6 +318,8 @@ fn parse_body_tokens(tokens) {
     let else_reading = false
     let has_else = false
     var nested_statements = []
+    var member_name = ""
+    var member_binding = ""
 
     while cursor < length {
         start = cursor
@@ -324,11 +366,13 @@ fn parse_body_tokens(tokens) {
             if collections.length(else_segment) < 2 or else_segment[1].kind != "{" { native.raise_error("Esperado bloco após else") }
             else_children = parse_body_tokens(nested_block_tokens(else_segment, true))
         }
+        member_name = statement_name(current_kind, segment)
+        member_binding = statement_binding(current_kind, segment)
         nested_statements = []
         if current_kind != "EVENT" and current_kind != "RECORD" {
             nested_statements = parse_body_tokens(nested)
         }
-        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
+        collections.push(statements, {kind: current_kind, name: member_name, binding: member_binding, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
     }
     return statements
 }
