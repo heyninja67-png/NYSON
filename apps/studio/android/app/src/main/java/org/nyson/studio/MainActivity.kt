@@ -9,6 +9,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -30,6 +32,8 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.Executors
 
+private data class StudioHighlight(val line: Int, val column: Int, val length: Int, val style: String)
+
 private data class StudioNode(
     val id: String,
     val type: String,
@@ -47,6 +51,7 @@ class MainActivity : ComponentActivity() {
     private val nodes = linkedMapOf<String, StudioNode>()
     private val pendingBindings = mutableMapOf<String, String>()
     private val fileEntries = mutableListOf<Pair<String, String>>()
+    private val pendingHighlights = mutableListOf<StudioHighlight>()
     private val projectTrees = mutableMapOf<String, DocumentFile>()
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private var rootId: String? = null
@@ -186,6 +191,17 @@ class MainActivity : ComponentActivity() {
                 pendingBindings[parts[1]] = value
                 runOnUiThread { applyBinding(parts[1], value) }
             }
+            "HIGHLIGHT_BEGIN" -> synchronized(pendingHighlights) { pendingHighlights.clear() }
+            "HIGHLIGHT" -> if (parts.size >= 5) {
+                val span = StudioHighlight(
+                    parts[1].toIntOrNull() ?: 1,
+                    parts[2].toIntOrNull() ?: 1,
+                    parts[3].toIntOrNull() ?: 0,
+                    parts[4]
+                )
+                synchronized(pendingHighlights) { pendingHighlights.add(span) }
+            }
+            "HIGHLIGHT_END" -> runOnUiThread { applyEditorHighlights() }
             "FILES_BEGIN" -> {
                 synchronized(fileEntries) { fileEntries.clear() }
                 runOnUiThread { renderFileList() }
@@ -443,6 +459,38 @@ class MainActivity : ComponentActivity() {
             container.addView(item, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(36)
             ))
+        }
+    }
+
+    private fun applyEditorHighlights() {
+        val editor = nodes["source-editor"]?.input ?: return
+        val editable = editor.text
+        val source = editable.toString()
+        val previous = editable.getSpans(0, editable.length, ForegroundColorSpan::class.java)
+        previous.forEach { editable.removeSpan(it) }
+        val spans = synchronized(pendingHighlights) { pendingHighlights.toList() }
+        spans.forEach { span ->
+            var line = 1
+            var offset = 0
+            while (line < span.line && offset < source.length) {
+                if (source[offset] == '\n') line += 1
+                offset += 1
+            }
+            val start = (offset + span.column - 1).coerceIn(0, source.length)
+            val end = (start + span.length).coerceIn(start, source.length)
+            if (end > start) {
+                val color = when (span.style) {
+                    "keyword" -> Color.rgb(126, 169, 255)
+                    "control" -> Color.rgb(199, 146, 234)
+                    "string" -> Color.rgb(166, 227, 161)
+                    "number" -> Color.rgb(242, 192, 120)
+                    "literal" -> Color.rgb(244, 184, 228)
+                    "comment" -> Color.rgb(113, 128, 150)
+                    "operator" -> Color.rgb(154, 170, 194)
+                    else -> Color.rgb(226, 233, 245)
+                }
+                editable.setSpan(ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
     }
 
