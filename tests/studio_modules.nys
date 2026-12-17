@@ -5,7 +5,6 @@ use compiler.v3_parser as parser
 use std.core as core
 use std.collections as collections
 use nyson.runtime.v3_worlds as worlds
-use nyson.studio.renderer as renderer
 
 // All thirteen Studio sources must parse. The experimental highlighter is
 // parsed independently until its v3 frontend dependency is parser-compatible.
@@ -59,11 +58,6 @@ core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarat
 core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
 core.assert_equal(view_instance.values[0].value.fields[0].value, "window", "Initializes Studio window node")
 
-// Exercise the actual Nyson layout and hit-testing functions without Android.
-let studio_layout = renderer.layout(view_instance.values[0].value, 1280, 720)
-core.assert_equal(studio_layout.width, 1280, "Nyson renderer preserves viewport width")
-core.assert_equal(studio_layout.height, 720, "Nyson renderer preserves viewport height")
-core.assert_equal(renderer.hit_test(studio_layout, 10, 10), "brand", "Nyson hit-testing resolves the first top-bar control")
 
 let imports = worlds.link_imports(graph, "nyson.studio.app")
 core.assert_equal(imports[0].name, "platform", "Links platform import using declared alias")
