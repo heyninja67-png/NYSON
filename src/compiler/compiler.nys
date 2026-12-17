@@ -3,6 +3,9 @@ module compiler.compiler
 use compiler.lexer as lexer
 use compiler.parser as parser
 use compiler.bytecode as bytecode
+use std.io as io
+use std.collections as collections
+use nyson.bytecode as codec
 
 fn compile(source) {
     let tokens = lexer.tokenize(source)
@@ -13,7 +16,11 @@ fn compile(source) {
 fn compile_file(input_path, output_path) {
     let source = io.read_text(input_path)
     let program = compile(source)
-    let encoded = nyson.bytecode.encode(program)
+    let encoded = codec.encode(program)
     io.write_bytes(output_path, encoded)
-    return {input: input_path, output: output_path, instructions: collections.length(program.code)}
+    return {
+        input: input_path,
+        output: output_path,
+        instructions: collections.length(program.code)
+    }
 }
