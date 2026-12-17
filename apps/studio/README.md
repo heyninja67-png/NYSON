@@ -1,57 +1,36 @@
 # Nyson Studio — Android / Termux
 
-O Nyson Studio será o IDE oficial para criar, editar, verificar e executar projetos `.nys` no Android e no Termux.
+O Nyson Studio será o IDE oficial para criar, editar, verificar e executar projetos Nyson. O produto final deve ter interface profissional inspirada em editores como VS Code, com identidade visual própria, e toda a lógica de produto escrita em Nyson.
 
 ## Regra de implementação
 
-**A interface, a lógica, os estados, os eventos, o editor, o explorador de projetos e as ferramentas do Studio devem ser escritos em Nyson.** Não será usado Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML como implementação substituta do produto.
+**Interface, estado, navegação, editor, explorador, comandos, diagnósticos, renderer de alto nível, animações e ferramentas do Studio devem ser Nyson.** Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML como implementação substituta do produto.
 
-Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e expor chamadas do sistema operacional que Nyson ainda não consegue realizar. Esse bootstrap não poderá conter telas, regras de negócio, gerenciamento de projetos ou lógica do editor.
+Uma ponte mínima de plataforma pode permanecer temporariamente para ciclo de vida Android, janela/surface, eventos de toque e teclado, permissões, SAF e primitivas de sistema. Gradle, Android SDK/NDK, YAML e Shell são infraestrutura de build/teste, não lógica do Studio.
 
-## Estado real em 17/12/2026
+## Estado real verificado
 
-- Os módulos do produto continuam escritos em Nyson: `app.nys`, `studio.nys`, `workspace.nys`, `shell.nys`, `editor.nys`, `commands.nys`, `diagnostics.nys`, `theme.nys`, `view_tree.nys`, `ui_runtime.nys` e `syntax_highlighting.nys`.
-- O CI executa o parser Stage 0 sobre os fontes Nyson, valida o grafo de módulos e testa o runtime de worlds e o fluxo de eventos do Studio.
-- `runner.nys` carrega a aplicação Nyson, emite a árvore declarativa como registros `NODE/PROP` e recebe eventos `EVENT/QUIT`. Os testes cobrem abertura de projeto, listagem, leitura, edição, salvamento e criação de arquivo.
-- `apps/studio/android` ainda contém um host Kotlin maior do que o limite desejado: além de iniciar o Stage 0, ele cria e atualiza views, implementa partes do editor, lista de arquivos e realce visual. Portanto, **o host atual ainda não é mínimo** e o Studio ainda não atende ao requisito de implementação nativa em Nyson. A migração precisa mover essas decisões e componentes para módulos Nyson e deixar no Android somente o adaptador de janela, entrada, teclado, ciclo de vida, permissões e filesystem autorizado.
-- O workflow `nyson-studio-apk.yml` compila os executáveis Stage 0 ARM64 e x86_64, empacota os módulos Nyson e gera o APK. A compilação Gradle do APK já passou; a instalação e o smoke test do emulador ainda precisam concluir com sucesso.
-- O Stage 0 que está dentro do APK é o bootstrap CLI C, não o runtime/VM Nyson 0.3 completo. O runtime de worlds e o executor de listeners cobrem apenas um subconjunto da linguagem.
-- O editor nativo já recebe texto, encaminha alterações para estado Nyson e aplica realce lexical tolerante (palavras-chave, controle, strings, números, comentários e operadores) calculado pelo runner Nyson. O host também implementa lista de arquivos e gravação via `DocumentFile`. A integração completa do módulo `syntax_highlighting.nys`, diagnósticos visuais, console funcional e execução/build de projetos ainda falta.
-- O botão de execução permanece desabilitado intencionalmente até que o compilador e o runtime 0.3 possam executar projetos de forma real. O APK não deve ser chamado de Studio 0.3 completo ou pronto para produção.
+- Os módulos de produto estão em arquivos Nyson em apps/studio/.
+- O runner Nyson emite uma árvore/protocolo de UI e recebe eventos; isso ainda depende do bootstrap Stage 0.
+- O Stage 0 é um bootstrap C comprimido, não o runtime Nyson 0.3 completo.
+- O APK é empacotado com executáveis Stage 0 e módulos Nyson.
+- O host Android atual é NativeActivity em C/NDK. Ele ainda interpreta protocolo, desenha elementos, mantém buffer do editor, cursor e seleção e trata parte do input. Isso excede a ponte mínima permitida e precisa migrar para Nyson.
+- NysonSafBridgeActivity.java fornece o seletor SAF e operações de arquivos via APIs Android. Deve ser reduzida a adaptador mínimo quando as intrinsics Android equivalentes estiverem prontas.
+- O compilador/runtime 0.3 ainda são parciais; Build/Run de projetos não deve ser anunciado como completo.
+- A compilação APK passou em uma execução anterior, mas a instalação/abertura no emulador daquela execução não teve conclusão confirmada.
 
-## Migração obrigatória para Nyson nativo
+## Migração obrigatória
 
-A implementação atual é uma etapa de bootstrap, não a arquitetura final. Não considerar o Studio concluído enquanto qualquer regra de produto ou componente visual concreto permanecer implementado em Kotlin. O contrato de aceitação está em `docs/STUDIO-NATIVE-NYSON-MIGRATION.md`.
-
-## Arquitetura desejada
-
-```
-apps/studio/*.nys
-    interface + editor + projetos + eventos
-                 |
-          Nyson bytecode
-                 |
-        Nyson runtime ARM64
-                 |
-      intrinsics de plataforma
-          /             \
-      Android          Termux
-```
-
-A camada de plataforma só fornece primitivas como desenho de views, teclado, ciclo de vida e acesso autorizado a arquivos. A composição da tela e as decisões de interação continuam em Nyson.
-
-## Ordem de reconstrução
-
-1. Fechar a gramática 0.3: módulos, imports, records, procedures e intrinsics.
-2. Completar AST, diagnósticos e testes do parser.
-3. Implementar verificação de tipos e efeitos.
-4. Implementar bytecode 0.3 e runtime de worlds, state e events.
-5. Implementar biblioteca de UI declarativa e despacho de eventos.
-6. Implementar host mínimo Android ARM64 e intrinsics de arquivos/teclado/lifecycle.
-7. Executar `studio.nys` no runtime Nyson dentro do Android.
-8. Gerar APK e validar instalação, edição e salvamento em aparelho real.
-9. Reutilizar o mesmo núcleo Nyson no Termux.
+1. Integrar frontend 0.3, semântica, bytecode e VM reais.
+2. Implementar despacho de intrinsics Android com ABI tipada e testes.
+3. Mover desenho, layout, foco, hit-testing, cursor, seleção, buffer, edição e realce para módulos Nyson.
+4. Manter no host apenas surface, ciclo de vida e encaminhamento bruto de eventos.
+5. Reduzir Java SAF a seleção/autorização de diretório e chamadas Android inevitáveis; regras de workspace e arquivos ficam em Nyson.
+6. Executar Studio e projetos reais no runtime Nyson ARM64.
+7. Remover C/Java temporários apenas depois que substitutos Nyson passarem testes equivalentes e o APK funcionar em dispositivo real.
 
 ## Critério de conclusão
 
-O Studio só será considerado nativo quando a interface e o comportamento forem carregados de arquivos `.nys` pelo runtime Nyson. Um APK que apenas contém um editor feito em outra linguagem não atende ao requisito.
+O Studio só será nativo em Nyson quando a UI e o comportamento forem carregados e executados pelo runtime Nyson, o host for apenas uma ponte mínima, o editor salvar arquivos reais e Build/Run executarem programas Nyson reais no Android.
+
+**Não apagar bootstrap ou ponte de plataforma antes da substituição funcional. Não declarar concluído por apenas compilar o APK.**
