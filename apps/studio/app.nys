@@ -34,6 +34,7 @@ world NysonStudioApplication {
     event NewFileRequested {}
     event SaveRequested {}
     event ApplicationStatusChanged { message: Text }
+    event StudioUiActionRequested { action: Text, value: Text, number: Count }
 
     listen ApplicationStarted {
         platform.ui_render_tree(view.NysonStudioViewTree.root)
@@ -102,6 +103,24 @@ world NysonStudioApplication {
             } otherwise {
                 status = "Falha ao salvar arquivo"
             }
+        }
+    }
+
+    listen StudioUiActionRequested as action {
+        when action.action == "project.open" {
+            emit ProjectOpenRequested()
+        } otherwise when action.action == "file.new" {
+            emit NewFileRequested()
+        } otherwise when action.action == "file.save" {
+            emit SaveRequested()
+        } otherwise when action.action == "editor.content-changed" {
+            emit EditorContentChanged(action.value)
+        } otherwise when action.action == "view.console" {
+            consoleVisible = not consoleVisible
+        } otherwise when action.action == "app.settings" {
+            settingsVisible = not settingsVisible
+        } otherwise when action.action == "editor.find" {
+            searchVisible = true
         }
     }
 
