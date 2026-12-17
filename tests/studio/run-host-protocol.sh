@@ -29,7 +29,120 @@ test "$(grep -Fc $'BIND\teditorBuffer\t"say world"' build/studio-host-protocol.l
 grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorCursor\t"5"' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorCursor\t"24"' build/studio-host-protocol.log
+grep -Fq grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"29"' build/studio-host-protocol.log
 grep -Fq 
+
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"1"' build/studio-host-protocol.log
+
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"29"' build/studio-host-protocol.log
+grep -Fq grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"29"' build/studio-host-protocol.log
+grep -Fq 
+
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"1"' build/studio-host-protocol.log
+
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
+grep -Fq 'DRAW_RECT' apps/studio/runner.nys
+grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
+BIND\teditorCursor\t"1"' build/studio-host-protocol.log
 
 grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
 grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
