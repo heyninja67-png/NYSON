@@ -10,7 +10,7 @@ Toda lógica de produto e composição visual do Studio deve ser executada por N
 - O runner Nyson emite registros de UI e recebe eventos, mas executa sobre Stage 0.
 - Stage 0 ainda é bootstrap C comprimido; não é o runtime Nyson 0.3 completo nem compilador self-hosted.
 - O launcher Android é NativeActivity em C/NDK.
-- O host C atual ainda interpreta o protocolo de UI, mantém nós e retângulos, desenha com EGL/GLES, mantém buffer/cursor/seleção do editor e trata input. Essas responsabilidades precisam migrar para Nyson.
+- O host C ainda interpreta parte do protocolo de UI, mantém nós/retângulos, desenha fundos e rasteriza primitivas EGL/GLES, além de identificar o alvo de toque. Ele já não mantém o buffer do editor nem implementa inserção, exclusão, movimento do cursor ou cálculo do offset do toque. O host encaminha teclas e coordenadas; Nyson atualiza buffer/cursor/seleção e o runner emite comandos `EDITOR_GLYPH`/`EDITOR_CURSOR` com posições calculadas por Nyson. A remoção do restante da árvore de UI, hit-testing de controles e layout nativo ainda está pendente.
 - NysonSafBridgeActivity.java implementa seletor SAF, listagem e operações de arquivos via DocumentFile/ContentResolver. Deve ser reduzida a adaptador Android mínimo, com lógica de workspace em Nyson.
 - Gradle, SDK/NDK, YAML e Shell permanecem como infraestrutura de build/teste; não são implementação de produto.
 
@@ -23,6 +23,15 @@ Toda lógica de produto e composição visual do Studio deve ser executada por N
 5. Intrinsics de baixo nível, sem regras de produto.
 
 O host não decide quais painéis existem, não cria controles do Studio, não implementa layout/editor, não mantém estado de produto e não faz syntax highlighting.
+
+## Progresso verificável
+
+- Editor: eventos de teclado encaminhados ao runtime Nyson; inserção, Backspace, setas e seleção com Shift tratados no estado Nyson.
+- Caret: coordenadas brutas do toque são encaminhadas; Nyson calcula o offset usando a geometria do editor.
+- Desenho do editor: o runner emite glifos e coordenadas do cursor; o host rasteriza essas primitivas sem percorrer o buffer.
+- Testes de protocolo verificam edição por teclado, posicionamento do caret e emissão de primitivas de desenho.
+- Ainda faltam undo/redo, navegação vertical e por palavra, seleção visual, IME/composição Unicode robusta, migração do hit-testing/layout da UI e redução da ponte SAF.
+- O APK desta revisão ainda precisa concluir build, instalação e smoke test no emulador Android.
 
 ## Migração obrigatória
 
