@@ -72,6 +72,7 @@ world NysonStudioApplication {
         resumed = true
         when started {
             platform.ui_render_tree(view.NysonStudioViewTree.root)
+            platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
             platform.ui_set_binding("status", status)
             platform.ui_set_binding("projectName", projectName)
             platform.ui_set_binding("projectFiles", projectFiles)
