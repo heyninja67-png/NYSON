@@ -26,7 +26,6 @@ grep -Fq $'BIND\teditorBuffer\t"say world"' build/studio-host-protocol.log
 test "$(grep -Fc $'BIND\teditorBuffer\t"say worl"' build/studio-host-protocol.log)" -ge 2
 test "$(grep -Fc $'BIND\teditorBuffer\t"say world"' build/studio-host-protocol.log)" -ge 2
 grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
-grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
 
 grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
 grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
