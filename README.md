@@ -1,70 +1,50 @@
-<h1 align="center">NYSON</h1>
-<p align="center"><strong>Uma linguagem. Um jeito simples de criar qualquer coisa.</strong></p>
-<p align="center">Código-fonte da linguagem escrito em Nyson (.nys).</p>
+# NYSON
 
-![Status](https://img.shields.io/badge/status-0.3%20frontend%20development-orange)
-![Source](https://img.shields.io/badge/source-Nyson%20(.nys)-blue)
-![Model](https://img.shields.io/badge/model-worlds%20%2B%20flows%20%2B%20events-purple)
+**Uma linguagem. Um jeito simples de criar qualquer coisa.**
 
-Nyson é uma linguagem de propósito geral em desenvolvimento. A direção 0.3 é reativa: mundos possuem estado, fluxos são suspensíveis e eventos conectam componentes.
+Nyson é uma linguagem de programação de propósito geral. Está sendo construída para criar software de qualquer categoria: aplicativos, interfaces, ferramentas, jogos 2D/3D, animações, efeitos visuais, serviços web, APIs, servidores, bots, automações, utilitários, sistemas e aplicações de dados/IA.
+
+Essa é a direção do projeto, não uma lista de recursos já concluídos. O estado real de cada recurso deve ser verificado no código e nos testes.
+
+## Princípios
+
+1. A lógica de produto, bibliotecas de alto nível e aplicações oficiais são escritas em Nyson.
+2. Programas Nyson executam no compilador/runtime Nyson; não são transpilados para Python ou JavaScript.
+3. Outras linguagens são temporárias apenas onde ainda são indispensáveis ao bootstrap, à ponte mínima do sistema operacional ou à infraestrutura de build/teste.
+4. Nenhuma implementação temporária será removida antes de sua substituição Nyson passar testes equivalentes.
+5. Não declarar um recurso pronto apenas porque sua API ou contrato foi escrito.
 
 ## Nyson 0.3
 
-A versão 0.3 não é uma troca de nomes para palavras-chave comuns. Seu modelo central é:
+A direção 0.3 inclui Worlds (estado e processamento isolados), State (mutabilidade explícita e transacional), Flows (operações suspensíveis e concorrência estruturada), Events (comunicação tipada) e Capabilities (permissões explícitas para efeitos externos). O modelo reativo é parte da linguagem, não uma limitação a UI ou aplicações reativas.
 
-- **Worlds:** unidades isoladas de estado e processamento.
-- **State:** mutabilidade explícita e transacional.
-- **Flows:** operações suspensíveis com concorrência estruturada.
-- **Events:** comunicação tipada.
-- **Capabilities:** permissões explícitas para efeitos externos.
+## Estado técnico atual
 
-Exemplo conceitual:
-
-    world Community {
-        state members: Count = 0
-
-        listen UserJoined as person {
-            members += 1
-            emit Welcome(person.name)
-        }
-    }
-
-O exemplo ilustra o modelo 0.3; o runtime de eventos ainda não está implementado.
-
-## Implementação atual
-
-- `src/v3/compiler/lexer.nys`: primeiro scanner 0.3.
-- `src/v3/compiler/parser.nys`: parser recursivo inicial e construção de nós sintáticos.
-- `src/v3/compiler/host.nys`: contrato dos intrinsics mínimos necessários ao frontend.
-- `src/compiler/`: geração experimental 0.2, mantida separada durante a migração.
-- `docs/SPEC-0.3.md`: gramática e modelo atual.
-- `apps/studio/`: fonte do Nyson Studio e contratos de plataforma escritos em Nyson.
-
-O CI executa testes do lexer, parser, semântica, IR, VM e pipeline experimentais `compiler.v3_*`, além dos testes do Stage 0. O frontend separado em `src/v3/compiler/` ainda não está integrado ao compilador executável principal. O compilador 0.3 não é completo nem self-hosted: faltam resolução semântica abrangente, cobertura total da gramática, módulos vinculados no pipeline executável e geração/execução completa de bytecode. O runtime 0.3 também é parcial; não implementa ainda todo o modelo de concorrência, suspensão, capabilities e efeitos da especificação. O bootstrap nativo é somente a etapa inicial de execução, não substitui o compilador Nyson.
+- Existem módulos Nyson para lexer, parser, semântica, IR, pipeline, VM e runtime experimental.
+- O subconjunto executável 0.3 ainda é parcial.
+- O frontend ampliado em src/v3/compiler ainda não está totalmente integrado ao compilador executável.
+- O compilador não é self-hosted completo.
+- O runtime ainda não implementa toda a especificação de flows, concorrência, capabilities e efeitos.
+- Stage 0 ainda usa um bootstrap C comprimido em bootstrap/native/stage0.c.gz.
+- Android usa host C/NDK e uma ponte Java para SAF. O host ainda possui responsabilidades de UI/editor que precisam migrar para Nyson.
+- Gradle, Android SDK/NDK, YAML e Shell são usados para construir e testar o software; não implementam a lógica do produto.
 
 ## Nyson Studio
 
-O Studio está sendo reconstruído com uma regra explícita: a interface declarativa, o estado, os eventos, o editor e a lógica de projeto devem ser Nyson. O host Android em Kotlin é uma ponte de plataforma limitada: inicia o executável Stage 0, traduz os registros de UI em views Android e encaminha teclado, seletor de pastas e acesso a arquivos. O workflow `.github/workflows/nyson-studio-apk.yml` compila APKs de teste com binários Stage 0 ARM64 e x86_64 e fontes Nyson empacotados. Os testes de protocolo e compilação do APK passam; o smoke test no emulador ainda está sendo corrigido. Esse APK de teste não representa o runtime 0.3 completo nem um Studio pronto. O botão de execução de projetos permanece desabilitado até que o compilador e runtime reais estejam integrados.
+O Nyson Studio deve ser um IDE profissional para Android e desktop, com identidade visual própria e fluxo inspirado em editores como VS Code. Interface, layout, temas, navegação, editor, projetos, comandos, diagnósticos, animações e lógica de produto devem ser Nyson.
 
-Consulte [o estado do Studio](apps/studio/README.md), o [plano de reconstrução](apps/studio/REBUILD-PLAN.md) e a [arquitetura Android/Termux](docs/STUDIO-ANDROID.md).
+O APK atual é um bootstrap experimental, não o Studio final. A compilação do APK foi concluída em uma execução anterior, mas o teste de instalação e abertura no emulador não teve conclusão confirmada. O host C ainda desenha e mantém estado do editor; portanto a migração para um host mínimo continua pendente.
 
-## Documentos
+## Próximos marcos
 
-- [Especificação Nyson 0.3](docs/SPEC-0.3.md)
-- [Semântica de execução 0.3](docs/SEMANTICS-0.3.md)
-- [Detecção da linguagem Nyson no GitHub](docs/GITHUB-LANGUAGE-DETECTION.md)
-- [Especificação anterior 0.2](docs/SPEC-0.2.md)
-- [Manual em português](MANUAL.md)
-- [Manual em inglês](MANUAL_EN.md)
-- [Bootstrap e self-hosting](docs/BOOTSTRAP.md)
-- [Arquitetura](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
+1. Completar e integrar frontend, semântica, bytecode e VM 0.3.
+2. Provar execução de programas Nyson no runtime próprio.
+3. Migrar renderer, input, cursor, seleção e editor do host Android para Nyson.
+4. Reduzir o host a ciclo de vida, superfície, eventos e intrinsics inevitáveis.
+5. Integrar UI, animação e efeitos 2D ao runtime real.
+6. Provar self-hosting e remover o bootstrap temporário por substituição testada.
+7. Expandir a biblioteca padrão e os backends multiplataforma.
 
-## Regras do projeto
+Consulte docs/SPEC-0.3.md, docs/ROADMAP.md, docs/STUDIO-NATIVE-NYSON-MIGRATION.md e apps/studio/README.md.
 
-1. Código de aplicação e ferramentas de alto nível são Nyson.
-2. Não transpilar programas para Python ou JavaScript.
-3. Intrinsics nativos são poucos, documentados e testáveis.
-4. Recursos planejados não são anunciados como prontos.
-
-Licença MIT. Consulte [LICENSE](LICENSE).
+**Regra final:** Nyson deve ser capaz de criar tudo; nenhuma outra linguagem deve implementar a lógica do produto. Exceções de bootstrap e infraestrutura são explícitas e temporárias.
