@@ -86,13 +86,18 @@ fn create_instance(program, world_name) {
     let events = []
     let listeners = []
 
+    // Initialize immutable values before mutable state, regardless of declaration order.
     for each member in world.children[1].statements {
         if member.kind == "VALUE" {
             collections.push(values, {name: member.name, value: evaluate_initializer(member.expression, values, states)})
         }
+    }
+    for each member in world.children[1].statements {
         if member.kind == "STATE" {
             collections.push(states, {name: member.name, value: evaluate_initializer(member.expression, values, states)})
         }
+    }
+    for each member in world.children[1].statements {
         if member.kind == "EVENT" {
             collections.push(events, member.name)
         }
