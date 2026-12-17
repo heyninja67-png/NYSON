@@ -16,7 +16,7 @@ core.assert_equal(program.children[2].kind, "RECORD", "Parses record declaration
 core.assert_equal(program.children[2].name, "Count", "Keeps record name")
 core.assert_equal(program.children[2].children[1].present, true, "Record has body")
 core.assert_equal(program.children[2].children[1].tokens[0].kind, "VALUE", "Preserves record fields")
-core.assert_equal(program.children[2].children[1].statements[0].kind, "VALUE", "Classifies record value")
+core.assert_equal(program.children[2].children[1].statements.length, 0, "Keeps record fields as declaration tokens")
 core.assert_equal(program.children[3].kind, "WORLD", "Parses world declaration")
 core.assert_equal(program.children[3].name, "Counter", "Keeps world name")
 core.assert_equal(program.children[3].children[1].tokens[0].kind, "STATE", "Preserves world state")
