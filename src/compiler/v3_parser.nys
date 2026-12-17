@@ -290,12 +290,27 @@ fn statement_binding(kind, segment) {
     return ""
 }
 
+fn parse_event_fields(tokens) {
+    let fields = []
+    let index = 0
+    while index + 1 < collections.length(tokens) {
+        if is_name_token(tokens[index].kind) and tokens[index + 1].kind == ":" {
+            collections.push(fields, {name: tokens[index].value})
+        }
+        index += 1
+    }
+    return fields
+}
+
 fn parse_statement_expression(kind, segment) {
     if kind == "VALUE" or kind == "STATE" {
         return expression_after_operator(segment, "=")
     }
     if kind == "DERIVE" {
         return expression_after_operator(segment, "<-")
+    }
+    if kind == "EMIT" {
+        return expression_from_tokens(statement_expression_tokens(segment, 1, false))
     }
     if collections.contains(["YIELD", "RETURN", "AWAIT", "SPAWN"], kind) {
         return expression_from_tokens(statement_expression_tokens(segment, 1, false))
@@ -355,6 +370,7 @@ fn parse_body_tokens(tokens) {
     var nested_statements = []
     var member_name = ""
     var member_binding = ""
+    var member_fields = []
 
     while cursor < length {
         start = cursor
@@ -403,11 +419,13 @@ fn parse_body_tokens(tokens) {
         }
         member_name = statement_name(current_kind, segment)
         member_binding = statement_binding(current_kind, segment)
+        member_fields = []
+        if current_kind == "EVENT" { member_fields = parse_event_fields(nested) }
         nested_statements = []
         if current_kind != "EVENT" and current_kind != "RECORD" {
             nested_statements = parse_body_tokens(nested)
         }
-        collections.push(statements, {kind: current_kind, name: member_name, binding: member_binding, line: segment[0].line, column: segment[0].column, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
+        collections.push(statements, {kind: current_kind, name: member_name, binding: member_binding, fields: member_fields, line: segment[0].line, column: segment[0].column, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
     }
     return statements
 }
@@ -466,7 +484,11 @@ fn parse_declaration(parser) {
     if start.kind != "EVENT" and start.kind != "RECORD" {
         body_statements = parse_body_tokens(parts.body)
     }
-    let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: body_statements}
+    let declaration_fields = []
+    if start.kind == "EVENT" or start.kind == "RECORD" {
+        declaration_fields = parse_event_fields(parts.body)
+    }
+    let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: body_statements, fields: declaration_fields}
     return {kind: start.kind, name: name, children: [header_node, body_node], line: start.line, column: start.column}
 }
 
