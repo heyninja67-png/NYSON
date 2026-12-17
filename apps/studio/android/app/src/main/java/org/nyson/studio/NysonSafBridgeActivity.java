@@ -9,12 +9,14 @@ import androidx.documentfile.provider.DocumentFile;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /** Thin Android SAF bridge. Project/editor behavior remains in Nyson. */
 public final class NysonSafBridgeActivity extends Activity {
     private static final int REQUEST_TREE = 7401;
+    private static Uri currentTreeUri;
     private static native void nativeDirectorySelected(String uri, String callback);
 
     public static void launchPicker(Activity owner, String callback) {
@@ -45,6 +47,7 @@ public final class NysonSafBridgeActivity extends Activity {
                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             try { getContentResolver().takePersistableUriPermission(uri, flags); }
             catch (SecurityException ignored) {}
+            currentTreeUri = uri;
             selected = uri.toString();
         }
         nativeDirectorySelected(selected, callback == null ? "" : callback);
@@ -73,22 +76,25 @@ public final class NysonSafBridgeActivity extends Activity {
     }
 
     private static Uri resolveFile(Activity owner, String path, boolean create) throws Exception {
-        Uri uri = Uri.parse(path);
-        if (!"content".equals(uri.getScheme())) return uri;
-        String treePrefix = uri.getAuthority() == null ? "" : "content://" + uri.getAuthority();
-        DocumentFile root = DocumentFile.fromTreeUri(owner, uri);
-        if (root != null && path.contains("/document/primary:")) {
-            String decoded = Uri.decode(uri.getLastPathSegment());
-            if (decoded != null && decoded.contains("/")) {
-                String relative = decoded.substring(decoded.indexOf('/') + 1);
-                if (!relative.isEmpty() && !relative.contains("/")) {
-                    DocumentFile file = root.findFile(relative);
-                    if (file == null && create) file = root.createFile("text/plain", relative);
-                    if (file != null) return file.getUri();
+        if (currentTreeUri != null && path.startsWith(currentTreeUri.toString() + "/")) {
+            String relative = path.substring(currentTreeUri.toString().length() + 1);
+            DocumentFile current = DocumentFile.fromTreeUri(owner, currentTreeUri);
+            if (current == null) throw new IllegalStateException("Pasta do projeto indisponível");
+            String[] parts = relative.split("/");
+            for (int i = 0; i < parts.length; i++) {
+                if (parts[i].isEmpty()) continue;
+                DocumentFile child = current.findFile(parts[i]);
+                if (child == null && create) {
+                    child = i == parts.length - 1
+                            ? current.createFile("text/plain", parts[i])
+                            : current.createDirectory(parts[i]);
                 }
+                if (child == null) throw new IllegalStateException("Arquivo não encontrado: " + parts[i]);
+                current = child;
             }
+            return current.getUri();
         }
-        return uri;
+        return Uri.parse(path);
     }
 
     public static String readFile(Activity owner, String path) {
@@ -98,8 +104,11 @@ public final class NysonSafBridgeActivity extends Activity {
             Uri target = resolveFile(owner, path, false);
             try (InputStream in = owner.getContentResolver().openInputStream(target)) {
                 if (in != null) {
-                    byte[] bytes = in.readAllBytes();
-                    contents = new String(bytes, StandardCharsets.UTF_8);
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) >= 0) bytes.write(buffer, 0, count);
+                    contents = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
                     success = true;
                 }
             }
