@@ -27,6 +27,11 @@ let sources = [
     {label: "src/v3/compiler/lexer.nys", source: io.read_text("src/v3/compiler/lexer.nys")}
 ]
 
+for each module_source in sources {
+    say "Parsing module dependency: " + module_source.label
+    parser.parse(lexer.tokenize(module_source.source))
+}
+
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
 core.assert_equal(graph.order.length, 16, "Resolves all Studio modules and compiler dependencies")
 core.assert_equal(graph.programs.length, 16, "Returns all dependency ASTs")
