@@ -68,58 +68,19 @@ static int copy_asset_manifest(AAssetManager*m,const char*manifest,const char*ro
 }
 static int start_runner(Host*h){
     const char*root=h->app->activity->internalDataPath;
-    char src[1024],apps[1024],exe[1024];
+    char exe[1024];
     struct utsname u;
     const char*abi="arm64-v8a";
     if(uname(&u)==0&&strstr(u.machine,"x86_64"))abi="x86_64";
-    snprintf(src,sizeof(src),"%s/src",root);
-    snprintf(apps,sizeof(apps),"%s/apps",root);
-
-    JavaVM*vm=h->app->activity->vm;
-    JNIEnv*env=NULL;
-    int attached=0;
-    jint env_status=(*vm)->GetEnv(vm,(void**)&env,JNI_VERSION_1_6);
-    if(env_status==JNI_EDETACHED){
-        if((*vm)->AttachCurrentThread(vm,&env,NULL)!=JNI_OK){
-            LOGE("Cannot attach NativeActivity thread to JVM");
-            return -1;
-        }
-        attached=1;
-    }else if(env_status!=JNI_OK){
-        LOGE("GetEnv failed while starting Nyson runner: %d",env_status);
-        return -1;
-    }
-
-    jobject activity=h->app->activity->clazz;
-    jclass ac=(*env)->GetObjectClass(env,activity);
-    jmethodID getInfo=ac?(*env)->GetMethodID(env,ac,"getApplicationInfo","()Landroid/content/pm/ApplicationInfo;"):NULL;
-    jobject info=getInfo?(*env)->CallObjectMethod(env,activity,getInfo):NULL;
-    jclass ic=info?(*env)->GetObjectClass(env,info):NULL;
-    jfieldID field=ic?(*env)->GetFieldID(env,ic,"nativeLibraryDir","Ljava/lang/String;"):NULL;
-    jstring dir=field?(jstring)(*env)->GetObjectField(env,info,field):NULL;
-    const char*libdir=dir?(*env)->GetStringUTFChars(env,dir,NULL):NULL;
-    if(!libdir||(*env)->ExceptionCheck(env)){
-        if((*env)->ExceptionCheck(env))(*env)->ExceptionClear(env);
-        LOGE("Cannot resolve Android nativeLibraryDir for Nyson runtime");
-        if(libdir&&dir)(*env)->ReleaseStringUTFChars(env,dir,libdir);
-        if(dir)(*env)->DeleteLocalRef(env,dir);
-        if(ic)(*env)->DeleteLocalRef(env,ic);
-        if(info)(*env)->DeleteLocalRef(env,info);
-        if(ac)(*env)->DeleteLocalRef(env,ac);
-        if(attached)(*vm)->DetachCurrentThread(vm);
-        return -1;
-    }
-    snprintf(exe,sizeof(exe),"%s/libnyson.so",libdir);
-    (*env)->ReleaseStringUTFChars(env,dir,libdir);
-    if(dir)(*env)->DeleteLocalRef(env,dir);
-    if(ic)(*env)->DeleteLocalRef(env,ic);
-    if(info)(*env)->DeleteLocalRef(env,info);
-    if(ac)(*env)->DeleteLocalRef(env,ac);
-    if(attached)(*vm)->DetachCurrentThread(vm);
+    snprintf(exe,sizeof(exe),"%s/nyson-runtime/%s/nyson",root,abi);
 
     AAssetManager*m=h->app->activity->assetManager;
     if(copy_asset_manifest(m,"nyson-assets.list",root)){
-        LOGE("Nyson source asset extraction failed");
+        LOGE("Nyson asset extraction failed");
+        return -1;
+    }
+    if(chmod(exe,0700)!=0){
+        LOGE("Cannot make Nyson runtime executable at %s: %s",exe,strerror(errno));
         return -1;
     }
     if(access(exe,X_OK)!=0){
@@ -150,10 +111,9 @@ static int start_runner(Host*h){
     h->output_fd=from[0];
     h->runner_pid=child;
     fcntl(h->output_fd,F_SETFL,O_NONBLOCK);
-    LOGI("Nyson bootstrap runner started pid=%d abi=%s",child,abi);
+    LOGI("Nyson bootstrap runner started pid=%d abi=%s executable=%s",child,abi,exe);
     return 0;
 }
-
 static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
 static void protocol(Host*h,char*line){
  if(!strcmp(line,"FRAME_BEGIN")){h->draw_count=0;return;}
