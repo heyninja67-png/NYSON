@@ -3,7 +3,7 @@ module compiler.bytecode
 use std.collections as collections
 
 fn create_builder() {
-    return {instructions: [], constants: []}
+    return {constants: [], functions: [], code: []}
 }
 
 fn constant(builder, value) {
@@ -15,70 +15,179 @@ fn constant(builder, value) {
     return index
 }
 
-fn emit(builder, operation, operand) {
-    collections.push(builder.instructions, {op: operation, arg: operand})
-    return collections.length(builder.instructions) - 1
+fn emit(code, operation, operand) {
+    collections.push(code, {op: operation, arg: operand})
+    return collections.length(code) - 1
 }
 
-fn patch(builder, instruction, destination) {
-    builder.instructions[instruction].arg = destination
+fn patch(code, instruction, operand) {
+    code[instruction].arg = operand
 }
 
-fn compile_node(builder, syntax) {
+fn compile_block(builder, syntax, code) {
+    for each statement in syntax.children {
+        compile_node(builder, statement, code)
+    }
+}
+
+fn compile_function(builder, syntax) {
+    let function_code = []
+    compile_block(builder, syntax.children[0], function_code)
+    emit(function_code, "CONST", constant(builder, null))
+    emit(function_code, "RETURN", null)
+
+    let function_info = {
+        name: syntax.value.name,
+        parameters: syntax.value.parameters,
+        code: function_code
+    }
+    let index = collections.length(builder.functions)
+    collections.push(builder.functions, function_info)
+    return index
+}
+
+fn compile_node(builder, syntax, code) {
     if syntax.kind == "PROGRAM" or syntax.kind == "BLOCK" {
-        for each statement in syntax.children {
-            compile_node(builder, statement)
-        }
+        compile_block(builder, syntax, code)
         return
     }
-
     if syntax.kind == "LITERAL" {
-        emit(builder, "CONST", constant(builder, syntax.value))
+        emit(code, "CONST", constant(builder, syntax.value))
         return
     }
-
-    if syntax.kind == "SAY" {
-        compile_node(builder, syntax.children[0])
-        emit(builder, "PRINT", null)
-        return
-    }
-
-    if syntax.kind == "BINARY" {
-        compile_node(builder, syntax.children[0])
-        compile_node(builder, syntax.children[1])
-        emit(builder, "BINARY_" + syntax.value, null)
-        return
-    }
-
-    if syntax.kind == "UNARY" {
-        compile_node(builder, syntax.children[0])
-        emit(builder, "UNARY_" + syntax.value, null)
-        return
-    }
-
-    if syntax.kind == "EXPRESSION" {
-        compile_node(builder, syntax.children[0])
-        emit(builder, "POP", null)
-        return
-    }
-
-    if syntax.kind == "DECLARE" {
-        compile_node(builder, syntax.children[0])
-        emit(builder, "DEFINE", syntax.value)
-        return
-    }
-
     if syntax.kind == "NAME" {
-        emit(builder, "LOAD", syntax.value)
+        emit(code, "LOAD", syntax.value)
         return
     }
-
+    if syntax.kind == "DECLARE" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "DEFINE", syntax.value)
+        return
+    }
+    if syntax.kind == "ASSIGN" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "STORE", syntax.value)
+        return
+    }
+    if syntax.kind == "SAY" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "PRINT", null)
+        return
+    }
+    if syntax.kind == "EXPRESSION" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "POP", null)
+        return
+    }
+    if syntax.kind == "ARRAY" {
+        for each item in syntax.children {
+            compile_node(builder, item, code)
+        }
+        emit(code, "MAKE_ARRAY", collections.length(syntax.children))
+        return
+    }
+    if syntax.kind == "OBJECT" {
+        let keys = []
+        for each pair in syntax.children {
+            collections.push(keys, pair.key)
+            compile_node(builder, pair.value, code)
+        }
+        emit(code, "MAKE_OBJECT", keys)
+        return
+    }
+    if syntax.kind == "GET" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "GET_PROPERTY", syntax.value)
+        return
+    }
+    if syntax.kind == "INDEX" {
+        compile_node(builder, syntax.children[0], code)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "GET_INDEX", null)
+        return
+    }
+    if syntax.kind == "CALL" {
+        compile_node(builder, syntax.children[0], code)
+        for each argument in collections.slice(syntax.children, 1) {
+            compile_node(builder, argument, code)
+        }
+        emit(code, "CALL", collections.length(syntax.children) - 1)
+        return
+    }
+    if syntax.kind == "BINARY" {
+        compile_node(builder, syntax.children[0], code)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "BINARY_" + syntax.value, null)
+        return
+    }
+    if syntax.kind == "UNARY" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "UNARY_" + syntax.value, null)
+        return
+    }
+    if syntax.kind == "FUNCTION" {
+        let function_index = compile_function(builder, syntax)
+        emit(code, "MAKE_FUNCTION", function_index)
+        emit(code, "DEFINE", {name: syntax.value.name, constant: true})
+        return
+    }
+    if syntax.kind == "IMPORT" {
+        emit(code, "IMPORT", syntax.value)
+        return
+    }
+    if syntax.kind == "RETURN" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "RETURN", null)
+        return
+    }
+    if syntax.kind == "IF" {
+        compile_node(builder, syntax.children[0], code)
+        let false_jump = emit(code, "JUMP_IF_FALSE", -1)
+        compile_node(builder, syntax.children[1], code)
+        let end_jump = emit(code, "JUMP", -1)
+        patch(code, false_jump, collections.length(code))
+        compile_node(builder, syntax.children[2], code)
+        patch(code, end_jump, collections.length(code))
+        return
+    }
+    if syntax.kind == "WHILE" {
+        let loop_start = collections.length(code)
+        compile_node(builder, syntax.children[0], code)
+        let end_jump = emit(code, "JUMP_IF_FALSE", -1)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "JUMP", loop_start)
+        patch(code, end_jump, collections.length(code))
+        return
+    }
+    if syntax.kind == "REPEAT" {
+        compile_node(builder, syntax.children[0], code)
+        let begin = emit(code, "REPEAT_BEGIN", -1)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "REPEAT_NEXT", begin)
+        patch(code, begin, collections.length(code))
+        return
+    }
+    if syntax.kind == "FOR_EACH" {
+        compile_node(builder, syntax.children[0], code)
+        emit(code, "ITER_INIT", syntax.value.variable)
+        let next = emit(code, "ITER_NEXT", -1)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "JUMP", next)
+        patch(code, next, collections.length(code))
+        return
+    }
     fail("Bytecode ainda não implementado para nó: " + syntax.kind)
 }
 
 fn build(syntax) {
     let builder = create_builder()
-    compile_node(builder, syntax)
-    emit(builder, "HALT", null)
-    return {format: "NYC", version: 1, constants: builder.constants, code: builder.instructions}
+    compile_node(builder, syntax, builder.code)
+    emit(builder.code, "HALT", null)
+    return {
+        magic: "NYSC",
+        version: 1,
+        constants: builder.constants,
+        functions: builder.functions,
+        code: builder.code
+    }
 }
