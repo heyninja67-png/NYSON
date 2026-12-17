@@ -330,11 +330,11 @@ world NysonStudioApplication {
         }
 
         when changed and not historyNavigation {
-            when historyIndex + 1 < historyLength {
+            when historyIndex + 1 < 64 {
                 editHistory[historyIndex + 1] = editorBuffer
+                historyIndex += 1
+                historyLength = historyIndex + 1
             }
-            historyIndex += 1
-            historyLength = historyIndex + 1
         }
         when changed {
             platform.ui_set_binding("editorBuffer", editorBuffer)
