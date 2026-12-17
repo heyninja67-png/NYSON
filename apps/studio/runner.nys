@@ -248,6 +248,7 @@ fn emit_editor_view(studio) {
     let y = 210
     let offset = 0
     let character = ""
+    let selection_width = 12
     io.write_line("EDITOR_BEGIN\t" + text.to_string(source_length))
     while offset < source_length {
         character = text.at(source, offset)
@@ -255,7 +256,7 @@ fn emit_editor_view(studio) {
             io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
         }
         if offset >= selection_first and offset < selection_last {
-            let selection_width = 12
+            selection_width = 12
             if character == "\n" { selection_width = 6 }
             io.write_line("EDITOR_SELECTION\t" + text.to_string(x) + "\t" + text.to_string(y - 2) + "\t" + text.to_string(selection_width) + "\t18")
         }
