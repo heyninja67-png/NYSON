@@ -1,3 +1,5 @@
+module nyson.studio.theme
+
 // Nyson Studio visual identity and design tokens.
 // The renderer consumes these values; no screen styling is delegated to another UI framework.
 
