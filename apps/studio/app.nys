@@ -32,12 +32,15 @@ world NysonStudioApplication {
     state searchVisible: Bool = false
     state commandPaletteVisible: Bool = false
     state commandQuery: Text = ""
+    state viewportWidth: Count = 1280
+    state viewportHeight: Count = 720
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
     event ApplicationStarted {}
     event ApplicationResumed {}
     event ApplicationPaused {}
+    event ApplicationViewportChanged { width: Count, height: Count }
     event StudioActionRequested { id: Text }
     event ProjectOpenRequested {}
     event FileOpenRequested { path: Text }
@@ -54,7 +57,7 @@ world NysonStudioApplication {
 
     listen ApplicationStarted {
         platform.ui_render_tree(view.NysonStudioViewTree.root)
-        platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, 1280, 720))
+        platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
         started = true
         status = "Nyson Studio iniciado"
         platform.ui_set_binding("status", status)
@@ -80,6 +83,14 @@ world NysonStudioApplication {
 
     listen ApplicationPaused {
         resumed = false
+    }
+
+    listen ApplicationViewportChanged as viewport {
+        when viewport.width > 0 and viewport.height > 0 {
+            viewportWidth = viewport.width
+            viewportHeight = viewport.height
+            platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
+        }
     }
 
     listen ApplicationStatusChanged as changed {
