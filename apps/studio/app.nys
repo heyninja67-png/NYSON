@@ -168,6 +168,9 @@ world NysonStudioApplication {
         } otherwise when action.action == "settings.close" {
             settingsVisible = false
             platform.ui_set_visibility("settings-modal", false)
+        } otherwise when action.action == "search.close" {
+            searchVisible = false
+            platform.ui_set_visibility("search-panel", false)
         }
     }
 
