@@ -8,7 +8,7 @@ let program = parser.parse(lexer.tokenize(source))
 let instance = worlds.create_instance(program, "Counter")
 
 core.assert_equal(worlds.get_state(instance, "count"), 2, "Initializes world state from value")
-core.assert_equal(instance.values.initial, 2, "Keeps world value")
+core.assert_equal(instance.values[0].value, 2, "Keeps world value")
 core.assert_equal(instance.events[0], "Changed", "Registers declared event")
 
 let delivered = worlds.dispatch_event(instance, "Changed", {value: 3})
