@@ -28,7 +28,7 @@ jobs:
 
       - name: Parse Stage 0-compatible Nyson sources
         run: |
-          find src/cli src/compiler src/runtime src/stdlib tests examples -type f -name '*.nys' ! -path 'tests/v3/*' ! -path 'examples/flow-preview.nys' -print0 | while IFS= read -r -d '' file; do
+          find src/cli src/compiler src/runtime src/stdlib tests examples -type f -name '*.nys' ! -name 'v3_*.nys' ! -path 'tests/v3/*' ! -path 'examples/flow-preview.nys' -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             ./build/nyson check "$file"
           done
