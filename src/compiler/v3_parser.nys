@@ -372,7 +372,7 @@ fn parse_body_tokens(tokens) {
         if current_kind != "EVENT" and current_kind != "RECORD" {
             nested_statements = parse_body_tokens(nested)
         }
-        collections.push(statements, {kind: current_kind, name: member_name, binding: member_binding, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
+        collections.push(statements, {kind: current_kind, name: member_name, binding: member_binding, line: segment[0].line, column: segment[0].column, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
     }
     return statements
 }
@@ -425,7 +425,10 @@ fn parse_declaration(parser) {
         body_statements = parse_body_tokens(parts.body)
     }
     let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: body_statements}
-    return make_node(start.kind, name, [header_node, body_node])
+    let declaration = make_node(start.kind, name, [header_node, body_node])
+    declaration.line = start.line
+    declaration.column = start.column
+    return declaration
 }
 
 fn parse_module_path(parser) {
