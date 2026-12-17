@@ -23,8 +23,9 @@ Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML para implement
 
 ## Situação verificada
 
-- O Stage 0 existente é um bootstrap C compactado, construído para Linux x64 pelo workflow próprio.
-- O lexer/parser 0.3 estão escritos em Nyson, mas são uma implementação inicial e ainda não estão integrados ao Stage 0.
+- O Stage 0 existente é um bootstrap C compactado, construído para Linux x64 e também cross-compilado como executável Android ARM64 pelo workflow. O artefato Android é apenas o CLI de bootstrap; não é o runtime Nyson 0.3 nem um APK Studio.
+- O subconjunto executável `src/compiler/v3_*` é testado no Stage 0: lexer, parser, análise semântica inicial, IR e VM, incluindo chamadas com parâmetros, `if/else` e `while`.
+- O frontend ampliado em `src/v3/compiler/*` está escrito em Nyson, mas ainda não está integrado ao Stage 0. Ele é distinto do subconjunto executável `src/compiler/v3_*`.
 - A gramática 0.3 ainda não implementa todos os módulos, imports, records e intrinsics necessários.
 - O runtime de worlds, estados e eventos 0.3 não está pronto.
 - O contrato Android em `apps/studio/platform.nys` é uma especificação, não uma API executável.
