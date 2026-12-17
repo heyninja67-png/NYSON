@@ -24,4 +24,10 @@ core.assert_equal(delivery.body[0].kind, "YIELD", "Carries listener AST to event
 core.assert_equal(delivery.payload.value, 3, "Keeps event payload")
 core.assert_equal(worlds.take_next(instance), null, "Drains event delivery queue")
 
+let records_source = "record StudioCommand { id: Text } world Commands { value registry: List<StudioCommand> = [StudioCommand {id: \"project.open\"}] }"
+let records_program = parser.parse(lexer.tokenize(records_source))
+let commands_instance = worlds.create_instance(records_program, "Commands")
+core.assert_equal(commands_instance.values[0].name, "registry", "Keeps world record-list value")
+core.assert_equal(commands_instance.values[0].value[0].id, "project.open", "Initializes record constructor fields")
+
 say "Nyson 0.3 world instance and event queue: OK"
