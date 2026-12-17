@@ -55,7 +55,6 @@ fn emit_layout_node(rect) {
         emit_layout_node(child)
     }
 }
-}
 
 fn drain_platform_effects(studio) {
     var effect = null
