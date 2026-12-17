@@ -24,7 +24,7 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 - `platform.nys`: contrato planejado dos intrinsics Android/Termux.
 - O CI executa o parser Stage 0 sobre os 13 arquivos `.nys` do Studio e valida o grafo direto de módulos de `app.nys`.
 - O runtime inicial de worlds cria estado, atualiza valores e executa um subconjunto de listeners. O CI executa o listener real `ApplicationStarted` e confirma a fila de sete efeitos destinados ao host Android.
-- Chamadas a intrinsics importados ainda são registradas como efeitos; falta o host Android real para executá-las. Também faltam `emit`, loops e chamadas a funções Nyson importadas.
+- Chamadas a intrinsics importados ainda são registradas como efeitos; falta o host Android real para executá-las. Também faltam loops e chamadas a funções Nyson importadas; `emit` com payloads nomeados já tem testes de execução.
 - Os módulos de workspace, shell, tema, editor, diagnósticos, comandos, ciclo de vida e árvore visual são fontes Nyson. O contrato do renderizador está definido, mas a implementação executável do runtime/UI ainda não existe.
 - O runtime reativo completo 0.3, o renderizador de UI e os intrinsics Android ainda não existem.
 - Não existe APK Nyson Studio válido neste momento.
