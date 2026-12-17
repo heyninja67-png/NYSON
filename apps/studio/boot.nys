@@ -8,6 +8,7 @@ use compiler.v3_parser as parser
 use nyson.runtime.v3_worlds as worlds
 
 let sources = [
+    {source: io.read_text("src/stdlib/collections.nys")},
     {source: io.read_text("apps/studio/app.nys")},
     {source: io.read_text("apps/studio/platform.nys")},
     {source: io.read_text("apps/studio/view_tree.nys")},
