@@ -6,6 +6,8 @@
 
 module nyson.studio.platform
 
+use nyson.studio.ui_runtime as ui
+
 // Window and view tree. Nyson owns layout and interaction decisions.
 intrinsic ui_window_create(title: Text, orientation: Text) -> Window
 intrinsic ui_window_set_root(window: Window, root: View)
@@ -21,6 +23,18 @@ intrinsic ui_view_append(parent: View, child: View)
 intrinsic ui_view_set_property(view: View, property: Text, value: Text)
 intrinsic ui_keyboard_show(editor: Editor)
 intrinsic ui_keyboard_hide()
+
+// Text primitives used by the Nyson editor and diagnostics model.
+intrinsic text_length(value: Text) -> Count
+intrinsic text_slice(value: Text, start: Count, finish: Count) -> Text
+intrinsic number_to_text(value: Count) -> Text
+
+// UI tree renderer boundary. Layout and behavior remain in Nyson.
+intrinsic ui_render_tree(root: UiNode)
+intrinsic ui_clear_window()
+intrinsic ui_focus_node(nodeId: Text)
+intrinsic ui_read_editor_text(editor: Editor) -> Text
+intrinsic ui_write_editor_text(editor: Editor, contents: Text)
 
 // Filesystem boundary. All paths and file operations are requested by Nyson.
 intrinsic fs_read_text(path: Text) -> Result<Text, IoError>
