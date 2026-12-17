@@ -46,8 +46,9 @@ fn read_number(source, state) {
     let start = state.index
     let has_dot = false
     let reading = true
+    let number_char = ""
     while state.index < text.length(source) and reading {
-        let number_char = text.at(source, state.index)
+        number_char = text.at(source, state.index)
         if text.is_digit(number_char) {
             state.index += 1
         } else if number_char == "." and not has_dot and text.is_digit(text.at(source, state.index + 1)) {
@@ -64,8 +65,10 @@ fn read_string(source, state, quote, start_line, start_column) {
     state.index += 1
     state.column += 1
     let value = ""
+    let string_char = ""
+    let escaped = ""
     while state.index < text.length(source) {
-        let string_char = text.at(source, state.index)
+        string_char = text.at(source, state.index)
         if string_char == quote {
             state.index += 1
             return make_token("STRING", value, start_line, start_column)
@@ -73,7 +76,7 @@ fn read_string(source, state, quote, start_line, start_column) {
         if string_char == "\\" {
             state.index += 1
             state.column += 1
-            let escaped = text.at(source, state.index)
+            escaped = text.at(source, state.index)
             if escaped == "n" { value = value + "\n" }
             else if escaped == "t" { value = value + "\t" }
             else if escaped == "r" { value = value + "\r" }
@@ -95,11 +98,18 @@ fn tokenize(source) {
     let tokens = []
     let state = {index: 0, line: 1, column: 1}
     const operators = ["==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "&&", "||"]
+    let scan_char = ""
+    let line = 0
+    let column = 0
+    let number = ""
+    let word = ""
+    let kind = ""
+    let two = ""
 
     while state.index < text.length(source) {
-        let scan_char = text.at(source, state.index)
-        let line = state.line
-        let column = state.column
+        scan_char = text.at(source, state.index)
+        line = state.line
+        column = state.column
 
         if scan_char == " " or scan_char == "\t" or scan_char == "\r" {
             state.index += 1
@@ -115,14 +125,14 @@ fn tokenize(source) {
         } else if scan_char == "\"" or scan_char == "'" {
             collections.push(tokens, read_string(source, state, scan_char, line, column))
         } else if text.is_digit(scan_char) {
-            let number = read_number(source, state)
+            number = read_number(source, state)
             collections.push(tokens, make_token("NUMBER", number, line, column))
         } else if is_identifier_start(scan_char) {
-            let word = read_identifier(source, state)
-            let kind = collections.get(KEYWORDS, text.lower(word), "IDENTIFIER")
+            word = read_identifier(source, state)
+            kind = collections.get(KEYWORDS, text.lower(word), "IDENTIFIER")
             collections.push(tokens, make_token(kind, word, line, column))
         } else {
-            let two = text.slice(source, state.index, state.index + 2)
+            two = text.slice(source, state.index, state.index + 2)
             if collections.contains(operators, two) {
                 collections.push(tokens, make_token(two, two, line, column))
                 state.index += 2
