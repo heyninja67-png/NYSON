@@ -39,6 +39,7 @@ fn read_identifier(source, state) {
     while state.index < text.length(source) and is_identifier_part(text.at(source, state.index)) {
         state.index += 1
     }
+    state.column += state.index - start
     return text.slice(source, start, state.index)
 }
 
@@ -58,6 +59,7 @@ fn read_number(source, state) {
             reading = false
         }
     }
+    state.column += state.index - start
     return text.slice(source, start, state.index)
 }
 
@@ -71,9 +73,13 @@ fn read_string(source, state, quote, start_line, start_column) {
         string_char = text.at(source, state.index)
         if string_char == quote {
             state.index += 1
+            state.column += 1
             return make_token("STRING", value, start_line, start_column)
         }
         if string_char == "\\" {
+            if state.index + 1 >= text.length(source) {
+                native.raise_error("Escape sem fechamento na linha " + text.to_string(start_line))
+            }
             state.index += 1
             state.column += 1
             escaped = text.at(source, state.index)
