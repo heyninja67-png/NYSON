@@ -50,11 +50,10 @@ fn emit_tree_node(node, parent_id) {
 }
 
 fn emit_layout_node(rect) {
-    io.write_line("LAYOUT_DEBUG_LEN\t" + text.to_string(collections.length(rect)))
-    var children = rect[5]
-    io.write_line("LAYOUT\t" + text.to_string(rect[0]) + "\t" + text.to_string(rect[1]) + "\t" + text.to_string(rect[2]) + "\t" + text.to_string(rect[3]) + "\t" + text.to_string(rect[4]))
-    for each child in children {
-        emit_layout_node(child)
+    var offset = 0
+    while offset < collections.length(rect) {
+        io.write_line("LAYOUT\t" + text.to_string(rect[offset]) + "\t" + text.to_string(rect[offset + 1]) + "\t" + text.to_string(rect[offset + 2]) + "\t" + text.to_string(rect[offset + 3]) + "\t" + text.to_string(rect[offset + 4]))
+        offset += 5
     }
 }
 
