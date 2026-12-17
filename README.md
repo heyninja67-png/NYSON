@@ -40,7 +40,7 @@ O exemplo ilustra o modelo 0.3; o runtime de eventos ainda não está implementa
 - `docs/SPEC-0.3.md`: gramática e modelo atual.
 - `apps/studio/`: fonte do Nyson Studio e contratos de plataforma escritos em Nyson.
 
-O frontend 0.3 ainda não está integrado ao runtime Stage 0. O CI verifica a integridade estrutural de seus fontes, mas ainda não executa nem valida o lexer/parser 0.3 em runtime. Não existe ainda um compilador 0.3 executável ou self-hosted. O bootstrap nativo é a etapa mínima de inicialização; compilador, biblioteca padrão, ferramentas e programas de usuário têm como meta serem escritos em Nyson.
+O CI atual executa testes Nyson para os módulos experimentais `compiler.v3_*` (lexer, parser, semântica, IR, VM e pipeline), além de testes do compilador/bytecode Stage 0. Separadamente, `tests/v3/check-source-contract.sh` verifica a estrutura dos fontes em `src/v3/compiler/` e `apps/studio/`; essa verificação é estática e não executa o novo frontend nem compila o Studio. O frontend 0.3 de `src/v3/compiler/` ainda não está integrado ao runtime Stage 0, e não existe ainda um compilador 0.3 completo, executável ou self-hosted. O bootstrap nativo é a etapa mínima de inicialização; compilador, biblioteca padrão, ferramentas e programas de usuário têm como meta serem escritos em Nyson.
 
 ## Nyson Studio
 
