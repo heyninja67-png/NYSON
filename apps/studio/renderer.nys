@@ -7,7 +7,7 @@ use std.collections as collections
 
 fn field(node, name, fallback) {
     let index = 0
-    let item = null
+    let item = none
     while index < collections.length(node.fields) {
         item = node.fields[index]
         if item.name == name { return item.value }
@@ -17,7 +17,7 @@ fn field(node, name, fallback) {
 }
 
 fn numeric(value, fallback) {
-    if value == null { return fallback }
+    if value == none { return fallback }
     return value
 }
 
@@ -38,14 +38,14 @@ fn layout_node(node, x, y, width, height) {
     let grow_count = 0
     let remaining = 0
     let cursor = 0
-    let child = null
+    let child = none
     let child_width = 0
     let child_height = 0
     let requested = 0
     let child_x = x
     let child_y = y
     let layouts = []
-    let child_layout = null
+    let child_layout = none
     let index = 0
 
     if kind == "row" { direction = "row" }
@@ -54,9 +54,9 @@ fn layout_node(node, x, y, width, height) {
     while index < count {
         child = children[index]
         if direction == "row" {
-            requested = numeric(field(child, "width", null), -1)
+            requested = numeric(field(child, "width", none), -1)
         } else {
-            requested = numeric(field(child, "height", null), -1)
+            requested = numeric(field(child, "height", none), -1)
         }
         if requested >= 0 { fixed += requested }
         else if field(child, "grow", false) == true or node_type(child) == "spacer" {
@@ -79,20 +79,20 @@ fn layout_node(node, x, y, width, height) {
     while index < count {
         child = children[index]
         if direction == "row" {
-            requested = numeric(field(child, "width", null), -1)
+            requested = numeric(field(child, "width", none), -1)
             if requested >= 0 { child_width = requested }
             else if field(child, "grow", false) == true or node_type(child) == "spacer" { child_width = remaining }
             else { child_width = 120 }
-            child_height = numeric(field(child, "height", null), height)
+            child_height = numeric(field(child, "height", none), height)
             child_x = x + cursor
             child_y = y
             cursor += child_width
         } else {
-            requested = numeric(field(child, "height", null), -1)
+            requested = numeric(field(child, "height", none), -1)
             if requested >= 0 { child_height = requested }
             else if field(child, "grow", false) == true or node_type(child) == "spacer" { child_height = remaining }
             else { child_height = 36 }
-            child_width = numeric(field(child, "width", null), width)
+            child_width = numeric(field(child, "width", none), width)
             child_x = x
             child_y = y + cursor
             cursor += child_height
@@ -125,7 +125,7 @@ fn contains(rect, px, py) {
 fn hit_test_deep(rect, px, py, found) {
     let children = rect.children
     let index = collections.length(children) - 1
-    let child = null
+    let child = none
     let result = found
     while index >= 0 {
         child = children[index]
