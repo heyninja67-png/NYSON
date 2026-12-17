@@ -5,6 +5,7 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
+use std.text as text
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -57,6 +58,7 @@ world NysonStudioApplication {
     event EditorContentChanged { contents: Text }
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
+    event EditorKeyPressed { key: Text, text: Text, shift: Bool }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
     event NewFileRequested {}
@@ -195,6 +197,55 @@ world NysonStudioApplication {
         status = "Alterações não salvas"
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("dirty", dirty)
+        platform.ui_set_binding("status", status)
+    }
+
+    // Raw Android key events are interpreted here. The host only forwards
+    // key identity/modifiers/text and mirrors the resulting Nyson state.
+    listen EditorKeyPressed as key {
+        when key.key == "BACKSPACE" {
+            when selectionStart == selectionEnd and cursorOffset > 0 {
+                selectionStart = cursorOffset - 1
+            }
+            editorBuffer = text.slice(editorBuffer, 0, selectionStart) + text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+            cursorOffset = selectionStart
+            selectionEnd = cursorOffset
+            selectionStart = cursorOffset
+        } otherwise when key.key == "LEFT" or key.key == "RIGHT" {
+            var nextOffset = cursorOffset
+            when key.key == "LEFT" {
+                when nextOffset > 0 { nextOffset -= 1 }
+            } otherwise {
+                when nextOffset < text.length(editorBuffer) { nextOffset += 1 }
+            }
+            when key.shift {
+                selectionStart = selectionAnchor
+                selectionEnd = nextOffset
+            } otherwise {
+                selectionAnchor = nextOffset
+                selectionStart = nextOffset
+                selectionEnd = nextOffset
+            }
+            cursorOffset = nextOffset
+        } otherwise when key.text != "" {
+            var first = selectionStart
+            var last = selectionEnd
+            when first > last {
+                first = selectionEnd
+                last = selectionStart
+            }
+            editorBuffer = text.slice(editorBuffer, 0, first) + key.text + text.slice(editorBuffer, last, text.length(editorBuffer))
+            cursorOffset = first + text.length(key.text)
+            selectionAnchor = cursorOffset
+            selectionStart = cursorOffset
+            selectionEnd = cursorOffset
+        }
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("editorCursor", cursorOffset)
+        platform.ui_set_binding("editorSelectionStart", selectionStart)
+        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+        platform.ui_set_binding("dirty", dirty)
+        status = "Alterações não salvas"
         platform.ui_set_binding("status", status)
     }
 
