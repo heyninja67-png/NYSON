@@ -73,6 +73,12 @@ jobs:
             adb shell am start -n org.nyson.studio/.MainActivity
             sleep 12
             adb logcat -d | grep -q "NysonHost: Studio ready"
+            adb shell uiautomator dump /sdcard/nyson-studio-window.xml
+            adb pull /sdcard/nyson-studio-window.xml build/nyson-studio-window.xml
+            grep -q "NYSON" build/nyson-studio-window.xml
+            grep -q "STUDIO" build/nyson-studio-window.xml
+            grep -q "Abrir pasta" build/nyson-studio-window.xml
+            grep -q "Salvar" build/nyson-studio-window.xml
 
       - uses: actions/upload-artifact@v4
         with:
