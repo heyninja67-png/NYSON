@@ -180,6 +180,10 @@ class MainActivity : Activity() {
                 pendingBindings[parts[1]] = value
                 runOnUiThread { applyBinding(parts[1], value) }
             }
+            "FILES_BEGIN" -> {
+                synchronized(fileEntries) { fileEntries.clear() }
+                runOnUiThread { renderFileList() }
+            }
             "FILE" -> {
                 if (parts.size >= 3) {
                     synchronized(fileEntries) { fileEntries.add(parts[1] to parts[2]) }
