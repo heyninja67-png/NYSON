@@ -6,7 +6,12 @@
 
 module nyson.studio.platform
 
-use nyson.studio.ui_runtime as ui
+// Opaque handles and structured platform result types.
+record Window { handle: Count }
+record View { handle: Count }
+record Editor { handle: Count }
+record FileEntry { name: Text, path: Text, isDirectory: Bool }
+record IoError { code: Text, message: Text }
 
 // Window and view tree. Nyson owns layout and interaction decisions.
 intrinsic ui_window_create(title: Text, orientation: Text) -> Window
