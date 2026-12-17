@@ -1,0 +1,57 @@
+module std.result
+
+// Tagged Option and Result values represented with Nyson maps.
+// Constructors and helpers are implemented in Nyson itself.
+
+fn some(value) {
+    return { tag: "some", value: value }
+}
+
+fn none() {
+    return { tag: "none" }
+}
+
+fn ok(value) {
+    return { tag: "ok", value: value }
+}
+
+fn err(error) {
+    return { tag: "err", error: error }
+}
+
+fn is_some(option) {
+    return option.tag == "some"
+}
+
+fn is_none(option) {
+    return option.tag == "none"
+}
+
+fn is_ok(result) {
+    return result.tag == "ok"
+}
+
+fn is_err(result) {
+    return result.tag == "err"
+}
+
+fn unwrap_or(option, fallback) {
+    if is_some(option) {
+        return option.value
+    }
+    return fallback
+}
+
+fn value_or(result, fallback) {
+    if is_ok(result) {
+        return result.value
+    }
+    return fallback
+}
+
+fn error_or(result, fallback) {
+    if is_err(result) {
+        return result.error
+    }
+    return fallback
+}
