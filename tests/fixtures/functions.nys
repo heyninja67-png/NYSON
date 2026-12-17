@@ -1,0 +1,4 @@
+fn answer() {
+    return 42
+}
+say answer()
