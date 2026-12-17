@@ -123,7 +123,8 @@ proc scan(source: Text) -> List<Token> {
                 out.push(token("IDENT", word, line, startColumn))
             }
         } otherwise {
-            let pair = when cursor + 1 < size { host.text_slice(source, cursor, cursor + 2) } otherwise { "" }
+            var pair = ""
+            when cursor + 1 < size { pair = host.text_slice(source, cursor, cursor + 2) }
             when ["->", "<-", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "&&", "||"].contains(pair) {
                 out.push(token(pair, pair, line, column))
                 cursor += 2
