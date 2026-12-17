@@ -45,6 +45,7 @@ world NysonStudioApplication {
     state viewportHeight: Count = 720
     state viewLayout: List<Any> = []
     state editorRect: List<Any> = [0, 0, 0, 0]
+    state editorFocused: Bool = false
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -440,8 +441,10 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorCursor", cursorOffset)
             platform.ui_set_binding("editorSelectionStart", selectionStart)
             platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+            editorFocused = true
             platform.ui_focus_node("source-editor")
         } otherwise {
+            editorFocused = false
             platform.ui_focus_node("")
             when target == "project-files" {
                 var row = (pointer.y - 160) / 20
