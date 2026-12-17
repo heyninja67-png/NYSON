@@ -59,6 +59,10 @@ intrinsic fs_write_text(path: Text, contents: Text, callbackEvent: Text)
 intrinsic fs_list(path: Text, callbackEvent: Text)
 intrinsic fs_create_directory(path: Text) -> Bool
 
+// Nyson compiler and VM execution effects.
+intrinsic compiler_build(source: Text)
+intrinsic compiler_run(source: Text)
+
 // Android lifecycle and safe document-picker integration.
 intrinsic app_on_resume() -> PlatformEvent
 intrinsic app_on_pause() -> Event
