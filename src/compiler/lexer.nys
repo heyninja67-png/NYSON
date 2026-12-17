@@ -45,7 +45,8 @@ fn read_identifier(source, state) {
 fn read_number(source, state) {
     let start = state.index
     let has_dot = false
-    while state.index < text.length(source) {
+    let reading = true
+    while state.index < text.length(source) and reading {
         let char = text.at(source, state.index)
         if text.is_digit(char) {
             state.index += 1
@@ -53,7 +54,7 @@ fn read_number(source, state) {
             has_dot = true
             state.index += 1
         } else {
-            break
+            reading = false
         }
     }
     return text.slice(source, start, state.index)
