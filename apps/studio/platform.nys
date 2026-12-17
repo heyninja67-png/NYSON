@@ -2,8 +2,9 @@
 // The UI, editor behavior, project model and application state are Nyson.
 // Runtime intrinsics are the only permitted boundary to Android/Termux APIs.
 // The Stage 0 parser now recognizes module/import and intrinsic signatures.
-// These declarations are still contracts: Android host implementations and
-// runtime dispatch are required before any intrinsic can execute.
+// Runtime dispatch currently implements the render/binding/focus and filesystem
+// effect subset used by Studio. Window/widget constructors and richer editor,
+// IME, export and lifecycle intrinsics remain declarations awaiting implementation.
 
 module nyson.studio.platform
 
