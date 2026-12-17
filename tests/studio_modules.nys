@@ -28,7 +28,6 @@ let sources = [
     {label: "apps/studio/theme.nys", source: io.read_text("apps/studio/theme.nys")},
     {label: "apps/studio/ui_runtime.nys", source: io.read_text("apps/studio/ui_runtime.nys")},
     {label: "apps/studio/workspace.nys", source: io.read_text("apps/studio/workspace.nys")},
-    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")},
     {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")}
 ]
 
