@@ -3,12 +3,12 @@ use compiler.v3_parser as parser
 use compiler.v3_ir as ir
 use std.core as core
 
-let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total }"
+let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 
 core.assert_equal(compiled.version, 3, "Marks Nyson 0.3 IR version")
-core.assert_equal(compiled.functions.length, 1, "Builds one flow function")
+core.assert_equal(compiled.functions.length, 2, "Builds multiple flow functions")
 core.assert_equal(compiled.functions[0].name, "calculate", "Preserves flow name")
 core.assert_equal(compiled.functions[0].code[2].op, "BINARY", "Emits binary operation")
 core.assert_equal(compiled.functions[0].code[3].op, "DEFINE", "Emits local declaration")
