@@ -34,7 +34,7 @@ fn require(parser, kind, message) {
 }
 
 fn statement_kind(kind) {
-    if collections.contains(["STATE", "VALUE", "DERIVE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], kind) {
+    if collections.contains(["STATE", "VALUE", "DERIVE", "EVENT", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], kind) {
         return kind
     }
     return "EXPRESSION"
@@ -298,7 +298,7 @@ fn parse_body_tokens(tokens) {
             }
         }
 
-        nested = nested_block_tokens(segment, collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind))
+        nested = nested_block_tokens(segment, collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "EVENT", "RECORD", "OTHERWISE", "ELSE"], current_kind))
         expression = parse_statement_expression(current_kind, segment)
         condition = parse_statement_condition(current_kind, segment)
         else_children = []
@@ -320,7 +320,11 @@ fn parse_body_tokens(tokens) {
             if collections.length(else_segment) < 2 or else_segment[1].kind != "{" { native.raise_error("Esperado bloco após else") }
             else_children = parse_body_tokens(nested_block_tokens(else_segment, true))
         }
-        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: parse_body_tokens(nested), else_children: else_children, has_else: has_else})
+        let nested_statements = []
+        if current_kind != "EVENT" and current_kind != "RECORD" {
+            nested_statements = parse_body_tokens(nested)
+        }
+        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: nested_statements, else_children: else_children, has_else: has_else})
     }
     return statements
 }
@@ -363,7 +367,11 @@ fn parse_declaration(parser) {
     let name = require(parser, "IDENTIFIER", "Esperado nome da declaração").value
     let parts = read_declaration_parts(parser)
     let header_node = {kind: "HEADER", tokens: parts.header}
-    let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: parse_body_tokens(parts.body)}
+    let body_statements = []
+    if start.kind != "EVENT" and start.kind != "RECORD" {
+        body_statements = parse_body_tokens(parts.body)
+    }
+    let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: body_statements}
     return make_node(start.kind, name, [header_node, body_node])
 }
 
