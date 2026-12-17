@@ -42,7 +42,30 @@ static void handle_fs_command(Host *h, char *line);
 static void safe_copy(char *out,size_t cap,const char *in){if(cap)snprintf(out,cap,"%s",in?in:"");}
 static int mkdirs(const char *path){char b[1024];size_t n=strlen(path);if(n>=sizeof(b))return -1;memcpy(b,path,n+1);for(size_t i=1;i<n;i++)if(b[i]=='/'){b[i]=0;mkdir(b,0700);b[i]='/';}return mkdir(b,0700)==0||errno==EEXIST?0:-1;}
 static int copy_asset_file(AAssetManager*m,const char*a,const char*d){AAsset*x=AAssetManager_open(m,a,AASSET_MODE_STREAMING);if(!x)return -1;char parent[1024];safe_copy(parent,sizeof(parent),d);char*s=strrchr(parent,'/');if(s){*s=0;mkdirs(parent);}FILE*f=fopen(d,"wb");if(!f){AAsset_close(x);return -1;}char b[16384];int n;while((n=AAsset_read(x,b,sizeof(b)))>0){if(fwrite(b,1,(size_t)n,f)!=(size_t)n){fclose(f);AAsset_close(x);return -1;}}fclose(f);AAsset_close(x);return 0;}
-static int copy_asset_tree(AAssetManager*m,const char*a,const char*d){AAssetDir*dir=AAssetManager_openDir(m,a);if(!dir)return copy_asset_file(m,a,d);const char*n;int copied=0;mkdirs(d);while((n=AAssetDir_getNextFileName(dir))){char ca[1024],cd[1024];snprintf(ca,sizeof(ca),"%s/%s",a,n);snprintf(cd,sizeof(cd),"%s/%s",d,n);AAsset*probe=AAssetManager_open(m,ca,AASSET_MODE_BUFFER);if(probe){AAsset_close(probe);if(copy_asset_file(m,ca,cd)==0)copied++;}else if(copy_asset_tree(m,ca,cd)==0)copied++;}AAssetDir_close(dir);return copied?0:-1;}
+static int copy_asset_manifest(AAssetManager*m,const char*manifest,const char*root){
+    AAsset*a=AAssetManager_open(m,manifest,AASSET_MODE_STREAMING);
+    if(!a){LOGE("Asset manifest not found: %s",manifest);return -1;}
+    char line[1024];size_t used=0;int copied=0;char c;
+    while(AAsset_read(a,&c,1)>0){
+        if(c=='\\n'||used+1>=sizeof(line)){
+            line[used]=0;
+            while(used>0&&(line[used-1]=='\\r'||line[used-1]==' '))line[--used]=0;
+            if(used){
+                char dest[2048];snprintf(dest,sizeof(dest),"%s/%s",root,line);
+                if(copy_asset_file(m,line,dest)==0)copied++;
+                else LOGE("Cannot extract asset %s",line);
+            }
+            used=0;
+        }else line[used++]=c;
+    }
+    if(used){
+        line[used]=0;char dest[2048];snprintf(dest,sizeof(dest),"%s/%s",root,line);
+        if(copy_asset_file(m,line,dest)==0)copied++;
+        else LOGE("Cannot extract asset %s",line);
+    }
+    AAsset_close(a);LOGI("Extracted %d Nyson source assets",copied);
+    return copied>0?0:-1;
+}
 static int start_runner(Host*h){
     const char*root=h->app->activity->internalDataPath;
     char src[1024],apps[1024],exe[1024];
@@ -95,7 +118,7 @@ static int start_runner(Host*h){
     if(attached)(*vm)->DetachCurrentThread(vm);
 
     AAssetManager*m=h->app->activity->assetManager;
-    if(copy_asset_tree(m,"src",src)||copy_asset_tree(m,"apps",apps)){
+    if(copy_asset_manifest(m,"nyson-assets.list",root)){
         LOGE("Nyson source asset extraction failed");
         return -1;
     }
