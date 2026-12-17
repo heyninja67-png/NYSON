@@ -11,7 +11,6 @@ use nyson.studio.commands as commands
 use nyson.studio.diagnostics as diagnostics
 use nyson.studio.editor as editor
 use nyson.studio.shell as shell
-use nyson.studio.syntax_highlighting as syntax_highlighting
 use nyson.studio.theme as theme
 use nyson.studio.ui_runtime as ui_runtime
 use nyson.studio.workspace as workspace
