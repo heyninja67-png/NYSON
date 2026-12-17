@@ -62,6 +62,7 @@ fn read_number(source, state) {
 
 fn read_string(source, state, quote, start_line, start_column) {
     state.index += 1
+    state.column += 1
     let value = ""
     while state.index < text.length(source) {
         let char = text.at(source, state.index)
@@ -71,6 +72,7 @@ fn read_string(source, state, quote, start_line, start_column) {
         }
         if char == "\\" {
             state.index += 1
+            state.column += 1
             let escaped = text.at(source, state.index)
             if escaped == "n" { value = value + "\n" }
             else if escaped == "t" { value = value + "\t" }
