@@ -1,10 +1,13 @@
-// Declarative UI runtime contract and lifecycle for Nyson Studio.
-// The runtime is Nyson-owned. Native platform code may only implement these primitives.
+// Nyson-owned declarative UI runtime contract.
+record UiProperty {
+    name: Text
+    value: Text
+}
 
 record UiNode {
     kind: Text
     id: Text
-    properties: Map<Text, Text>
+    properties: List<UiProperty>
     children: List<UiNode>
 }
 
@@ -16,16 +19,20 @@ record UiEvent {
 }
 
 world NysonStudioUiRuntime {
-    state rootNode: UiNode
+    state rootNode: UiNode = UiNode { kind: "empty", id: "", properties: [], children: [] }
     state mounted: Bool = false
     state focusedNode: Text = ""
     state lastUiError: Text = ""
 
     event UiMountRequested { root: UiNode }
-    event UiUnmountRequested
+    event UiUnmountRequested {}
     event UiInputReceived { input: UiEvent }
     event UiFocusRequested { nodeId: Text }
     event UiRuntimeError { message: Text }
+    event StudioUiAction { input: UiEvent }
+    event PlatformRenderTreeRequested { root: UiNode }
+    event PlatformClearWindowRequested {}
+    event PlatformFocusRequested { nodeId: Text }
 
     listen UiMountRequested as request {
         rootNode = request.root
@@ -41,9 +48,7 @@ world NysonStudioUiRuntime {
     }
 
     listen UiInputReceived as received {
-        when mounted {
-            emit StudioUiAction(received.input)
-        }
+        when mounted { emit StudioUiAction(received.input) }
     }
 
     listen UiFocusRequested as request {
@@ -51,7 +56,5 @@ world NysonStudioUiRuntime {
         emit PlatformFocusRequested(request.nodeId)
     }
 
-    listen UiRuntimeError as failure {
-        lastUiError = failure.message
-    }
+    listen UiRuntimeError as failure { lastUiError = failure.message }
 }
