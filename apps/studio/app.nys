@@ -5,6 +5,7 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
+use std.text as text
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -26,6 +27,10 @@ world NysonStudioApplication {
     state projectFiles: List<Any> = []
     state activeFile: Text = ""
     state editorBuffer: Text = ""
+    state cursorOffset: Count = 0
+    state selectionAnchor: Count = 0
+    state selectionStart: Count = 0
+    state selectionEnd: Count = 0
     state savedBuffer: Text = ""
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
@@ -50,6 +55,11 @@ world NysonStudioApplication {
     event FileWriteCompleted { path: Text, contents: Text, success: Bool }
     event FileSelected { path: Text }
     event EditorContentChanged { contents: Text }
+    event EditorTextInput { text: Text }
+    event EditorDeleteBackward {}
+    event EditorMoveRequested { delta: Count, extend: Bool }
+    event EditorCursorMoved { offset: Count }
+    event EditorSelectionChanged { start: Count, finish: Count }
     event NewFileRequested {}
     event SaveRequested {}
     event ApplicationStatusChanged { message: Text }
@@ -142,6 +152,10 @@ world NysonStudioApplication {
             activeFile = loaded.path
             editorBuffer = loaded.contents
             savedBuffer = loaded.contents
+            cursorOffset = 0
+            selectionAnchor = 0
+            selectionStart = 0
+            selectionEnd = 0
             status = "Arquivo aberto: " + loaded.path
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("activeFile", activeFile)
@@ -161,6 +175,86 @@ world NysonStudioApplication {
         platform.ui_set_binding("status", status)
     }
 
+    listen EditorTextInput as input {
+        let before = text.slice(editorBuffer, 0, selectionStart)
+        let after = text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+        editorBuffer = before + input.text + after
+        cursorOffset = selectionStart + text.length(input.text)
+        selectionAnchor = cursorOffset
+        selectionStart = cursorOffset
+        selectionEnd = cursorOffset
+        status = "Alterações não salvas"
+        platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("editorCursor", cursorOffset)
+        platform.ui_set_binding("editorSelectionStart", selectionStart)
+        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+        platform.ui_set_binding("dirty", dirty)
+        platform.ui_set_binding("status", status)
+    }
+
+    listen EditorDeleteBackward {
+        when selectionStart == selectionEnd and cursorOffset > 0 {
+            selectionStart = cursorOffset - 1
+        }
+        when selectionStart != selectionEnd {
+            let before = text.slice(editorBuffer, 0, selectionStart)
+            let after = text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+            editorBuffer = before + after
+            cursorOffset = selectionStart
+            selectionAnchor = cursorOffset
+            selectionEnd = cursorOffset
+            status = "Alterações não salvas"
+            platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("editorCursor", cursorOffset)
+            platform.ui_set_binding("editorSelectionStart", selectionStart)
+            platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+            platform.ui_set_binding("dirty", dirty)
+            platform.ui_set_binding("status", status)
+        }
+    }
+
+    listen EditorMoveRequested as movement {
+        let next = cursorOffset + movement.delta
+        when next < 0 { next = 0 }
+        when next > text.length(editorBuffer) { next = text.length(editorBuffer) }
+        cursorOffset = next
+        when movement.extend {
+            selectionStart = selectionAnchor
+            selectionEnd = cursorOffset
+            when selectionStart > selectionEnd {
+                let swap = selectionStart
+                selectionStart = selectionEnd
+                selectionEnd = swap
+            }
+        } otherwise {
+            selectionAnchor = cursorOffset
+            selectionStart = cursorOffset
+            selectionEnd = cursorOffset
+        }
+        platform.ui_set_binding("editorCursor", cursorOffset)
+        platform.ui_set_binding("editorSelectionStart", selectionStart)
+        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+    }
+
+    listen EditorCursorMoved as moved {
+        cursorOffset = moved.offset
+        selectionAnchor = moved.offset
+        selectionStart = moved.offset
+        selectionEnd = moved.offset
+        platform.ui_set_binding("editorCursor", cursorOffset)
+        platform.ui_set_binding("editorSelectionStart", selectionStart)
+        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+    }
+
+    listen EditorSelectionChanged as selected {
+        selectionStart = selected.start
+        selectionEnd = selected.finish
+        cursorOffset = selected.finish
+        platform.ui_set_binding("editorCursor", cursorOffset)
+        platform.ui_set_binding("editorSelectionStart", selectionStart)
+        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+    }
+
     listen NewFileRequested {
         when projectRoot == "" {
             status = "Abra um projeto antes de criar um arquivo"
@@ -169,6 +263,10 @@ world NysonStudioApplication {
             activeFile = projectRoot + "/untitled.nys"
             editorBuffer = ""
             savedBuffer = ""
+            cursorOffset = 0
+            selectionAnchor = 0
+            selectionStart = 0
+            selectionEnd = 0
             status = "Novo arquivo Nyson"
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("activeFile", activeFile)
