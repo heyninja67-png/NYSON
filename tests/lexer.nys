@@ -1,0 +1,9 @@
+use compiler.lexer as lexer
+use std.core as core
+
+let tokens = lexer.tokenize("let nome = \"Nyson\"")
+core.assert_equal(tokens[0].kind, "LET", "Reconhece LET")
+core.assert_equal(tokens[1].kind, "IDENTIFIER", "Reconhece identificador")
+core.assert_equal(tokens[3].kind, "STRING", "Reconhece texto")
+core.assert_equal(tokens[4].kind, "EOF", "Adiciona EOF")
+say "lexer: OK"
