@@ -412,6 +412,7 @@ class MainActivity : ComponentActivity() {
 
     private fun applyNysonLayout(node: StudioNode, rect: StudioLayout) {
         node.layout = rect
+        android.util.Log.d("NysonLayout", "${node.id} ${rect.x},${rect.y},${rect.width},${rect.height}")
         val view = node.view ?: return
         if (node.parentId.isEmpty()) return
         val parentNode = nodes[node.parentId] ?: return
