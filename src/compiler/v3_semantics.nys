@@ -145,7 +145,24 @@ fn analyze(program) {
         fail(state, "Raiz AST inválida: esperado PROGRAM")
         return state
     }
+    let import_aliases = []
+    let module_name = ""
     for each declaration in program.children {
+        if declaration.kind == "MODULE" {
+            if module_name != "" {
+                fail(state, "Declaração module duplicada")
+            } else {
+                module_name = declaration.name
+            }
+        }
+        if declaration.kind == "IMPORT" {
+            let alias = declaration.alias
+            if collections.contains(import_aliases, alias) {
+                fail(state, "Alias de import duplicado: " + alias)
+            } else {
+                collections.push(import_aliases, alias)
+            }
+        }
         if declaration.kind != "MODULE" and declaration.kind != "IMPORT" and declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
             fail(state, "Declaração não suportada: " + declaration.kind)
         }
