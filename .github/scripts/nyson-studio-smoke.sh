@@ -5,13 +5,29 @@ APK="apps/studio/android/app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p build
 
 adb install "$APK"
+adb logcat -c
+adb shell am force-stop org.nyson.studio || true
 adb shell am start -n org.nyson.studio/.MainActivity
-sleep 12
+
+# Runtime extraction and compiler startup are allowed to finish asynchronously.
+ready=0
+for attempt in $(seq 1 90); do
+  if adb logcat -d -s NysonHost:I | grep -q "Studio ready"; then
+    ready=1
+    break
+  fi
+  if ! adb shell pidof org.nyson.studio >/dev/null 2>&1; then
+    echo "Nyson Studio process exited before READY" >&2
+    break
+  fi
+  sleep 1
+done
 
 adb logcat -d > build/emulator-logcat.txt
-if ! grep -q "NysonHost: Studio ready" build/emulator-logcat.txt; then
-  cat build/emulator-logcat.txt
-  echo "Nyson Studio did not report READY" >&2
+if [ "$ready" -ne 1 ]; then
+  adb shell dumpsys activity activities > build/nyson-studio-activity.txt || true
+  grep -E "NysonStudio|NysonRuntime|FATAL EXCEPTION|AndroidRuntime|ANR" build/emulator-logcat.txt | tail -n 160 || true
+  echo "Nyson Studio did not report READY within 90 seconds" >&2
   exit 1
 fi
 
