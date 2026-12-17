@@ -23,7 +23,7 @@ fn visit_module(name, modules, visiting, visited, order) {
     }
 
     collections.set(visiting, name, true)
-    let program = modules[name]
+    let program = collections.get(modules, name, null)
     for each declaration in program.children {
         if declaration.kind == "IMPORT" {
             if not native.map_has(modules, declaration.name) {
