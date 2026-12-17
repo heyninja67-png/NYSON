@@ -1,0 +1,23 @@
+// Nyson Termux command-line front end.
+// The final executable is the Nyson compiler/runtime, not a Python or Node wrapper.
+
+world NysonTermux {
+    value commands = ["version", "check", "run", "build", "repl", "new"]
+
+    event CommandReceived {
+        name: Text
+        arguments: List<Text>
+    }
+
+    event OutputReady {
+        text: Text
+    }
+
+    listen CommandReceived as command {
+        when command.name == "version" {
+            emit OutputReady("Nyson 0.3 — frontend em desenvolvimento")
+        } otherwise {
+            emit OutputReady("Comando ainda não conectado ao runtime: " + command.name)
+        }
+    }
+}

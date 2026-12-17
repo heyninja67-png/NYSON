@@ -1,0 +1,20 @@
+// Nyson Studio platform boundary.
+// These declarations specify the small Android/Termux host API.
+// Implementations must be backed by Nyson VM intrinsics, not a second app language.
+
+module nyson.studio.platform
+
+intrinsic ui_create_window(title: Text, orientation: Text) -> Window
+intrinsic ui_editor_create(parent: Window, language: Text) -> Editor
+intrinsic ui_editor_set_text(editor: Editor, contents: Text)
+intrinsic ui_editor_get_text(editor: Editor) -> Text
+intrinsic ui_editor_set_cursor(editor: Editor, line: Count, column: Count)
+intrinsic ui_console_append(window: Window, text: Text)
+intrinsic ui_project_tree(window: Window, root: Text)
+intrinsic ui_request_keyboard(editor: Editor)
+intrinsic fs_read_text(path: Text) -> Result<Text, IoError>
+intrinsic fs_write_text(path: Text, contents: Text) -> Result<Unit, IoError>
+intrinsic fs_list(path: Text) -> Result<List<FileEntry>, IoError>
+intrinsic process_run(executable: Text, arguments: List<Text>, cwd: Text) -> Result<ProcessResult, ProcessError>
+intrinsic app_on_resume() -> Event
+intrinsic app_on_pause() -> Event
