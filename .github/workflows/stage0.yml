@@ -38,6 +38,12 @@ jobs:
           ./build/nyson eval examples/hello.nys
           ./build/nyson eval examples/basics.nys
 
+      - name: Run Nyson compiler and runtime tests
+        run: |
+          ./build/nyson eval tests/lexer.nys
+          ./build/nyson eval tests/compiler.nys
+          ./build/nyson eval tests/runtime_contract.nys
+
       - name: Diagnose Nyson compiler stages
         run: ./build/nyson eval tests/bootstrap-compile-debug.nys
 
@@ -52,19 +58,21 @@ jobs:
         run: |
           echo "=== decoder implementation ==="
           grep -n -A90 -B12 'NYC truncado' build/stage0.c || true
-          echo "=== fixture outcomes ==="
+          echo "=== fixture bytes ==="
           for file in tests/fixtures/*.nyc; do
-            echo "--- $file ---"
+            echo "--- $file ($(wc -c < "$file") bytes) ---"
+            xxd -g1 -l 32 "$file"
             ./build/nyson run "$file" || true
           done
 
       - name: Run Stage 0 bytecode fixtures
         run: |
-          ./build/nyson run tests/fixtures/hello.nyc
-          ./build/nyson run tests/fixtures/functions.nyc
-          ./build/nyson run tests/fixtures/collections.nyc
-          ./build/nyson run tests/fixtures/loops.nyc
-          ./build/nyson run tests/fixtures/modules.nyc
+          failed=0
+          for file in tests/fixtures/*.nyc; do
+            echo "Running $file"
+            ./build/nyson run "$file" || failed=1
+          done
+          exit "$failed"
 
       - uses: actions/upload-artifact@v4
         with:
