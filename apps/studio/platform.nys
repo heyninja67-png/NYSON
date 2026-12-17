@@ -58,6 +58,7 @@ intrinsic fs_read_text(path: Text, callbackEvent: Text)
 intrinsic fs_write_text(path: Text, contents: Text, callbackEvent: Text)
 intrinsic fs_list(path: Text, callbackEvent: Text)
 intrinsic fs_create_directory(path: Text) -> Bool
+intrinsic fs_create_file(parentUri: Text, name: Text, callbackEvent: Text)
 
 // Nyson compiler and VM execution effects.
 intrinsic compiler_build(source: Text)
