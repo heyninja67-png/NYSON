@@ -1,0 +1,66 @@
+// Nyson Studio command registry.
+// Every command dispatches a typed event; the UI does not fake execution feedback.
+
+record StudioCommand {
+    id: Text
+    title: Text
+    category: Text
+    shortcut: Text
+    enabled: Bool
+}
+
+world NysonStudioCommands {
+    value registry: List<StudioCommand> = [
+        StudioCommand { id: "project.open", title: "Abrir projeto", category: "Projeto", shortcut: "Ctrl+O", enabled: true },
+        StudioCommand { id: "file.new", title: "Novo arquivo Nyson", category: "Arquivo", shortcut: "Ctrl+N", enabled: true },
+        StudioCommand { id: "file.save", title: "Salvar arquivo", category: "Arquivo", shortcut: "Ctrl+S", enabled: true },
+        StudioCommand { id: "file.save_all", title: "Salvar tudo", category: "Arquivo", shortcut: "Ctrl+Shift+S", enabled: true },
+        StudioCommand { id: "editor.find", title: "Localizar", category: "Editor", shortcut: "Ctrl+F", enabled: true },
+        StudioCommand { id: "compiler.check", title: "Verificar projeto", category: "Compilador", shortcut: "F7", enabled: false },
+        StudioCommand { id: "compiler.run", title: "Executar projeto", category: "Compilador", shortcut: "F5", enabled: false },
+        StudioCommand { id: "compiler.build", title: "Compilar projeto", category: "Compilador", shortcut: "Ctrl+B", enabled: false },
+        StudioCommand { id: "view.console", title: "Alternar console", category: "Exibir", shortcut: "Ctrl+J", enabled: true },
+        StudioCommand { id: "app.settings", title: "Configurações", category: "Aplicativo", shortcut: "Ctrl+,", enabled: true }
+    ]
+
+    state query: Text = ""
+    state paletteOpen: Bool = false
+    state selectedIndex: Count = 0
+    state commandNotice: Text = "Pronto"
+
+    event CommandPaletteOpened
+    event CommandPaletteClosed
+    event CommandQueryChanged { value: Text }
+    event CommandSelectionChanged { index: Count }
+    event CommandInvoked { id: Text }
+    event CommandRejected { id: Text }
+
+    listen CommandPaletteOpened {
+        paletteOpen = true
+        query = ""
+        selectedIndex = 0
+    }
+
+    listen CommandPaletteClosed {
+        paletteOpen = false
+    }
+
+    listen CommandQueryChanged as changed {
+        query = changed.value
+        selectedIndex = 0
+    }
+
+    listen CommandSelectionChanged as changed {
+        selectedIndex = changed.index
+    }
+
+    listen CommandInvoked as invoked {
+        when invoked.id == "compiler.check" or invoked.id == "compiler.run" or invoked.id == "compiler.build" {
+            emit CommandRejected(invoked.id)
+            commandNotice = "Compilador 0.3 ainda não está integrado"
+        } otherwise {
+            emit StudioActionRequested(invoked.id)
+            paletteOpen = false
+        }
+    }
+}
