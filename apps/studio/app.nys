@@ -32,7 +32,10 @@ world NysonStudioApplication {
     state selectionStart: Count = 0
     state selectionEnd: Count = 0
     state savedBuffer: Text = ""
-    state editHistory: List<Text> = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+    state undoBuffer: Text = ""
+    state redoBuffer: Text = ""
+    state undoAvailable: Bool = false
+    state redoAvailable: Bool = false
     state historyIndex: Count = 0
     state historyLength: Count = 1
     state consoleVisible: Bool = true
@@ -188,9 +191,10 @@ world NysonStudioApplication {
             activeFile = loaded.path
             editorBuffer = loaded.contents
             savedBuffer = loaded.contents
-            editHistory[0] = loaded.contents
-            historyIndex = 0
-            historyLength = 1
+            undoBuffer = ""
+            redoBuffer = ""
+            undoAvailable = false
+            redoAvailable = false
             editHistory = [loaded.contents]
             historyIndex = 0
             historyLength = 1
@@ -211,8 +215,9 @@ world NysonStudioApplication {
 
     listen EditorContentChanged as changed {
         editorBuffer = changed.contents
-        editHistory[historyIndex] = changed.contents
-        historyLength = historyIndex + 1
+        undoBuffer = editorBuffer
+        undoAvailable = true
+        redoAvailable = false
         status = "Alterações não salvas"
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("dirty", dirty)
@@ -223,7 +228,6 @@ world NysonStudioApplication {
     // history and navigation are owned by Nyson.
     listen EditorKeyPressed as key {
         var changed = false
-        var historyNavigation = false
         var first = selectionStart
         var last = selectionEnd
         var nextOffset = cursorOffset
@@ -231,24 +235,26 @@ world NysonStudioApplication {
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
-            when key.key == "UNDO" and historyIndex > 0 {
-                historyIndex -= 1
-                editorBuffer = editHistory[historyIndex]
+            when key.key == "UNDO" and undoAvailable {
+                redoBuffer = editorBuffer
+                editorBuffer = undoBuffer
+                undoAvailable = false
+                redoAvailable = true
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-                historyNavigation = true
-            } otherwise when key.key == "REDO" and historyIndex + 1 < historyLength {
-                historyIndex += 1
-                editorBuffer = editHistory[historyIndex]
+            } otherwise when key.key == "REDO" and redoAvailable {
+                undoBuffer = editorBuffer
+                editorBuffer = redoBuffer
+                undoAvailable = true
+                redoAvailable = false
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-                historyNavigation = true
             }
         } otherwise when key.key == "BACKSPACE" or key.key == "DELETE" {
             when first > last {
@@ -331,12 +337,10 @@ world NysonStudioApplication {
             changed = true
         }
 
-        when changed and not historyNavigation {
-            when historyIndex + 1 < 64 {
-                editHistory[historyIndex + 1] = editorBuffer
-                historyIndex += 1
-                historyLength = historyIndex + 1
-            }
+        when changed and key.key != "UNDO" and key.key != "REDO" {
+            undoBuffer = beforeEdit
+            undoAvailable = true
+            redoAvailable = false
         }
         when changed {
             platform.ui_set_binding("editorBuffer", editorBuffer)
@@ -438,9 +442,10 @@ world NysonStudioApplication {
             activeFile = projectRoot + "/untitled.nys"
             editorBuffer = ""
             savedBuffer = ""
-            editHistory[0] = ""
-            historyIndex = 0
-            historyLength = 1
+            undoBuffer = ""
+            redoBuffer = ""
+            undoAvailable = false
+            redoAvailable = false
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
