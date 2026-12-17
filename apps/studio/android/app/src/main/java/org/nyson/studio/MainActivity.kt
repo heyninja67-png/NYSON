@@ -1,6 +1,6 @@
 package org.nyson.studio
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Color
@@ -43,7 +43,7 @@ private data class StudioNode(
     var suppressTextEvents: Boolean = false
 )
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private val nodes = linkedMapOf<String, StudioNode>()
     private val pendingBindings = mutableMapOf<String, String>()
     private val fileEntries = mutableListOf<Pair<String, String>>()
