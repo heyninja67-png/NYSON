@@ -37,7 +37,7 @@ fn compile_function(builder, syntax) {
     emit(function_code, "RETURN", null)
 
     let function_info = {
-        name: syntax.value.name,
+        name: collections.get(syntax.value, "name", null),
         parameters: syntax.value.parameters,
         code: function_code
     }
@@ -173,7 +173,7 @@ fn compile_node(builder, syntax, code) {
         compile_node(builder, syntax.children[0], code)
         let begin = emit(code, "REPEAT_BEGIN", -1)
         compile_node(builder, syntax.children[1], code)
-        emit(code, "REPEAT_NEXT", begin)
+        emit(code, "REPEAT_NEXT", begin + 1)
         patch(code, begin, collections.length(code))
         return
     }
