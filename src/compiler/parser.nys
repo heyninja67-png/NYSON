@@ -241,7 +241,11 @@ fn parse_expression(parser, minimum) {
                 }
             }
             expect(parser, ")", "Esperado ')' depois dos argumentos")
-            left = node("CALL", null, [left] + arguments)
+            let children = [left]
+            for each argument in arguments {
+                collections.push(children, argument)
+            }
+            left = node("CALL", null, children)
         } else if check(parser, ".") {
             advance(parser)
             let property = expect(parser, "IDENTIFIER", "Esperado nome da propriedade").value
