@@ -498,11 +498,11 @@ class MainActivity : ComponentActivity() {
         try {
             val tree = DocumentFile.fromTreeUri(this, Uri.parse(path))
             val files = JSONArray()
-            tree?.listFiles()?.forEach { file ->
+            tree?.listFiles()?.filter { !it.isDirectory }?.forEach { file ->
                 files.put(JSONObject()
                     .put("name", file.name ?: "arquivo")
                     .put("path", file.uri.toString())
-                    .put("directory", file.isDirectory))
+                    .put("directory", false))
             }
             sendEvent(callback, JSONObject().put("path", path).put("files", files))
         } catch (error: Exception) {
