@@ -178,6 +178,19 @@ fn parse_prefix(parser) {
     if token.kind == "NULL" { return node("LITERAL", null, []) }
     if token.kind == "IDENTIFIER" { return node("NAME", token.value, []) }
 
+    if token.kind == "FN" {
+        expect(parser, "(", "Esperado '(' na função anônima")
+        let parameters = []
+        if not check(parser, ")") {
+            collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
+            while match(parser, [","]) {
+                collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
+            }
+        }
+        expect(parser, ")", "Esperado ')' na função anônima")
+        return node("LAMBDA", {parameters: parameters}, [parse_block(parser)])
+    }
+
     if token.kind == "-" or token.kind == "!" or token.kind == "NOT" {
         return node("UNARY", token.kind, [parse_expression(parser, 7)])
     }
