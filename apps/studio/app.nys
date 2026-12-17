@@ -5,6 +5,7 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
+use std.collections as collections
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -32,6 +33,8 @@ world NysonStudioApplication {
     state selectionStart: Count = 0
     state selectionEnd: Count = 0
     state savedBuffer: Text = ""
+    state undoStack: List<Text> = []
+    state redoStack: List<Text> = []
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
@@ -59,7 +62,7 @@ world NysonStudioApplication {
     event EditorContentChanged { contents: Text }
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
-    event EditorKeyPressed { key: Text, text: Text, shift: Bool }
+    event EditorKeyPressed { key: Text, text: Text, shift: Bool, ctrl: Bool }
     event EditorPointerPressed { x: Count, y: Count }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
@@ -185,6 +188,8 @@ world NysonStudioApplication {
             activeFile = loaded.path
             editorBuffer = loaded.contents
             savedBuffer = loaded.contents
+            undoStack = []
+            redoStack = []
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
@@ -208,31 +213,94 @@ world NysonStudioApplication {
         platform.ui_set_binding("status", status)
     }
 
-    // Raw Android key events are interpreted here. The host only forwards
-    // key identity/modifiers/text and mirrors the resulting Nyson state.
+    // Raw Android key events are interpreted here. All editing semantics,
+    // history and navigation are owned by Nyson.
     listen EditorKeyPressed as key {
-        when key.key == "BACKSPACE" {
-            var first = selectionStart
-            var last = selectionEnd
-            when first == last and cursorOffset > 0 {
-                first = cursorOffset - 1
-                last = cursorOffset
+        var changed = false
+        var first = selectionStart
+        var last = selectionEnd
+        var nextOffset = cursorOffset
+        var previous = ""
+        var length = platform.text_length(editorBuffer)
+
+        when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
+            when key.key == "UNDO" and collections.length(undoStack) > 0 {
+                collections.push(redoStack, editorBuffer)
+                editorBuffer = undoStack[collections.length(undoStack) - 1]
+                undoStack = collections.slice(undoStack, 0, collections.length(undoStack) - 1)
+                cursorOffset = platform.text_length(editorBuffer)
+                selectionAnchor = cursorOffset
+                selectionStart = cursorOffset
+                selectionEnd = cursorOffset
+                changed = true
+            } otherwise when key.key == "REDO" and collections.length(redoStack) > 0 {
+                collections.push(undoStack, editorBuffer)
+                editorBuffer = redoStack[collections.length(redoStack) - 1]
+                redoStack = collections.slice(redoStack, 0, collections.length(redoStack) - 1)
+                cursorOffset = platform.text_length(editorBuffer)
+                selectionAnchor = cursorOffset
+                selectionStart = cursorOffset
+                selectionEnd = cursorOffset
+                changed = true
             }
+        } otherwise when key.key == "BACKSPACE" or key.key == "DELETE" {
             when first > last {
                 first = selectionEnd
                 last = selectionStart
             }
-            editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
-            cursorOffset = first
-            selectionAnchor = cursorOffset
-            selectionEnd = cursorOffset
-            selectionStart = cursorOffset
-        } otherwise when key.key == "LEFT" or key.key == "RIGHT" {
-            var nextOffset = cursorOffset
-            when key.key == "LEFT" {
-                when nextOffset > 0 { nextOffset -= 1 }
+            when first == last and key.key == "BACKSPACE" and cursorOffset > 0 {
+                first = cursorOffset - 1
+                last = cursorOffset
+            } otherwise when first == last and key.key == "DELETE" and cursorOffset < length {
+                first = cursorOffset
+                last = cursorOffset + 1
+            }
+            when first != last {
+                collections.push(undoStack, editorBuffer)
+                redoStack = []
+                editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, length)
+                cursorOffset = first
+                selectionAnchor = cursorOffset
+                selectionEnd = cursorOffset
+                selectionStart = cursorOffset
+                changed = true
+            }
+        } otherwise when key.key == "HOME" or key.key == "END" {
+            nextOffset = cursorOffset
+            when key.key == "HOME" {
+                while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\\n" {
+                    nextOffset -= 1
+                }
             } otherwise {
-                when nextOffset < platform.text_length(editorBuffer) { nextOffset += 1 }
+                while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\\n" {
+                    nextOffset += 1
+                }
+            }
+            when key.shift {
+                selectionStart = selectionAnchor
+                selectionEnd = nextOffset
+            } otherwise {
+                selectionAnchor = nextOffset
+                selectionStart = nextOffset
+                selectionEnd = nextOffset
+            }
+            cursorOffset = nextOffset
+        } otherwise when key.key == "LEFT" or key.key == "RIGHT" {
+            nextOffset = cursorOffset
+            when key.ctrl {
+                when key.key == "LEFT" {
+                    while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) == " " { nextOffset -= 1 }
+                    while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != " " and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\\n" { nextOffset -= 1 }
+                } otherwise {
+                    while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != " " and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) != "\\n" { nextOffset += 1 }
+                    while nextOffset < length and platform.text_slice(editorBuffer, nextOffset, nextOffset + 1) == " " { nextOffset += 1 }
+                }
+            } otherwise {
+                when key.key == "LEFT" {
+                    when nextOffset > 0 { nextOffset -= 1 }
+                } otherwise {
+                    when nextOffset < length { nextOffset += 1 }
+                }
             }
             when key.shift {
                 selectionStart = selectionAnchor
@@ -244,25 +312,31 @@ world NysonStudioApplication {
             }
             cursorOffset = nextOffset
         } otherwise when key.text != "" {
-            var first = selectionStart
-            var last = selectionEnd
+            first = selectionStart
+            last = selectionEnd
             when first > last {
                 first = selectionEnd
                 last = selectionStart
             }
-            editorBuffer = platform.text_slice(editorBuffer, 0, first) + key.text + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
+            collections.push(undoStack, editorBuffer)
+            redoStack = []
+            editorBuffer = platform.text_slice(editorBuffer, 0, first) + key.text + platform.text_slice(editorBuffer, last, length)
             cursorOffset = first + platform.text_length(key.text)
             selectionAnchor = cursorOffset
             selectionStart = cursorOffset
             selectionEnd = cursorOffset
+            changed = true
         }
-        platform.ui_set_binding("editorBuffer", editorBuffer)
+
+        when changed {
+            platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("dirty", dirty)
+            status = "Alterações não salvas"
+            platform.ui_set_binding("status", status)
+        }
         platform.ui_set_binding("editorCursor", cursorOffset)
         platform.ui_set_binding("editorSelectionStart", selectionStart)
         platform.ui_set_binding("editorSelectionEnd", selectionEnd)
-        platform.ui_set_binding("dirty", dirty)
-        status = "Alterações não salvas"
-        platform.ui_set_binding("status", status)
     }
 
     listen EditorCursorMoved as moved {
@@ -324,6 +398,8 @@ world NysonStudioApplication {
             activeFile = projectRoot + "/untitled.nys"
             editorBuffer = ""
             savedBuffer = ""
+            undoStack = []
+            redoStack = []
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
