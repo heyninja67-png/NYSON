@@ -1,0 +1,6 @@
+// Test suite entry point. Runs only after the Stage 0 VM exists.
+use tests.lexer
+use tests.compiler
+use tests.runtime_contract
+
+say "Todos os testes Nyson terminaram."
