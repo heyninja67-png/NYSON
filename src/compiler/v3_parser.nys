@@ -366,11 +366,11 @@ fn parse_declaration(parser) {
 }
 
 fn parse_module_path(parser) {
-    let path = require(parser, "IDENTIFIER", "Esperado nome de módulo").value
+    var qualified_name = require(parser, "IDENTIFIER", "Esperado nome de módulo").value
     while accept(parser, ".") {
-        path = path + "." + require(parser, "IDENTIFIER", "Esperado segmento do caminho").value
+        qualified_name = qualified_name + "." + require(parser, "IDENTIFIER", "Esperado segmento do caminho").value
     }
-    return path
+    return qualified_name
 }
 
 fn parse(tokens) {
