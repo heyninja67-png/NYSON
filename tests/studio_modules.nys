@@ -9,22 +9,22 @@ use nyson.runtime.v3_worlds as worlds
 // The entry imports every Studio subsystem. The highlighter imports the real
 // Nyson 0.3 lexer, AST and host contract, so this graph checks transitive links.
 let sources = [
-    {source: io.read_text("apps/studio/app.nys")},
-    {source: io.read_text("apps/studio/platform.nys")},
-    {source: io.read_text("apps/studio/view_tree.nys")},
-    {source: io.read_text("apps/studio/studio.nys")},
-    {source: io.read_text("apps/studio/commands.nys")},
-    {source: io.read_text("apps/studio/diagnostics.nys")},
-    {source: io.read_text("apps/studio/editor.nys")},
-    {source: io.read_text("apps/studio/shell.nys")},
-    {source: io.read_text("apps/studio/syntax_highlighting.nys")},
-    {source: io.read_text("apps/studio/theme.nys")},
-    {source: io.read_text("apps/studio/ui_runtime.nys")},
-    {source: io.read_text("apps/studio/workspace.nys")},
-    {source: io.read_text("apps/studio/termux.nys")},
-    {source: io.read_text("src/v3/compiler/host.nys")},
-    {source: io.read_text("src/v3/compiler/ast.nys")},
-    {source: io.read_text("src/v3/compiler/lexer.nys")}
+    {label: "apps/studio/app.nys", source: io.read_text("apps/studio/app.nys")},
+    {label: "apps/studio/platform.nys", source: io.read_text("apps/studio/platform.nys")},
+    {label: "apps/studio/view_tree.nys", source: io.read_text("apps/studio/view_tree.nys")},
+    {label: "apps/studio/studio.nys", source: io.read_text("apps/studio/studio.nys")},
+    {label: "apps/studio/commands.nys", source: io.read_text("apps/studio/commands.nys")},
+    {label: "apps/studio/diagnostics.nys", source: io.read_text("apps/studio/diagnostics.nys")},
+    {label: "apps/studio/editor.nys", source: io.read_text("apps/studio/editor.nys")},
+    {label: "apps/studio/shell.nys", source: io.read_text("apps/studio/shell.nys")},
+    {label: "apps/studio/syntax_highlighting.nys", source: io.read_text("apps/studio/syntax_highlighting.nys")},
+    {label: "apps/studio/theme.nys", source: io.read_text("apps/studio/theme.nys")},
+    {label: "apps/studio/ui_runtime.nys", source: io.read_text("apps/studio/ui_runtime.nys")},
+    {label: "apps/studio/workspace.nys", source: io.read_text("apps/studio/workspace.nys")},
+    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")},
+    {label: "src/v3/compiler/host.nys", source: io.read_text("src/v3/compiler/host.nys")},
+    {label: "src/v3/compiler/ast.nys", source: io.read_text("src/v3/compiler/ast.nys")},
+    {label: "src/v3/compiler/lexer.nys", source: io.read_text("src/v3/compiler/lexer.nys")}
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
