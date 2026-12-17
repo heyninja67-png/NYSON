@@ -1,0 +1,8 @@
+// API planejada: este exemplo ainda não é executável.
+use nyson.discord as discord
+
+discord.bot "MeuBot"
+discord.command("ola", fn(contexto) {
+    contexto.reply("Olá! Meu bot foi escrito em Nyson.")
+})
+discord.start()
