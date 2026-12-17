@@ -152,21 +152,25 @@ class MainActivity : Activity() {
             "NODE" -> {
                 if (parts.size < 4) return
                 val node = StudioNode(parts[1], parts[2], parts[3])
-                synchronized(nodes) {
-                    nodes[node.id] = node
-                    if (node.parentId.isEmpty()) rootId = node.id
-                    else nodes[node.parentId]?.children?.add(node.id)
-                    createNativeView(node)
-                    attachNativeView(node)
+                runOnUiThread {
+                    synchronized(nodes) {
+                        nodes[node.id] = node
+                        if (node.parentId.isEmpty()) rootId = node.id
+                        else nodes[node.parentId]?.children?.add(node.id)
+                        createNativeView(node)
+                        attachNativeView(node)
+                    }
                 }
             }
             "PROP" -> {
                 if (parts.size < 4) return
                 val value = decodeJsonString(parts.drop(3).joinToString("\t"))
-                synchronized(nodes) {
-                    nodes[parts[1]]?.let { node ->
-                        node.props[parts[2]] = value
-                        applyProperty(node, parts[2], value)
+                runOnUiThread {
+                    synchronized(nodes) {
+                        nodes[parts[1]]?.let { node ->
+                            node.props[parts[2]] = value
+                            applyProperty(node, parts[2], value)
+                        }
                     }
                 }
             }
