@@ -82,6 +82,135 @@ fn drain_platform_effects(studio) {
     }
 }
 
+fn emit_highlight(line, column, length, style) {
+    if length > 0 {
+        io.write_line("HIGHLIGHT\t" + text.to_string(line) + "\t" + text.to_string(column) + "\t" + text.to_string(length) + "\t" + style)
+    }
+}
+
+fn is_word_start(character) {
+    return text.is_letter(character) or character == "_"
+}
+
+fn is_word_part(character) {
+    return text.is_letter(character) or text.is_digit(character) or character == "_"
+}
+
+fn emit_editor_highlights(source) {
+    let index = 0
+    let line = 1
+    let column = 1
+    let start = 0
+    let start_line = 1
+    let start_column = 1
+    let character = ""
+    let next_character = ""
+    let word = ""
+    let style = ""
+    let closed = false
+    io.write_line("HIGHLIGHT_BEGIN")
+    while index < text.length(source) {
+        character = text.at(source, index)
+        if character == " " or character == "\t" or character == "\r" {
+            index += 1
+            column += 1
+        } else if character == "\n" {
+            index += 1
+            line += 1
+            column = 1
+        } else if character == "#" or (character == "/" and index + 1 < text.length(source) and text.at(source, index + 1) == "/") {
+            start = index
+            start_line = line
+            start_column = column
+            while index < text.length(source) and text.at(source, index) != "\n" {
+                index += 1
+                column += 1
+            }
+            emit_highlight(start_line, start_column, index - start, "comment")
+        } else if character == "\"" or character == "'" {
+            start = index
+            start_line = line
+            start_column = column
+            closed = false
+            index += 1
+            column += 1
+            while index < text.length(source) and not closed {
+                character = text.at(source, index)
+                if character == "\\" and index + 1 < text.length(source) {
+                    next_character = text.at(source, index + 1)
+                    if next_character == "\n" {
+                        index += 2
+                        line += 1
+                        column = 1
+                    } else {
+                        index += 2
+                        column += 2
+                    }
+                } else if character == source[start] {
+                    index += 1
+                    column += 1
+                    closed = true
+                } else if character == "\n" {
+                    index += 1
+                    line += 1
+                    column = 1
+                } else {
+                    index += 1
+                    column += 1
+                }
+            }
+            emit_highlight(start_line, start_column, index - start, "string")
+        } else if text.is_digit(character) {
+            start = index
+            start_line = line
+            start_column = column
+            while index < text.length(source) and (text.is_digit(text.at(source, index)) or text.at(source, index) == ".") {
+                index += 1
+                column += 1
+            }
+            emit_highlight(start_line, start_column, index - start, "number")
+        } else if is_word_start(character) {
+            start = index
+            start_line = line
+            start_column = column
+            word = ""
+            while index < text.length(source) and is_word_part(text.at(source, index)) {
+                word = word + text.at(source, index)
+                index += 1
+                column += 1
+            }
+            style = "identifier"
+            if collections.contains(["module", "use", "record", "intrinsic", "proc", "fn", "world", "event", "value", "state", "derive", "flow", "listen", "as", "grant", "emit", "yield", "await", "spawn"], text.lower(word)) {
+                style = "keyword"
+            } else if collections.contains(["when", "otherwise", "if", "else", "while", "break", "return", "let", "var"], text.lower(word)) {
+                style = "control"
+            } else if collections.contains(["true", "false", "none"], text.lower(word)) {
+                style = "literal"
+            }
+            emit_highlight(start_line, start_column, index - start, style)
+        } else {
+            start = index
+            start_line = line
+            start_column = column
+            if index + 1 < text.length(source) {
+                next_character = text.slice(source, index, index + 2)
+                if collections.contains(["->", "<-", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "&&", "||"], next_character) {
+                    index += 2
+                    column += 2
+                } else {
+                    index += 1
+                    column += 1
+                }
+            } else {
+                index += 1
+                column += 1
+            }
+            emit_highlight(start_line, start_column, index - start, "operator")
+        }
+    }
+    io.write_line("HIGHLIGHT_END")
+}
+
 fn split_host_message(line) {
     let first_tab = -1
     let second_tab = -1
@@ -151,6 +280,7 @@ while running {
                 worlds.execute_next(studio)
                 drain_platform_effects(studio)
             }
+            emit_editor_highlights(text.to_string(worlds.get_state(studio, "editorBuffer")))
         }
     }
 }
