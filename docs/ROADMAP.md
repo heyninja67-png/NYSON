@@ -1,37 +1,97 @@
-# Roadmap Nyson
+# Roadmap Nyson — linguagem de propósito geral
 
-## Etapa A — Fundação self-hosted
-- Fechar a gramática 0.3 e separar o frontend experimental 0.2.
-- Tornar lexer/parser executáveis e cobertos por testes.
-- Implementar AST, tipos, efeitos e bytecode 0.3.
-- Completar VM e ABI para Linux e Android arm64.
-- Criar testes Nyson executados pela VM.
+## Visão
 
-## Etapa B — Self-hosting
-- Compilar o compilador com Stage 0.
-- Compilar novamente com a versão gerada.
-- Comparar bytecode/builds e publicar hashes.
-- Remover dependências de outras linguagens do fluxo de instalação.
+Nyson é uma linguagem de programação de propósito geral. O objetivo não é limitar a linguagem a UI, jogos ou Android: qualquer categoria de software deve poder ser construída com Nyson, mantendo um núcleo coerente, runtime próprio, bibliotecas e ferramentas oficiais.
 
-## Etapa C — Linguagem profissional
-- Sistema de módulos e pacotes.
-- Tipos opcionais, diagnósticos e debugger.
-- Async/await e concorrência.
-- Ferramentas de formatação e documentação.
+A linguagem deve permitir criar:
+- Aplicativos Android, desktop e web.
+- Interfaces, design systems, ferramentas visuais e editores.
+- Jogos 2D/3D, animações, renderização e efeitos.
+- Serviços web, APIs, servidores, bots e sistemas distribuídos.
+- Ferramentas CLI, automações, utilitários e software de sistema.
+- Aplicações científicas, dados, bancos, redes e inteligência artificial, conforme as bibliotecas e integrações forem implementadas.
 
-## Etapa D — Ecossistema universal
-- Discord e integrações de bots.
-- Web, HTTP, servidores e APIs.
-- Apps desktop e Android.
-- Jogos 2D/3D.
-- Dados, bancos e automação de sistema.
+Isso é a visão do produto, não uma afirmação de que todos esses recursos já existem.
 
-## Etapa E — Nyson Studio e versão 1.0
-- Editor oficial Android e desktop.
-- CLI para Termux usando o mesmo runtime do APK.
-- Extensões e depurador.
-- Runtime empacotado por sistema operacional.
-- Especificação estável e compatibilidade.
+## Regra de implementação
 
-## Nyson Studio Android — situação
-A arquitetura e os primeiros arquivos Nyson estão em apps/studio/. Ainda não existe APK. O Stage 0 atual gera somente Linux x64. A próxima dependência é concluir o compilador/VM e o host Android arm64 antes de empacotar um aplicativo real.
+1. Toda lógica de produto, ferramentas de alto nível, bibliotecas e aplicações oficiais deve ser escrita em Nyson.
+2. Não substituir Nyson por Kotlin, Java, Dart, Flutter, Python, JavaScript, TypeScript ou outra linguagem.
+3. Outras linguagens só podem permanecer em bootstrap/compilador inicial, ponte mínima de plataforma e infraestrutura de build/teste enquanto não houver substituto Nyson funcional.
+4. Cada exceção deve ser documentada, isolada e possuir critério de remoção.
+5. Não apagar bootstrap ou ponte de sistema antes de existir substituição testada; isso quebraria o compilador, o runtime ou o APK.
+6. Recursos só podem ser marcados como prontos quando compilarem, executarem e passarem testes reais.
+
+## Etapa A — núcleo executável e especificação
+
+- Fechar gramática e semântica da versão 0.3.
+- Integrar lexer, parser, AST, resolução de módulos, tipos, efeitos e diagnósticos.
+- Definir bytecode Nyson versionado e verificador.
+- Completar VM, erros, memória e ABI de intrinsics.
+- Testar comportamento em Linux e Android ARM64.
+
+## Etapa B — self-hosting
+
+- Compilar o compilador Nyson usando Stage 0.
+- Recompilar o compilador com a versão gerada.
+- Comparar resultados e hashes reproduzíveis.
+- Migrar gradualmente o bootstrap C para implementação Nyson, mantendo apenas o mínimo inevitável de plataforma.
+- Remover ferramentas de implementação temporárias somente após equivalência e testes.
+
+## Etapa C — biblioteca padrão e capacidades gerais
+
+- Tipos, coleções, texto, datas, matemática, números e algoritmos.
+- Arquivos, diretórios, processos, CLI, configuração e serialização.
+- Concorrência, async/await, canais, eventos e cancelamento.
+- Rede, HTTP, TLS, WebSocket, sockets e protocolos.
+- Persistência, SQL, armazenamento e formatos de dados.
+- Testes, logging, profiling, debugging, documentação e gestão de pacotes.
+- Segurança, permissões e capabilities.
+
+## Etapa D — UI, multimídia e computação gráfica
+
+- UI declarativa e imperativa com layout, acessibilidade, temas e componentes.
+- Renderer 2D com texto, imagens, vetores, paths, transformações e composição.
+- Animações 2D com timelines, keyframes, easing, física e transições.
+- Efeitos 2D: partículas, gradientes, blur, sombras, máscaras, shaders e filtros.
+- Áudio, vídeo, input e recursos multimídia.
+- Renderização 3D, cenas, materiais, iluminação e integração gráfica.
+- Backends para Android, desktop e web, mantendo APIs e lógica em Nyson.
+
+## Etapa E — ecossistema e aplicações
+
+- Nyson Studio Android e desktop, inteiramente dirigido por módulos Nyson.
+- SDK, CLI, formatter, language server, debugger e test runner.
+- Gerenciador de pacotes, módulos reutilizáveis e documentação.
+- Frameworks de apps, web, servidores, bots, automação e jogos.
+- Integrações de banco de dados, IA e serviços externos.
+- Distribuição multiplataforma, compatibilidade e versionamento semântico.
+
+## Etapa F — estabilidade 1.0
+
+- Especificação normativa e suíte de conformidade.
+- Runtime e compilador self-hosted reproduzíveis.
+- APIs estáveis e política de compatibilidade.
+- Segurança, desempenho, profiling e ferramentas de produção.
+- Builds e testes em dispositivos e sistemas reais.
+
+## Estado verificado em 17/12/2026
+
+- Há 70 arquivos `.nys` no repositório.
+- O frontend e o runtime 0.3 ainda são parciais; o frontend ampliado não está totalmente integrado ao Stage 0.
+- Stage 0 ainda depende de bootstrap C comprimido em `bootstrap/native/stage0.c.gz`.
+- O APK Android usa um host C/NDK e uma ponte Java para SAF; o host ainda mantém desenho, input e estado do editor. Isso não atende à regra final de produto em Nyson.
+- Gradle, Android SDK/NDK, YAML e scripts Shell são infraestrutura de build e testes, não linguagens alternativas para a lógica do produto.
+- A compilação do APK foi aprovada em uma execução anterior; o teste de instalação/abertura no emulador daquela execução permaneceu sem conclusão. Não declarar o Studio pronto.
+
+## Critério de remoção de outras linguagens
+
+Nenhum arquivo será apagado apenas para alterar a barra de linguagens do GitHub. Uma implementação será removida quando sua substituição Nyson:
+1. existir no repositório;
+2. compilar e executar sem a implementação antiga;
+3. passar os testes equivalentes;
+4. funcionar no alvo correspondente;
+5. não quebrar bootstrap, CI, instalação ou acesso às APIs do sistema.
+
+O objetivo final continua sendo: **Nyson para toda a lógica e todo o produto; apenas infraestrutura e adaptadores mínimos de plataforma fora da linguagem.**
