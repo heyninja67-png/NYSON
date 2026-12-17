@@ -7,6 +7,7 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <errno.h>
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
@@ -70,23 +71,30 @@ static int copy_asset_manifest(AAssetManager*m,const char*manifest,const char*ro
 }
 static int start_runner(Host*h){
     const char*root=h->app->activity->internalDataPath;
-    char exe[1024];
-    struct utsname u;
-    const char*abi="arm64-v8a";
-    if(uname(&u)==0&&strstr(u.machine,"x86_64"))abi="x86_64";
-    snprintf(exe,sizeof(exe),"%s/nyson-runtime/%s/nyson",root,abi);
-
     AAssetManager*m=h->app->activity->assetManager;
     if(copy_asset_manifest(m,"nyson-assets.list",root)){
         LOGE("Nyson asset extraction failed");
+        h->runner_error=1;
+        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR\\tASSET_EXTRACTION_FAILED");
         return -1;
     }
-    if(chmod(exe,0700)!=0){
-        LOGE("Cannot make Nyson runtime executable at %s: %s",exe,strerror(errno));
+    /* Android blocks execve() of app-private files (errno 13). Load the
+       runtime as an APK native library and invoke its exported main(). */
+    void*runtime=dlopen("libnysonruntime.so",RTLD_NOW|RTLD_LOCAL);
+    if(!runtime){
+        const char*err=dlerror();
+        LOGE("Cannot load Nyson runtime library: %s",err?err:"unknown dlopen error");
+        h->runner_error=1;
+        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),err?err:"dlopen failed");
         return -1;
     }
-    if(access(exe,X_OK)!=0){
-        LOGE("Nyson executable unavailable at %s: %s",exe,strerror(errno));
+    dlerror();
+    int (*runtime_main)(int,char**)= (int (*)(int,char**))dlsym(runtime,"main");
+    const char*symerr=dlerror();
+    if(symerr||!runtime_main){
+        LOGE("Nyson runtime has no exported main(): %s",symerr?symerr:"symbol missing");
+        h->runner_error=1;
+        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),symerr?symerr:"main symbol missing");
         return -1;
     }
     int to[2],from[2];
@@ -104,17 +112,17 @@ static int start_runner(Host*h){
         dup2(to[0],STDIN_FILENO);
         dup2(from[1],STDOUT_FILENO);
         close(to[0]);close(to[1]);close(from[0]);close(from[1]);
-        chdir(root);
-        execl(exe,"nyson","eval","apps/studio/runner.nys",(char*)NULL);
-        dprintf(STDOUT_FILENO,"ERROR\tEXEC_FAILED errno=%d (%s)\n",errno,strerror(errno));
-        _exit(127);
+        if(chdir(root)!=0){dprintf(STDOUT_FILENO,"ERROR\\tCHDIR_FAILED errno=%d\\n",errno);_exit(126);}
+        char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
+        int rc=runtime_main(3,argv);
+        _exit(rc);
     }
     close(to[0]);close(from[1]);
     h->input_fd=to[1];
     h->output_fd=from[0];
     h->runner_pid=child;
     fcntl(h->output_fd,F_SETFL,O_NONBLOCK);
-    LOGI("Nyson bootstrap runner started pid=%d abi=%s executable=%s",child,abi,exe);
+    LOGI("Nyson runtime library loaded; runner process started pid=%d",child);
     return 0;
 }
 static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
