@@ -36,8 +36,6 @@ world NysonStudioApplication {
     state redoBuffer: Text = ""
     state undoAvailable: Bool = false
     state redoAvailable: Bool = false
-    state historyIndex: Count = 0
-    state historyLength: Count = 1
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
@@ -195,9 +193,6 @@ world NysonStudioApplication {
             redoBuffer = ""
             undoAvailable = false
             redoAvailable = false
-            editHistory = [loaded.contents]
-            historyIndex = 0
-            historyLength = 1
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
