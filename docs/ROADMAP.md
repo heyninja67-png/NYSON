@@ -81,7 +81,7 @@ Isso é a visão do produto, não uma afirmação de que todos esses recursos j�
 - Há 70 arquivos `.nys` no repositório.
 - O frontend e o runtime 0.3 ainda são parciais; o frontend ampliado não está totalmente integrado ao Stage 0.
 - Stage 0 ainda depende de bootstrap C comprimido em `bootstrap/native/stage0.c.gz`.
-- O APK Android usa um host C/NDK que recebe frames `DRAW_RECT`/`DRAW_TEXT` e eventos brutos; layout, hit-testing, ações e estado do editor são Nyson. C ainda rasteriza primitivas e mantém a surface/processo. A ponte Java SAF ainda faz resolução de caminhos, listagem e streams, e precisa ser reduzida.
+- O APK Android usa um host C/NDK que recebe frames `DRAW_RECT`/`DRAW_TEXT` e eventos brutos; layout, hit-testing, ações e estado do editor são Nyson. C ainda rasteriza primitivas e mantém a surface/processo. A ponte Java SAF agora usa URIs opacas para listar, criar, ler e gravar; a lógica de workspace permanece em Nyson.
 - Gradle, Android SDK/NDK, YAML e scripts Shell são infraestrutura de build e testes, não linguagens alternativas para a lógica do produto.
 - A compilação do APK foi aprovada em uma execução anterior; o teste de instalação/abertura no emulador daquela execução permaneceu sem conclusão. Não declarar o Studio pronto.
 
