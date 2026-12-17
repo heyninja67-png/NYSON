@@ -149,7 +149,14 @@ fn create_instance_with_imports(program, world_name, imports) {
 }
 
 fn get_state(instance, name) {
-    return lookup_named(instance.state, name).value
+    let state_result = lookup_named(instance.state, name)
+    if state_result.found { return state_result.value }
+    for each derived in instance.derived {
+        if derived.name == name {
+            return evaluate_runtime_expression(derived.expression, instance, [])
+        }
+    }
+    return null
 }
 
 fn set_state(instance, name, value) {
