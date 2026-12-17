@@ -117,6 +117,16 @@ world NysonStudioViewTree {
                         ]
                     },
                     {
+                        type: "overlay",
+                        id: "search-panel",
+                        visibleWhen: "searchVisible",
+                        children: [
+                            { type: "text", text: "BUSCAR ARQUIVOS", style: "panel-heading" },
+                            { type: "input", id: "file-search", placeholder: "Busca de arquivos em desenvolvimento", enabled: false },
+                            { type: "button", text: "Fechar", action: "search.close" }
+                        ]
+                    },
+                    {
                         type: "row",
                         id: "status-bar",
                         height: 24,
