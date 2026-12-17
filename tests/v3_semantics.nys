@@ -16,4 +16,9 @@ let invalid_report = semantics.analyze(invalid_program)
 core.assert_equal(invalid_report.valid, false, "Rejects unknown expression nodes")
 core.assert_equal(invalid_report.errors.length, 1, "Reports semantic validation error")
 
+let duplicate_program = {kind: "PROGRAM", children: [{kind: "FLOW", children: [{kind: "HEADER", tokens: []}, {kind: "BODY", statements: [{expression: {kind: "DECLARE", name: "same", value: {kind: "NUMBER", value: 1, children: []}}, condition: null, children: []}, {expression: {kind: "DECLARE", name: "same", value: {kind: "NUMBER", value: 2, children: []}}, condition: null, children: []}]}]}]}
+let duplicate_report = semantics.analyze(duplicate_program)
+core.assert_equal(duplicate_report.valid, false, "Rejects duplicate local declarations")
+core.assert_equal(duplicate_report.errors.length, 1, "Reports duplicate local declaration")
+
 say "Nyson 0.3 semantics: OK"
