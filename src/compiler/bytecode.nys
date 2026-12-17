@@ -186,7 +186,7 @@ fn compile_node(builder, syntax, code) {
         patch(code, next, collections.length(code))
         return
     }
-    fail("Bytecode ainda não implementado para nó: " + syntax.kind)
+    native.raise_error("Bytecode ainda não implementado para nó: " + syntax.kind)
 }
 
 fn build(syntax) {
