@@ -141,6 +141,128 @@ fn dispatch_event(instance, event_name, payload) {
     return delivered
 }
 
+fn find_local(locals, name) {
+    for each slot in locals {
+        if slot.name == name { return {found: true, value: slot.value, mutable: slot.mutable} }
+    }
+    return {found: false, value: null, mutable: false}
+}
+
+fn set_local(locals, name, value) {
+    for each slot in locals {
+        if slot.name == name {
+            if not slot.mutable { native.raise_error("Atribuição a local imutável: " + name) }
+            slot.value = value
+            return true
+        }
+    }
+    return false
+}
+
+fn get_runtime_field(target, name) {
+    if target.kind == "RECORD" or target.kind == "OBJECT" {
+        for each field in target.fields {
+            if field.name == name { return field.value }
+        }
+        native.raise_error("Campo não encontrado: " + name)
+    }
+    if native.map_has(target, name) { return collections.get(target, name, null) }
+    native.raise_error("Valor não possui campo: " + name)
+}
+
+fn evaluate_runtime_expression(expression, instance, locals) {
+    if expression == null { return null }
+    if expression.kind == "NUMBER" { return text.to_number(expression.value) }
+    if expression.kind == "STRING" or expression.kind == "BOOLEAN" { return expression.value }
+    if expression.kind == "NONE" { return null }
+    if expression.kind == "NAME" {
+        let local_result = find_local(locals, expression.value)
+        if local_result.found { return local_result.value }
+        let value_result = lookup_named(instance.values, expression.value)
+        if value_result.found { return value_result.value }
+        let state_result = lookup_named(instance.state, expression.value)
+        if state_result.found { return state_result.value }
+        native.raise_error("Nome não definido durante listener: " + expression.value)
+    }
+    if expression.kind == "GET" {
+        return get_runtime_field(evaluate_runtime_expression(expression.children[0], instance, locals), expression.name)
+    }
+    if expression.kind == "INDEX" {
+        let target = evaluate_runtime_expression(expression.children[0], instance, locals)
+        let index = evaluate_runtime_expression(expression.children[1], instance, locals)
+        return target[index]
+    }
+    if expression.kind == "BINARY" {
+        let left = evaluate_runtime_expression(expression.children[0], instance, locals)
+        let right = evaluate_runtime_expression(expression.children[1], instance, locals)
+        return evaluate_binary(expression.operator, left, right)
+    }
+    if expression.kind == "UNARY" {
+        let value = evaluate_runtime_expression(expression.children[0], instance, locals)
+        if expression.operator == "-" { return 0 - value }
+        if expression.operator == "NOT" or expression.operator == "!" { return not value }
+    }
+    native.raise_error("Expressão ainda não executável em listener: " + expression.kind)
+}
+
+fn execute_listener_statements(instance, statements, locals) {
+    let returned = false
+    let result = null
+    let expression = null
+    let target = null
+    let value = null
+    let condition = false
+    var branch = null
+
+    for each statement in statements {
+        if returned { return {returned: true, value: result} }
+
+        if statement.kind == "YIELD" or statement.kind == "RETURN" {
+            result = evaluate_runtime_expression(statement.expression, instance, locals)
+            returned = true
+        } else if statement.kind == "LET" or statement.kind == "VAR" {
+            expression = statement.expression
+            if expression.kind == "DECLARE" {
+                value = evaluate_runtime_expression(expression.value, instance, locals)
+                collections.push(locals, {name: expression.name, value: value, mutable: expression.mutable})
+            }
+        } else if statement.kind == "EXPRESSION" {
+            expression = statement.expression
+            if expression != null and expression.kind == "ASSIGN" {
+                target = expression.children[0]
+                value = evaluate_runtime_expression(expression.children[1], instance, locals)
+                if target.kind == "NAME" {
+                    if not set_local(locals, target.value, value) {
+                        set_state(instance, target.value, value)
+                    }
+                } else {
+                    native.raise_error("Destino de listener ainda não suportado: " + target.kind)
+                }
+            } else if expression != null {
+                evaluate_runtime_expression(expression, instance, locals)
+            }
+        } else if statement.kind == "WHEN" {
+            condition = evaluate_runtime_expression(statement.condition, instance, locals)
+            if condition {
+                branch = execute_listener_statements(instance, statement.children, locals)
+                if branch.returned { return branch }
+            }
+        }
+    }
+    return {returned: returned, value: result}
+}
+
+fn execute_next(instance) {
+    let delivery = take_next(instance)
+    if delivery == null { return null }
+    let locals = []
+    if delivery.binding != "" {
+        collections.push(locals, {name: delivery.binding, value: delivery.payload, mutable: false})
+    }
+    let result = execute_listener_statements(instance, delivery.body, locals)
+    return {delivery: delivery, result: result.value, returned: result.returned}
+}
+
 fn take_next(instance) {
     if collections.length(instance.queue) == 0 { return null }
     let next = instance.queue[0]
