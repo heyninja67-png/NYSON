@@ -122,4 +122,14 @@ let write_effect = project_instance.effects[project_instance.effects.length - 1]
 core.assert_equal(write_effect.name, "fs_write_text", "Requests file save through platform bridge")
 core.assert_equal(write_effect.args[2], "FileWriteCompleted", "Connects file save callback to Nyson event")
 
+worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", success: true})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "savedBuffer"), "say \"hello\"", "Commits editor buffer only after successful Android write callback")
+core.assert_equal(worlds.get_state(project_instance, "dirty"), false, "Clears dirty state after confirmed file save")
+core.assert_equal(worlds.get_state(project_instance, "status"), "Arquivo salvo", "Reports confirmed file save")
+
+worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", success: false})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "status"), "Falha ao salvar arquivo", "Reports failed Android file write callback")
+
 say "Nyson Studio asynchronous platform bridge: OK"
