@@ -260,6 +260,11 @@ fn parse_body_tokens(tokens) {
     let nested = []
     let expression = null
     let condition = null
+    let else_children = []
+    let else_segment = []
+    let else_depth = 0
+    let else_reading = false
+    let has_else = false
 
     while cursor < length {
         start = cursor
@@ -285,7 +290,26 @@ fn parse_body_tokens(tokens) {
         nested = nested_block_tokens(segment, collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind))
         expression = parse_statement_expression(current_kind, segment)
         condition = parse_statement_condition(current_kind, segment)
-        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: parse_body_tokens(nested)})
+        else_children = []
+        has_else = false
+        if current_kind == "IF" and cursor < length and tokens[cursor].kind == "ELSE" {
+            has_else = true
+            else_segment = []
+            else_depth = 0
+            else_reading = true
+            while cursor < length and else_reading {
+                token = tokens[cursor]
+                if token.kind == "{" { else_depth += 1 }
+                else if token.kind == "}" { else_depth -= 1 }
+                collections.push(else_segment, token)
+                cursor += 1
+                if else_depth == 0 and token.kind == "}" { else_reading = false }
+            }
+            if else_depth != 0 { native.raise_error("Bloco else não foi fechado") }
+            if collections.length(else_segment) < 2 or else_segment[1].kind != "{" { native.raise_error("Esperado bloco após else") }
+            else_children = parse_body_tokens(nested_block_tokens(else_segment, true))
+        }
+        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: parse_body_tokens(nested), else_children: else_children, has_else: has_else})
     }
     return statements
 }
