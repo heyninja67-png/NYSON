@@ -41,8 +41,8 @@ fn unary(operator, value) {
     native.raise_error("Operador unário não suportado: " + operator)
 }
 
-fn execute(function) {
-    let state = create_state(function.code)
+fn execute(callable) {
+    let state = create_state(callable.code)
     let instruction = null
     let operation = ""
     let argument = null
