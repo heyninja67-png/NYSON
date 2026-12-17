@@ -273,8 +273,7 @@ fn parse_body_tokens(tokens) {
             }
         }
 
-        let nested_blocks_allowed = collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind)
-        let nested = nested_block_tokens(segment, nested_blocks_allowed)
+        let nested = nested_block_tokens(segment, collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind))
         let expression = parse_statement_expression(current_kind, segment)
         let condition = parse_statement_condition(current_kind, segment)
         collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: parse_body_tokens(nested)})
