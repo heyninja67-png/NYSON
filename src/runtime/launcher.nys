@@ -1,0 +1,9 @@
+module nyson.launcher
+
+use nyson.cli as cli
+
+fn start() {
+    let arguments = native.process_arguments()
+    let exit_code = cli.main(arguments)
+    native.process_exit(exit_code)
+}
