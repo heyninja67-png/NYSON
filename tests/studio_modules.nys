@@ -111,7 +111,7 @@ let read_effect = project_instance.effects[project_instance.effects.length - 1]
 core.assert_equal(read_effect.name, "fs_read_text", "Requests file contents through platform bridge")
 core.assert_equal(read_effect.args[1], "FileContentsLoaded", "Connects file read callback to Nyson event")
 
-worlds.dispatch_event(project_instance, "FileContentsLoaded", {path: "/projects/demo/main.nys", contents: "say \"hello\""})
+worlds.dispatch_event(project_instance, "FileContentsLoaded", {path: "/projects/demo/main.nys", contents: "say \"hello\"", success: true})
 worlds.execute_next(project_instance)
 core.assert_equal(worlds.get_state(project_instance, "editorBuffer"), "say \"hello\"", "Loads callback file contents into Nyson editor state")
 
