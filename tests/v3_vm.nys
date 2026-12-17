@@ -4,12 +4,13 @@ use compiler.v3_ir as ir
 use nyson.runtime.v3_vm as vm
 use std.core as core
 
-let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() }"
+let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(value: Number) { yield value * 2 } flow parameterCaller { yield double(4) }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 let first = vm.run(compiled, "calculate")
 let second = vm.run(compiled, "secondary")
 let called = vm.run(compiled, "caller")
+let parameter_called = vm.run(compiled, "parameterCaller")
 
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
@@ -18,5 +19,6 @@ core.assert_equal(first.locals[0].value, 9, "Updates mutable local in place")
 core.assert_equal(first.locals.length, 1, "Does not duplicate local slots")
 core.assert_equal(second.value, 8, "Executes a second flow function")
 core.assert_equal(called.value, 7, "Dispatches a zero-argument Nyson function call")
+core.assert_equal(parameter_called.value, 8, "Dispatches a Nyson function with one typed parameter")
 
 say "Nyson 0.3 VM: OK"
