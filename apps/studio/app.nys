@@ -40,6 +40,10 @@ world NysonStudioApplication {
     event StudioActionRequested { id: Text }
     event ProjectOpenRequested {}
     event FileOpenRequested { path: Text }
+    event ProjectDirectorySelected { path: Text }
+    event ProjectFilesListed { path: Text, files: List<Any> }
+    event FileContentsLoaded { path: Text, contents: Text }
+    event FileWriteCompleted { path: Text, success: Bool }
     event FileSelected { path: Text }
     event EditorContentChanged { contents: Text }
     event NewFileRequested {}
@@ -82,11 +86,14 @@ world NysonStudioApplication {
     }
 
     listen ProjectOpenRequested {
-        let selectedRoot = platform.app_pick_project_directory()
-        when selectedRoot != "" {
-            projectRoot = selectedRoot
-            projectName = platform.path_basename(selectedRoot)
-            projectFiles = platform.fs_list(selectedRoot)
+        platform.app_pick_project_directory("ProjectDirectorySelected")
+    }
+
+    listen ProjectDirectorySelected as selected {
+        when selected.path != "" {
+            projectRoot = selected.path
+            projectName = selected.path
+            projectFiles = []
             activeFile = ""
             editorBuffer = ""
             savedBuffer = ""
@@ -97,6 +104,14 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("dirty", dirty)
             platform.ui_set_binding("status", status)
+            platform.fs_list(projectRoot, "ProjectFilesListed")
+        }
+    }
+
+    listen ProjectFilesListed as listed {
+        when listed.path == projectRoot {
+            projectFiles = listed.files
+            platform.ui_set_binding("projectFiles", projectFiles)
         }
     }
 
@@ -105,11 +120,14 @@ world NysonStudioApplication {
     }
 
     listen FileOpenRequested as request {
-        let contents = platform.fs_read_text(request.path)
-        activeFile = request.path
-        editorBuffer = contents
-        savedBuffer = contents
-        status = "Arquivo aberto: " + platform.path_basename(request.path)
+        platform.fs_read_text(request.path, "FileContentsLoaded")
+    }
+
+    listen FileContentsLoaded as loaded {
+        activeFile = loaded.path
+        editorBuffer = loaded.contents
+        savedBuffer = loaded.contents
+        status = "Arquivo aberto: " + loaded.path
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("activeFile", activeFile)
         platform.ui_set_binding("dirty", dirty)
@@ -145,8 +163,13 @@ world NysonStudioApplication {
             status = "Abra ou crie um arquivo antes de salvar"
             platform.ui_set_binding("status", status)
         } otherwise {
-            let saved = platform.fs_write_text(activeFile, editorBuffer)
-            when saved {
+            platform.fs_write_text(activeFile, editorBuffer, "FileWriteCompleted")
+        }
+    }
+
+    listen FileWriteCompleted as completed {
+        when completed.path == activeFile {
+            when completed.success {
                 savedBuffer = editorBuffer
                 status = "Arquivo salvo"
                 platform.ui_set_binding("dirty", dirty)
