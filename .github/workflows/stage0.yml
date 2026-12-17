@@ -48,6 +48,7 @@ jobs:
           ./build/nyson eval tests/v3_parser.nys
           ./build/nyson eval tests/v3_semantics.nys
           ./build/nyson eval tests/v3_ir.nys
+          ./build/nyson eval tests/v3_vm.nys
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
 
