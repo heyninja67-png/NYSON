@@ -1,0 +1,34 @@
+module std.collections
+
+fn length(value) {
+    return native.collection_length(value)
+}
+
+fn push(collection, value) {
+    native.collection_push(collection, value)
+    return collection
+}
+
+fn get(object, key, fallback) {
+    if native.map_has(object, key) {
+        return native.map_get(object, key)
+    }
+    return fallback
+}
+
+fn set(object, key, value) {
+    native.map_set(object, key, value)
+    return value
+}
+
+fn contains(collection, value) {
+    return native.collection_contains(collection, value)
+}
+
+fn index_of(collection, value) {
+    return native.collection_index_of(collection, value)
+}
+
+fn slice(collection, start, finish) {
+    return native.collection_slice(collection, start, finish)
+}
