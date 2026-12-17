@@ -11,13 +11,17 @@ core.assert_equal(program.children[0].kind, "RECORD", "Parses record declaration
 core.assert_equal(program.children[0].name, "Count", "Keeps record name")
 core.assert_equal(program.children[0].children[1].present, true, "Record has body")
 core.assert_equal(program.children[0].children[1].tokens[0].kind, "VALUE", "Preserves record fields")
+core.assert_equal(program.children[0].children[1].statements[0].kind, "VALUE", "Classifies record value")
 core.assert_equal(program.children[1].kind, "WORLD", "Parses world declaration")
 core.assert_equal(program.children[1].name, "Counter", "Keeps world name")
 core.assert_equal(program.children[1].children[1].tokens[0].kind, "STATE", "Preserves world state")
+core.assert_equal(program.children[1].children[1].statements[0].kind, "STATE", "Classifies world state")
 core.assert_equal(program.children[2].kind, "PROC", "Parses proc declaration")
 core.assert_equal(program.children[2].name, "start", "Keeps proc name")
 core.assert_equal(program.children[2].children[0].tokens[0].kind, "(", "Preserves proc signature")
 core.assert_equal(program.children[2].children[1].tokens[0].kind, "WHEN", "Preserves proc body")
+core.assert_equal(program.children[2].children[1].statements[0].kind, "WHEN", "Classifies when statement")
 core.assert_equal(program.children[3].kind, "FLOW", "Parses flow declaration")
 core.assert_equal(program.children[3].children[1].present, true, "Flow has body")
-say "Nyson 0.3 structural parser: OK"
+core.assert_equal(program.children[3].children[1].statements[0].kind, "YIELD", "Classifies yield statement")
+say "Nyson 0.3 declaration and statement parser: OK"
