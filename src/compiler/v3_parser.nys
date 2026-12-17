@@ -155,7 +155,8 @@ fn parse_expression(parser, minimum) {
             require(parser, ")", "Esperado ')' após argumentos")
             left = {kind: "CALL", children: [left], arguments: arguments}
         } else if accept(parser, ".") {
-            property = require(parser, "IDENTIFIER", "Esperado nome da propriedade")
+            property = take(parser)
+            if not is_name_token(property.kind) { native.raise_error("Esperado nome da propriedade na linha " + text.to_string(property.line)) }
             left = {kind: "GET", name: property.value, children: [left]}
         } else if accept(parser, "[") {
             index = parse_expression(parser, 0)
