@@ -5,18 +5,19 @@ use std.collections as collections
 use std.text as text
 
 fn create_state(code, functions) {
-    return {code: code, functions: functions, pc: 0, stack: [], top: 0, locals: [], result: null, running: true}
+    return {code: code, functions: functions, pc: 0, stack: [], locals: [], result: null, running: true}
 }
 
 fn push(state, value) {
     collections.push(state.stack, value)
-    state.top += 1
 }
 
 fn pop(state) {
-    if state.top == 0 { native.raise_error("Pilha Nyson 0.3 vazia em pc " + text.to_string(state.pc)) }
-    state.top -= 1
-    return state.stack[state.top]
+    let size = collections.length(state.stack)
+    if size == 0 { native.raise_error("Pilha Nyson 0.3 vazia em pc " + text.to_string(state.pc)) }
+    let value = state.stack[size - 1]
+    state.stack = collections.slice(state.stack, 0, size - 1)
+    return value
 }
 
 fn binary(operator, left, right) {
@@ -182,7 +183,7 @@ fn execute(callable, functions) {
             native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
         }
     }
-    return {value: state.result, locals: state.locals, stack_size: state.top}
+    return {value: state.result, locals: state.locals, stack_size: collections.length(state.stack)}
 }
 
 fn run(program, function_name) {
