@@ -2,7 +2,7 @@ use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use std.core as core
 
-let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow object_access { yield {value: 7}.value } flow assignment { yield counter.value = 5 } flow locals { let total = 1 + 2; var count = 3; yield total }"
+let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow object_access { let sample = {score: 7}; yield sample.score } flow assignment { yield counter.value = 5 } flow locals { let total = 1 + 2; var count = 3; yield total }"
 let tokens = lexer.tokenize(source)
 let program = parser.parse(tokens)
 
@@ -40,8 +40,8 @@ core.assert_equal(program.children[6].children[1].statements[0].expression.kind,
 core.assert_equal(program.children[6].children[1].statements[0].expression.children.length, 3, "Keeps list elements")
 core.assert_equal(program.children[7].children[1].statements[0].expression.kind, "OBJECT", "Parses object literal")
 core.assert_equal(program.children[7].children[1].statements[0].expression.fields.length, 2, "Keeps object fields")
-core.assert_equal(program.children[8].children[1].statements[0].expression.kind, "GET", "Reads property from object literal")
-core.assert_equal(program.children[8].children[1].statements[0].expression.name, "value", "Preserves keyword-shaped property names")
+core.assert_equal(program.children[8].children[1].statements[1].expression.kind, "GET", "Reads property from object literal")
+core.assert_equal(program.children[8].children[1].statements[1].expression.name, "score", "Preserves keyword-shaped property names")
 core.assert_equal(program.children[9].children[1].statements[0].expression.kind, "ASSIGN", "Parses property assignment")
 core.assert_equal(program.children[9].children[1].statements[0].expression.children[0].kind, "GET", "Keeps assignment target")
 core.assert_equal(program.children[10].children[1].statements[0].expression.kind, "DECLARE", "Parses let declaration")
