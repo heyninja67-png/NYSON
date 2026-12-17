@@ -4,7 +4,7 @@ use compiler.v3_ir as ir
 use nyson.runtime.v3_vm as vm
 use std.core as core
 
-let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } yield 9 } flow chooseFalse { if 2 < 1 { yield 7 } yield 9 }"
+let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } yield 9 } flow chooseFalse { if 2 < 1 { yield 7 } yield 9 } flow loopCount { var count = 0; while count < 3 { count = count + 1 } yield count }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 let first = vm.run(compiled, "calculate")
@@ -14,6 +14,7 @@ let parameter_called = vm.run(compiled, "parameterCaller")
 let multi_parameter_called = vm.run(compiled, "multiParameterCaller")
 let true_branch = vm.run(compiled, "chooseTrue")
 let false_branch = vm.run(compiled, "chooseFalse")
+let loop_result = vm.run(compiled, "loopCount")
 
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
@@ -26,5 +27,6 @@ core.assert_equal(parameter_called.value, 8, "Dispatches a Nyson function with o
 core.assert_equal(multi_parameter_called.value, 12, "Dispatches a Nyson function with multiple typed parameters")
 core.assert_equal(true_branch.value, 7, "Executes the true branch of an if statement")
 core.assert_equal(false_branch.value, 9, "Skips a false if branch and continues after it")
+core.assert_equal(loop_result.value, 3, "Executes a while loop and updates mutable state")
 
 say "Nyson 0.3 VM: OK"
