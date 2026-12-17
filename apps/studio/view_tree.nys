@@ -46,9 +46,10 @@ world NysonStudioViewTree {
                                 width: 240,
                                 children: [
                                     { type: "text", text: "EXPLORADOR", style: "panel-heading" },
-                                    { type: "text", text: "Nenhum projeto aberto", style: "muted" },
-                                    { type: "button", text: "Abrir pasta", action: "open-project" },
-                                    { type: "button", text: "Novo arquivo Nyson", action: "new-file" }
+                                    { type: "text", textBinding: "projectName", style: "muted" },
+                                    { type: "button", id: "open-project", text: "Abrir pasta", action: "project.open" },
+                                    { type: "list", id: "project-files", source: "projectFiles", onSelect: "project.file-selected" },
+                                    { type: "button", id: "new-file", text: "Novo arquivo Nyson", action: "file.new" }
                                 ]
                             },
                             {
