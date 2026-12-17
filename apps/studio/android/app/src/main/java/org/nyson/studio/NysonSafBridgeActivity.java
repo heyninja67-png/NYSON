@@ -2,6 +2,9 @@ package org.nyson.studio;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import androidx.documentfile.provider.DocumentFile;
@@ -49,6 +52,29 @@ public final class NysonSafBridgeActivity extends Activity {
         }
         nativeDirectorySelected(selected, callback == null ? "" : callback);
         finish();
+    }
+
+    /** Android clipboard access is exposed as a primitive; editing decisions stay in Nyson. */
+    public static String readClipboard(Activity owner) {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) owner.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard == null || !clipboard.hasPrimaryClip()) return "";
+            ClipData clip = clipboard.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) return "";
+            CharSequence value = clip.getItemAt(0).coerceToText(owner);
+            return value == null ? "" : value.toString();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    public static void writeClipboard(Activity owner, String contents) {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) owner.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("Nyson", contents == null ? "" : contents));
+            }
+        } catch (Exception ignored) {}
     }
 
     public static String listDirectory(Activity owner, String path) {
