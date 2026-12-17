@@ -1,0 +1,11 @@
+module nyson.studio.editor_ops
+
+// Pure Nyson-callable wrappers used by world listeners. The native text
+// primitives are invoked inside VM functions, never directly by listeners.
+fn text_length(value) {
+    return native.text_length(value)
+}
+
+fn text_slice(value, start, finish) {
+    return native.text_slice(value, start, finish)
+}
