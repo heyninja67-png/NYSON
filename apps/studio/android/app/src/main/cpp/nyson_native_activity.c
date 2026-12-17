@@ -192,6 +192,8 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
   else if(k==AKEYCODE_FORWARD_DEL)key="DELETE";
   else if(k==AKEYCODE_DPAD_LEFT)key="LEFT";
   else if(k==AKEYCODE_DPAD_RIGHT)key="RIGHT";
+  else if(k==AKEYCODE_DPAD_UP)key="UP";
+  else if(k==AKEYCODE_DPAD_DOWN)key="DOWN";
   else if(k==AKEYCODE_MOVE_HOME)key="HOME";
   else if(k==AKEYCODE_MOVE_END)key="END";
   else if(k==AKEYCODE_ENTER){key="TEXT";safe_copy(raw,sizeof(raw),"\n");}
