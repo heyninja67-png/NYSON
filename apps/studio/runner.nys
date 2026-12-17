@@ -87,6 +87,12 @@ fn drain_platform_effects(studio) {
             io.write_line("FS_WRITE\t" + effect.args[0] + "\t" + json_quote(effect.args[1]) + "\t" + effect.args[2])
         } else if effect.name == "app_pick_project_directory" {
             io.write_line("PICK_DIRECTORY\t" + effect.args[0])
+        } else if effect.name == "compiler_build" {
+            var compiled = pipeline.compile(effect.args[0])
+            worlds.dispatch_event(studio, "CompilerBuildCompleted", {success: true, output: "Build concluído. Funções: " + text.to_string(collections.length(compiled.functions))})
+        } else if effect.name == "compiler_run" {
+            var execution = pipeline.run(effect.args[0], "main")
+            worlds.dispatch_event(studio, "CompilerExecutionCompleted", {success: true, output: "Resultado: " + text.to_string(execution.value)})
         } else {
             io.write_line("EFFECT\tplatform\t" + effect.name)
         }
