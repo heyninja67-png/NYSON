@@ -9,7 +9,20 @@ use nyson.runtime.v3_worlds as worlds
 let sources = [
     {source: io.read_text("apps/studio/app.nys")},
     {source: io.read_text("apps/studio/platform.nys")},
-    {source: io.read_text("apps/studio/view_tree.nys")}
+    {source: io.read_text("apps/studio/view_tree.nys")},
+    {source: io.read_text("apps/studio/studio.nys")},
+    {source: io.read_text("apps/studio/commands.nys")},
+    {source: io.read_text("apps/studio/diagnostics.nys")},
+    {source: io.read_text("apps/studio/editor.nys")},
+    {source: io.read_text("apps/studio/shell.nys")},
+    {source: io.read_text("apps/studio/syntax_highlighting.nys")},
+    {source: io.read_text("apps/studio/theme.nys")},
+    {source: io.read_text("apps/studio/ui_runtime.nys")},
+    {source: io.read_text("apps/studio/workspace.nys")},
+    {source: io.read_text("apps/studio/termux.nys")},
+    {source: io.read_text("src/v3/compiler/host.nys")},
+    {source: io.read_text("src/v3/compiler/ast.nys")},
+    {source: io.read_text("src/v3/compiler/lexer.nys")}
 ]
 
 
@@ -38,11 +51,11 @@ core.assert_equal(startup_deliveries, 1, "Queues actual Studio startup listener"
 core.assert_equal(worlds.take_next(studio_instance).event, "ApplicationStarted", "Delivers actual Studio startup event")
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-core.assert_equal(graph.order.length, 3, "Loads Studio entry and direct dependencies")
+core.assert_equal(graph.order.length, 16, "Resolves the complete Studio module and lexer dependency graph")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform module first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves view tree module second")
 core.assert_equal(graph.order[2], "nyson.studio.app", "Resolves Studio entry last")
-core.assert_equal(graph.programs.length, 3, "Returns parsed programs in dependency order")
+core.assert_equal(graph.programs.length, 16, "Returns every Studio and compiler dependency in dependency order")
 core.assert_equal(graph.programs[0].children[0].name, "nyson.studio.platform", "Returns platform AST first")
 core.assert_equal(graph.programs[2].children[0].name, "nyson.studio.app", "Returns app AST last")
 
