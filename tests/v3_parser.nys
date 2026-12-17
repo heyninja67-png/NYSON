@@ -2,7 +2,7 @@ use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use std.core as core
 
-let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow locals { let total = 1 + 2; var count = 3; yield total }"
+let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow locals { let total = 1 + 2; var count = 3; yield total } flow assignments { let sample = {score: 7}; sample.score = 9; yield sample.score }"
 let tokens = lexer.tokenize(source)
 let program = parser.parse(tokens)
 
@@ -45,4 +45,6 @@ core.assert_equal(program.children[8].children[1].statements[0].expression.kind,
 core.assert_equal(program.children[8].children[1].statements[0].expression.name, "total", "Keeps local variable name")
 core.assert_equal(program.children[8].children[1].statements[0].expression.value.kind, "BINARY", "Parses local initializer")
 core.assert_equal(program.children[8].children[1].statements[1].expression.mutable, true, "Marks var declaration mutable")
+core.assert_equal(program.children[9].children[1].statements[1].expression.kind, "ASSIGN", "Parses standalone property assignment")
+core.assert_equal(program.children[9].children[1].statements[1].expression.children[0].kind, "GET", "Keeps property assignment target")
 say "Nyson 0.3 declaration and statement parser: OK"
