@@ -170,4 +170,25 @@ core.assert_equal(worlds.get_state(new_file_instance, "dirty"), false, "Starts a
 
 say "Nyson Studio new-file workflow: OK"
 
+// Exercise multi-step editor history through the real Nyson event handler.
+let history_instance = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
+worlds.dispatch_event(history_instance, "FileContentsLoaded", {path: "/projects/demo/main.nys", contents: "abc", success: true})
+worlds.execute_next(history_instance)
+worlds.dispatch_event(history_instance, "EditorCursorMoved", {offset: 3})
+worlds.execute_next(history_instance)
+worlds.dispatch_event(history_instance, "EditorKeyPressed", {key: "TEXT", text: "d", shift: false, ctrl: false})
+worlds.execute_next(history_instance)
+worlds.dispatch_event(history_instance, "EditorKeyPressed", {key: "TEXT", text: "e", shift: false, ctrl: false})
+worlds.execute_next(history_instance)
+core.assert_equal(worlds.get_state(history_instance, "editorBuffer"), "abcde", "Applies consecutive editor text input")
+worlds.dispatch_event(history_instance, "EditorKeyPressed", {key: "UNDO", text: "", shift: false, ctrl: true})
+worlds.execute_next(history_instance)
+core.assert_equal(worlds.get_state(history_instance, "editorBuffer"), "abcd", "Undo restores the immediately preceding editor state")
+worlds.dispatch_event(history_instance, "EditorKeyPressed", {key: "UNDO", text: "", shift: false, ctrl: true})
+worlds.execute_next(history_instance)
+core.assert_equal(worlds.get_state(history_instance, "editorBuffer"), "abc", "Undo history supports more than one edit")
+worlds.dispatch_event(history_instance, "EditorKeyPressed", {key: "REDO", text: "", shift: false, ctrl: true})
+worlds.execute_next(history_instance)
+core.assert_equal(worlds.get_state(history_instance, "editorBuffer"), "abcd", "Redo restores the next editor state")
+
 say "Nyson Studio asynchronous platform bridge: OK"
