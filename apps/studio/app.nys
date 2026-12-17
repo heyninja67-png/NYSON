@@ -5,7 +5,6 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
-use std.collections as collections
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -33,8 +32,9 @@ world NysonStudioApplication {
     state selectionStart: Count = 0
     state selectionEnd: Count = 0
     state savedBuffer: Text = ""
-    state undoStack: List<Text> = []
-    state redoStack: List<Text> = []
+    state editHistory: List<Text> = [""]
+    state historyIndex: Count = 0
+    state historyLength: Count = 1
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
@@ -188,8 +188,12 @@ world NysonStudioApplication {
             activeFile = loaded.path
             editorBuffer = loaded.contents
             savedBuffer = loaded.contents
-            undoStack = []
-            redoStack = []
+            editHistory = [loaded.contents]
+            historyIndex = 0
+            historyLength = 1
+            editHistory = [loaded.contents]
+            historyIndex = 0
+            historyLength = 1
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
@@ -217,6 +221,7 @@ world NysonStudioApplication {
     // history and navigation are owned by Nyson.
     listen EditorKeyPressed as key {
         var changed = false
+        var historyNavigation = false
         var first = selectionStart
         var last = selectionEnd
         var nextOffset = cursorOffset
@@ -224,24 +229,24 @@ world NysonStudioApplication {
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
-            when key.key == "UNDO" and collections.length(undoStack) > 0 {
-                collections.push(redoStack, editorBuffer)
-                editorBuffer = undoStack[collections.length(undoStack) - 1]
-                undoStack = collections.slice(undoStack, 0, collections.length(undoStack) - 1)
+            when key.key == "UNDO" and historyIndex > 0 {
+                historyIndex -= 1
+                editorBuffer = editHistory[historyIndex]
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-            } otherwise when key.key == "REDO" and collections.length(redoStack) > 0 {
-                collections.push(undoStack, editorBuffer)
-                editorBuffer = redoStack[collections.length(redoStack) - 1]
-                redoStack = collections.slice(redoStack, 0, collections.length(redoStack) - 1)
+                historyNavigation = true
+            } otherwise when key.key == "REDO" and historyIndex + 1 < historyLength {
+                historyIndex += 1
+                editorBuffer = editHistory[historyIndex]
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
+                historyNavigation = true
             }
         } otherwise when key.key == "BACKSPACE" or key.key == "DELETE" {
             when first > last {
@@ -256,8 +261,6 @@ world NysonStudioApplication {
                 last = cursorOffset + 1
             }
             when first != last {
-                collections.push(undoStack, editorBuffer)
-                redoStack = []
                 editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, length)
                 cursorOffset = first
                 selectionAnchor = cursorOffset
@@ -318,8 +321,6 @@ world NysonStudioApplication {
                 first = selectionEnd
                 last = selectionStart
             }
-            collections.push(undoStack, editorBuffer)
-            redoStack = []
             editorBuffer = platform.text_slice(editorBuffer, 0, first) + key.text + platform.text_slice(editorBuffer, last, length)
             cursorOffset = first + platform.text_length(key.text)
             selectionAnchor = cursorOffset
@@ -328,6 +329,15 @@ world NysonStudioApplication {
             changed = true
         }
 
+        when changed and not historyNavigation {
+            when historyIndex + 1 < historyLength {
+                editHistory[historyIndex + 1] = editorBuffer
+            } otherwise {
+                append(editHistory, editorBuffer)
+            }
+            historyIndex += 1
+            historyLength = historyIndex + 1
+        }
         when changed {
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("dirty", dirty)
@@ -412,8 +422,9 @@ world NysonStudioApplication {
             activeFile = projectRoot + "/untitled.nys"
             editorBuffer = ""
             savedBuffer = ""
-            undoStack = []
-            redoStack = []
+            editHistory = [""]
+            historyIndex = 0
+            historyLength = 1
             cursorOffset = 0
             selectionAnchor = 0
             selectionStart = 0
