@@ -5,7 +5,7 @@ use std.collections as collections
 use std.text as text
 
 fn create_state(code, functions) {
-    return {code: code, functions: functions, pc: 0, stack: [], locals: [], result: null, running: true, instruction_count: 0}
+    return {code: code, functions: functions, pc: 0, stack: [], locals: [], scope_marks: [], result: null, running: true, instruction_count: 0}
 }
 
 fn push(state, value) {
@@ -109,6 +109,14 @@ fn execute(callable, functions, arguments) {
                 if function_value != null { push(state, function_value) }
                 else { native.raise_error("Nome não definido: " + argument) }
             }
+        } else if operation == "ENTER_SCOPE" {
+            collections.push(state.scope_marks, collections.length(state.locals))
+        } else if operation == "EXIT_SCOPE" {
+            if collections.length(state.scope_marks) == 0 { native.raise_error("EXIT_SCOPE sem ENTER_SCOPE") }
+            count = collections.length(state.scope_marks)
+            local_index = state.scope_marks[count - 1]
+            state.locals = collections.slice(state.locals, 0, local_index)
+            state.scope_marks = collections.slice(state.scope_marks, 0, count - 1)
         } else if operation == "DEFINE" {
             value = pop(state)
             collections.push(state.locals, {name: argument.name, value: value, mutable: argument.mutable})
