@@ -76,7 +76,7 @@ world NysonStudioApplication {
 
     listen ApplicationStarted {
         viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-        editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
+        editorRect = renderer.rect(viewLayout, "source-editor")
         platform.ui_render_tree(view.NysonStudioViewTree.root)
         platform.ui_render_layout(viewLayout)
         started = true
@@ -94,7 +94,7 @@ world NysonStudioApplication {
         resumed = true
         when started {
             viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-            editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
+            editorRect = renderer.rect(viewLayout, "source-editor")
             platform.ui_render_tree(viewRoot)
             platform.ui_render_layout(viewLayout)
             platform.ui_set_binding("status", status)
@@ -116,7 +116,7 @@ world NysonStudioApplication {
             viewportWidth = viewport.width
             viewportHeight = viewport.height
             viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-            editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
+            editorRect = renderer.rect(viewLayout, "source-editor")
             platform.ui_render_layout(viewLayout)
         }
     }
@@ -447,7 +447,8 @@ world NysonStudioApplication {
             editorFocused = false
             platform.ui_focus_node("")
             when target == "project-files" {
-                var row = (pointer.y - 160) / 20
+                let files_rect = renderer.rect(viewLayout, "project-files")
+                var row = (pointer.y - files_rect[1] - 8) / 20
                 when row >= 0 and row < projectFiles.length {
                     let selected_file = projectFiles[row]
                     emit StudioUiAction("project.file-selected", selected_file.path, 0)
