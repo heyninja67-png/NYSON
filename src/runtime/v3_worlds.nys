@@ -205,6 +205,7 @@ fn link_imports(graph, entry_module) {
             collections.push(imports, {name: declaration.alias, value: module_value})
         }
     }
+    collections.push(imports, {name: "native", value: native})
     return imports
 }
 
