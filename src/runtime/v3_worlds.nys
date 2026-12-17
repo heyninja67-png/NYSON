@@ -108,6 +108,16 @@ fn get_state(instance, name) {
     return lookup_named(instance.state, name).value
 }
 
+fn set_state(instance, name, value) {
+    for each slot in instance.state {
+        if slot.name == name {
+            slot.value = value
+            return true
+        }
+    }
+    native.raise_error("State não declarado no world " + instance.name + ": " + name)
+}
+
 fn dispatch_event(instance, event_name, payload) {
     if not collections.contains(instance.events, event_name) {
         native.raise_error("Evento não declarado no world " + instance.name + ": " + event_name)
