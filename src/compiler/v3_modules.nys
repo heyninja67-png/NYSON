@@ -66,5 +66,13 @@ fn resolve(sources, entry) {
     let visited = []
     visit_module(entry, module_names, module_programs, visiting, visited, order)
 
-    return {entry: entry, order: order, modules: module_names}
+    let ordered_programs = []
+    var resolved_name = ""
+    var resolved_index = 0
+    for each resolved_name in order {
+        resolved_index = collections.index_of(module_names, resolved_name)
+        collections.push(ordered_programs, module_programs[resolved_index])
+    }
+
+    return {entry: entry, order: order, modules: module_names, programs: ordered_programs}
 }
