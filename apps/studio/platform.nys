@@ -45,6 +45,7 @@ intrinsic number_to_text(value: Count) -> Text
 
 // UI tree renderer boundary. Layout and behavior remain in Nyson.
 intrinsic ui_render_tree(root: Any)
+intrinsic ui_render_layout(layout: Any)
 intrinsic ui_set_binding(name: Text, value: Any)
 intrinsic ui_set_visibility(nodeId: Text, visible: Bool)
 intrinsic ui_clear_window()
