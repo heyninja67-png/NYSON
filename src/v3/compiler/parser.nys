@@ -369,12 +369,15 @@ proc parse(sourceTokens: List<Token>) -> Node {
         declarations.push(node("MODULE", moduleName, none, []))
     }
     while accept(p, "USE") { declarations.push(parse_import(p)) }
-    when accept(p, "WORLD") {
-        let worldName = require(p, "IDENT", "Esperado nome do mundo").value
-        let body = parse_block(p)
-        declarations.push(node("WORLD", worldName, none, body.children))
+    while not at(p, "END") {
+        when accept(p, "WORLD") {
+            let worldName = require(p, "IDENT", "Esperado nome do mundo").value
+            let body = parse_block(p)
+            declarations.push(node("WORLD", worldName, none, body.children))
+        } otherwise {
+            declarations.push(parse_member(p))
+        }
     }
-    while not at(p, "END") { declarations.push(parse_member(p)) }
     require(p, "END", "Conteúdo extra após o módulo")
     return node("PROGRAM", "", none, declarations)
 }
