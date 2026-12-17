@@ -22,7 +22,8 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 - `commands.nys`: registro de comandos e despacho de ações.
 - `ui_runtime.nys`: modelo declarativo de nós e eventos de interface.
 - `platform.nys`: contrato planejado dos intrinsics Android/Termux.
-- O CI executa o parser Stage 0 sobre os 13 arquivos `.nys` do Studio e valida o grafo direto de módulos de `app.nys`.
+- O CI executa o parser Stage 0 sobre os 13 arquivos `.nys` do Studio e valida o grafo de 12 módulos usado por `app.nys`.
+- `boot.nys` é um inicializador headless Nyson que executa `ApplicationStarted` e drena os efeitos de plataforma; ele não substitui o host Android gráfico.
 - O runtime inicial de worlds cria estado, atualiza valores e executa um subconjunto de listeners. O CI executa o listener real `ApplicationStarted` e confirma a fila de sete efeitos destinados ao host Android.
 - Chamadas a intrinsics importados ainda são registradas como efeitos; falta o host Android real para executá-las. Também faltam loops e chamadas a funções Nyson importadas; `emit` com payloads nomeados já tem testes de execução.
 - Os módulos de workspace, shell, tema, editor, diagnósticos, comandos, ciclo de vida e árvore visual são fontes Nyson. O contrato do renderizador está definido, mas a implementação executável do runtime/UI ainda não existe.
