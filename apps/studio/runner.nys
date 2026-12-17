@@ -8,6 +8,7 @@ use compiler.v3_pipeline as pipeline
 use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use nyson.runtime.v3_worlds as worlds
+use nyson.studio.renderer as renderer
 
 fn object_field(object, name, fallback) {
     for each field in object.fields {
@@ -46,6 +47,13 @@ fn emit_tree_node(node, parent_id) {
     }
     for each child in children {
         emit_tree_node(child, node_id)
+    }
+}
+
+fn emit_layout_node(rect) {
+    io.write_line("LAYOUT\\t" + text.to_string(rect.id) + "\\t" + text.to_string(rect.x) + "\\t" + text.to_string(rect.y) + "\\t" + text.to_string(rect.width) + "\\t" + text.to_string(rect.height))
+    for each child in rect.children {
+        emit_layout_node(child)
     }
 }
 
