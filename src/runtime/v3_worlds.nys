@@ -289,35 +289,3 @@ fn take_next(instance) {
 }
 
 
-// Declarative UI tree normalization shared with the minimal Android host.
-fn ui_node_field(node, name) {
-    for each field in node.fields {
-        if field.name == name { return field.value }
-    }
-    return null
-}
-
-fn append_ui_render_node(node, parent_id, commands) {
-    let kind = ui_node_field(node, "type")
-    let node_id = ui_node_field(node, "id")
-    let children = ui_node_field(node, "children")
-    if kind == null { native.raise_error("Nó de UI sem propriedade type") }
-    if not collections.contains(["window", "column", "row", "text", "button", "list", "editor", "console", "overlay", "input", "spacer"], kind) {
-        native.raise_error("Tipo de nó de UI não suportado: " + kind)
-    }
-    collections.push(commands, {kind: kind, id: node_id, parent: parent_id, properties: node.fields})
-    if children != null {
-        for each child in children {
-            append_ui_render_node(child, node_id, commands)
-        }
-    }
-}
-
-fn build_ui_render_plan(root) {
-    let commands = []
-    let root_kind = ui_node_field(root, "type")
-    let root_id = ui_node_field(root, "id")
-    if root_kind != "window" { native.raise_error("A raiz da interface Nyson deve ser window") }
-    append_ui_render_node(root, "", commands)
-    return {kind: "NYSON_RENDER_PLAN", version: 1, root: root_id, nodes: commands}
-}
