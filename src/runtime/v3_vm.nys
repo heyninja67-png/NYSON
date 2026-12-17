@@ -87,12 +87,13 @@ fn execute(callable, functions, arguments) {
             local_index = 0
             local_found = false
             value = null
-            while local_index < collections.length(state.locals) {
+            local_index = collections.length(state.locals) - 1
+            while local_index >= 0 and not local_found {
                 if state.locals[local_index].name == argument {
                     value = state.locals[local_index].value
                     local_found = true
                 }
-                local_index += 1
+                local_index -= 1
             }
             if local_found {
                 push(state, value)
@@ -115,7 +116,8 @@ fn execute(callable, functions, arguments) {
             value = pop(state)
             local_index = 0
             local_found = false
-            while local_index < collections.length(state.locals) {
+            local_index = collections.length(state.locals) - 1
+            while local_index >= 0 and not local_found {
                 if state.locals[local_index].name == argument {
                     local_found = true
                     if not state.locals[local_index].mutable {
@@ -123,7 +125,7 @@ fn execute(callable, functions, arguments) {
                     }
                     state.locals[local_index].value = value
                 }
-                local_index += 1
+                local_index -= 1
             }
             if not local_found { native.raise_error("Atribuição a nome não definido: " + argument) }
             push(state, value)
