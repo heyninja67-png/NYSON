@@ -1,0 +1,18 @@
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+use compiler.v3_ir as ir
+use runtime.v3_vm as vm
+use std.core as core
+
+let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 }"
+let program = parser.parse(lexer.tokenize(source))
+let compiled = ir.build(program)
+let first = vm.execute(compiled.functions[0])
+let second = vm.execute(compiled.functions[1])
+
+core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
+core.assert_equal(first.stack_size, 0, "Leaves the stack balanced after yield")
+core.assert_equal(first.locals.total, 9, "Persists local variable state")
+core.assert_equal(second.value, 8, "Executes a second flow function")
+
+say "Nyson 0.3 VM: OK"
