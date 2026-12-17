@@ -213,9 +213,11 @@ world NysonStudioApplication {
         editorBuffer = changed.contents
         undoAvailable = true
         redoAvailable = false
-        dirty = editorBuffer != savedBuffer
-        status = "Alterações não salvas"
-        when not dirty { status = "Salvo" }
+        when editorBuffer != savedBuffer {
+            status = "Alterações não salvas"
+        } otherwise {
+            status = "Salvo"
+        }
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("dirty", dirty)
         platform.ui_set_binding("status", status)
@@ -340,9 +342,11 @@ world NysonStudioApplication {
             redoAvailable = false
         }
         when changed {
-            dirty = editorBuffer != savedBuffer
-            status = "Alterações não salvas"
-            when not dirty { status = "Salvo" }
+            when editorBuffer != savedBuffer {
+                status = "Alterações não salvas"
+            } otherwise {
+                status = "Salvo"
+            }
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("dirty", dirty)
             platform.ui_set_binding("status", status)
