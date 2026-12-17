@@ -70,6 +70,8 @@ fn execute(callable, functions, arguments) {
         parameter_index += 1
     }
     if collections.length(arguments) != collections.length(callable.params) { native.raise_error("Quantidade incorreta de argumentos para função: " + callable.name) }
+    collections.push(state.locals, {name: "len", value: {kind: "BUILTIN", name: "len"}, mutable: false})
+    collections.push(state.locals, {name: "append", value: {kind: "BUILTIN", name: "append"}, mutable: false})
 
     while state.pc < collections.length(state.code) and state.running {
         state.instruction_count += 1
@@ -207,9 +209,21 @@ fn execute(callable, functions, arguments) {
                 index -= 1
             }
             target = pop(state)
-            if target.kind != "FUNCTION" { native.raise_error("Alvo de CALL não é uma função Nyson") }
-            result = execute(target, state.functions, keys)
-            push(state, result.value)
+            if target.kind == "BUILTIN" {
+                if target.name == "len" {
+                    result = {value: native.collection_length(keys[0])}
+                } else if target.name == "append" {
+                    native.collection_push(keys[0], keys[1])
+                    result = {value: keys[0]}
+                } else {
+                    native.raise_error("Builtin Nyson desconhecido: " + target.name)
+                }
+                push(state, result.value)
+            } else {
+                if target.kind != "FUNCTION" { native.raise_error("Alvo de CALL não é uma função Nyson") }
+                result = execute(target, state.functions, keys)
+                push(state, result.value)
+            }
         } else {
             native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
         }
