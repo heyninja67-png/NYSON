@@ -157,13 +157,3 @@ fn hit_test(layouts, px, py) {
     return ""
 }
 
-fn find_rect(layouts, target) {
-    var offset = 0
-    while offset + 4 < array_length(layouts) {
-        if layouts[offset] == target {
-            return [layouts[offset + 1], layouts[offset + 2], layouts[offset + 3], layouts[offset + 4]]
-        }
-        offset += 5
-    }
-    return [0, 0, 0, 0]
-}
