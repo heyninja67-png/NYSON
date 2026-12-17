@@ -28,6 +28,35 @@ Português e inglês são aliases da mesma palavra-chave e produzem a mesma árv
 | `and` / `or` / `not` | `e` / `ou` / `não` |
 | `say` / `print` | `diga`, `mostrar` |
 
+## Declaração de módulos e imports
+
+Um arquivo de módulo começa com uma declaração opcional:
+
+```nyson
+module compiler.lexer
+use std.text as text
+```
+
+O import sem alias usa o nome final do módulo como identificador.
+
+## Funções anônimas
+
+```nyson
+let dobro = fn(valor) {
+    return valor * 2
+}
+```
+
+## Iteração
+
+```nyson
+for each item in items {
+    say item
+}
+```
+
+A forma portuguesa aceita `para cada item em items`.
+
 ## Tipos
 Number, String, Boolean, Null, Array, Object e Function. A inferência é padrão; anotações opcionais de tipo poderão ser adicionadas em APIs.
 
