@@ -4,7 +4,7 @@ module std.math
 
 const PI = 3.141592653589793
 const TAU = 6.283185307179586
-const E = 2.718281828459045
+const EULER = 2.718281828459045
 
 fn abs(value) {
     if value < 0 { return 0 - value }
