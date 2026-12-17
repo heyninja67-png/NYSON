@@ -70,8 +70,6 @@ fn execute(callable, functions, arguments) {
         parameter_index += 1
     }
     if collections.length(arguments) != collections.length(callable.params) { native.raise_error("Quantidade incorreta de argumentos para função: " + callable.name) }
-    collections.push(state.locals, {name: "len", value: {kind: "BUILTIN", name: "len"}, mutable: false})
-    collections.push(state.locals, {name: "append", value: {kind: "BUILTIN", name: "append"}, mutable: false})
 
     while state.pc < collections.length(state.code) and state.running {
         state.instruction_count += 1
@@ -100,16 +98,20 @@ fn execute(callable, functions, arguments) {
             if local_found {
                 push(state, value)
             } else {
-                function_index = 0
-                function_value = null
-                while function_index < collections.length(state.functions) {
-                    if state.functions[function_index].name == argument {
-                        function_value = {kind: "FUNCTION", name: argument, params: state.functions[function_index].params, code: state.functions[function_index].code}
+                if argument == "len" or argument == "append" {
+                    push(state, {kind: "BUILTIN", name: argument})
+                } else {
+                    function_index = 0
+                    function_value = null
+                    while function_index < collections.length(state.functions) {
+                        if state.functions[function_index].name == argument {
+                            function_value = {kind: "FUNCTION", name: argument, params: state.functions[function_index].params, code: state.functions[function_index].code}
+                        }
+                        function_index += 1
                     }
-                    function_index += 1
+                    if function_value != null { push(state, function_value) }
+                    else { native.raise_error("Nome não definido: " + argument) }
                 }
-                if function_value != null { push(state, function_value) }
-                else { native.raise_error("Nome não definido: " + argument) }
             }
         } else if operation == "ENTER_SCOPE" {
             collections.push(state.scope_marks, collections.length(state.locals))
