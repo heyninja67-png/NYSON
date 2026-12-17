@@ -19,28 +19,8 @@ grep -q 'FS_READ' build/studio-host-protocol.log
 grep -q 'FS_WRITE' build/studio-host-protocol.log
 grep -q 'untitled.nys' build/studio-host-protocol.log
 grep -q 'Arquivo salvo' build/studio-host-protocol.log
-grep -Fq 
-grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
-grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
-grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
-grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
-grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
-grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
-grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
-grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
-grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
-BIND\teditorBuffer\t"say world"' build/studio-host-protocol.log
-grep -Fq 
-grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
-grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
-grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
-grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
-grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
-grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
-grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
-grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
-grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
-BIND\teditorBuffer\t"say worl"' build/studio-host-protocol.log
+grep -Fq $'BIND\teditorBuffer\t"say worl"' build/studio-host-protocol.log
+grep -Fq $'BIND\teditorBuffer\t"say world"' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
 grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
