@@ -67,6 +67,7 @@ world NysonStudioViewTree {
                                         type: "editor",
                                         id: "source-editor",
                                         language: "nyson",
+                                        highlighter: "nyson.studio.syntax_highlighting.highlights",
                                         textBinding: "editorBuffer",
                                         onChange: "editor.content-changed",
                                         onCursorChange: "editor.cursor-changed",
