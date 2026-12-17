@@ -3,8 +3,8 @@ module nyson.runtime.v3_vm
 
 use std.collections as collections
 
-fn create_state(code) {
-    return {code: code, pc: 0, stack: [], top: 0, locals: {}, result: null, running: true}
+fn create_state(code, functions) {
+    return {code: code, functions: functions, pc: 0, stack: [], top: 0, locals: {}, result: null, running: true}
 }
 
 fn push(state, value) {
@@ -41,8 +41,8 @@ fn unary(operator, value) {
     native.raise_error("Operador unário não suportado: " + operator)
 }
 
-fn execute(callable) {
-    let state = create_state(callable.code)
+fn execute(callable, functions) {
+    let state = create_state(callable.code, functions)
     let instruction = null
     let operation = ""
     let argument = null
@@ -68,8 +68,13 @@ fn execute(callable) {
         } else if operation == "CONST_NONE" {
             push(state, null)
         } else if operation == "LOAD" {
-            if not native.map_has(state.locals, argument) { native.raise_error("Nome não definido: " + argument) }
-            push(state, collections.get(state.locals, argument, null))
+            if native.map_has(state.locals, argument) {
+                push(state, collections.get(state.locals, argument, null))
+            } else if native.map_has(state.functions, argument) {
+                push(state, collections.get(state.functions, argument, null))
+            } else {
+                native.raise_error("Nome não definido: " + argument)
+            }
         } else if operation == "DEFINE" {
             value = pop(state)
             collections.set(state.locals, argument.name, value)
@@ -128,10 +133,28 @@ fn execute(callable) {
             target[key] = value
             push(state, value)
         } else if operation == "CALL" {
-            native.raise_error("CALL ainda exige tabela de funções no runtime 0.3")
+            count = argument
+            if count != 0 { native.raise_error("A VM 0.3 ainda não suporta parâmetros de função") }
+            target = pop(state)
+            if target.kind != "FUNCTION" { native.raise_error("Alvo de CALL não é uma função Nyson") }
+            result = execute(target, state.functions)
+            push(state, result.value)
         } else {
             native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
         }
     }
     return {value: state.result, locals: state.locals, stack_size: state.top}
+}
+
+fn run(program, function_name) {
+    let function_table = {}
+    let selected = null
+    for each item in program.functions {
+        collections.set(function_table, item.name, {kind: "FUNCTION", name: item.name, code: item.code})
+    }
+    if not native.map_has(function_table, function_name) {
+        native.raise_error("Função Nyson não encontrada: " + function_name)
+    }
+    selected = collections.get(function_table, function_name, null)
+    return execute(selected, function_table)
 }
