@@ -257,7 +257,12 @@ fn parse_expression(parser, minimum) {
             left = node("CALL", null, children)
         } else if check(parser, ".") {
             advance(parser)
-            property = expect(parser, "IDENTIFIER", "Esperado nome da propriedade").value
+            advance(parser)
+            let property_token = previous(parser)
+            if property_token.kind != "IDENTIFIER" and property_token.kind != "VALUE" {
+                native.raise_error("Esperado nome da propriedade na linha " + text.to_string(property_token.line))
+            }
+            property = property_token.value
             left = node("GET", property, [left])
         } else if check(parser, "[") {
             advance(parser)
