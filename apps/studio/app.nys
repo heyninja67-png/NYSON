@@ -505,6 +505,7 @@ world NysonStudioApplication {
             platform.ui_set_binding("activeFile", activeFile)
             platform.ui_set_binding("dirty", dirty)
             platform.ui_set_binding("status", status)
+            platform.fs_list(projectRoot, "ProjectFilesListed")
         } otherwise {
             status = "Falha ao criar arquivo"
             platform.ui_set_binding("status", status)
