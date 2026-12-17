@@ -156,7 +156,9 @@ fn parse_expression(parser, minimum) {
             left = {kind: "CALL", children: [left], arguments: arguments}
         } else if accept(parser, ".") {
             property = take(parser)
-            if not is_name_token(property.kind) { native.raise_error("Esperado nome da propriedade na linha " + text.to_string(property.line)) }
+            if property.kind == "EOF" or property.kind == "." or property.kind == ";" or property.kind == "," or property.kind == ")" or property.kind == "]" or property.kind == "}" {
+                native.raise_error("Esperado nome da propriedade, recebido " + property.kind + " na linha " + text.to_string(property.line))
+            }
             left = {kind: "GET", name: property.value, children: [left]}
         } else if accept(parser, "[") {
             index = parse_expression(parser, 0)
