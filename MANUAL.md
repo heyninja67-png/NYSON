@@ -1,6 +1,6 @@
 # Manual Nyson — Português (rascunho)
 
-A Nyson está migrando para uma implementação self-hosted. Este documento apresenta a sintaxe-alvo; os comandos só serão executáveis quando o runtime Stage 0 e o compilador estiverem disponíveis.
+A Nyson está em desenvolvimento self-hosted. Os exemplos representam a sintaxe-alvo. Eles só serão executáveis quando o runtime nativo Stage 0 e o compilador Nyson estiverem disponíveis.
 
 ## Primeiro programa
 
@@ -52,15 +52,14 @@ A meta é oferecer módulos oficiais com uma API simples:
 use nyson.discord as discord
 
 discord.bot "MeuBot"
-discord.on_message(fn(mensagem) {
-    se mensagem.texto == "!ola" {
-        mensagem.responder("Olá!")
-    }
+discord.command("ola", fn(contexto) {
+    contexto.reply("Olá! Meu bot foi escrito em Nyson.")
 })
+discord.start()
 ```
 
-Este exemplo ilustra a API desejada; o módulo Discord ainda não está implementado.
+Este exemplo mostra a API desejada; o módulo Discord ainda não foi implementado.
 
 ## Instalação
 
-Ainda não há instalador independente nesta etapa. A instalação oficial será publicada quando houver runtime nativo e compilador Nyson funcionando, sem dependência de Python ou Node.js.
+Ainda não existe instalador independente. A instalação oficial será publicada quando o runtime nativo e o compilador Nyson funcionarem sem dependência de Python ou Node.js.
