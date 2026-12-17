@@ -386,7 +386,7 @@ fn parse(tokens) {
             }
             take(parser)
             collections.push(declarations, make_node("MODULE", parse_module_path(parser), []))
-            require(parser, ";", "Esperado ';' após module")
+            accept(parser, ";")
             module_seen = true
         } else if current(parser).kind == "USE" {
             if not import_section_open {
@@ -398,7 +398,7 @@ fn parse(tokens) {
             if accept(parser, "AS") {
                 alias = require(parser, "IDENTIFIER", "Esperado alias após as").value
             }
-            require(parser, ";", "Esperado ';' após use")
+            accept(parser, ";")
             collections.push(declarations, {kind: "IMPORT", name: path, alias: alias, children: []})
         } else if collections.contains(["WORLD", "RECORD", "PROC", "FLOW", "EVENT", "VALUE", "INTRINSIC"], current(parser).kind) {
             import_section_open = false
