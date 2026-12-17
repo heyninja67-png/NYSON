@@ -4,6 +4,18 @@
 
 O produto final deve ser implementado em Nyson. Não basta que os arquivos de tela tenham extensão `.nys`: o runtime Nyson precisa executar a lógica e a composição visual, e o host Android não pode implementar o editor, o explorador, os controles ou regras de produto.
 
+## Progresso verificado
+
+- [x] Layout engine e hit-testing básico declarados em `apps/studio/renderer.nys`.
+- [x] O renderer calcula retângulos em Nyson e emite registros `LAYOUT` planos pelo protocolo.
+- [x] O runtime recebe `ApplicationViewportChanged` e recalcula o layout para as dimensões recebidas.
+- [x] O host atual consome os registros `LAYOUT` para dimensionar as views existentes; essa aplicação ainda está em Kotlin e é apenas uma ponte transitória.
+- [x] O teste de protocolo verifica o layout inicial e um redimensionamento simulado de 1280×720 para 960×540.
+- [ ] Renderer gráfico nativo Nyson, independente de widgets Kotlin.
+- [ ] Editor Nyson integrado a cursor, seleção, IME e desenho de texto.
+- [ ] Host Android mínimo em C/NDK e remoção de `MainActivity.kt`/plugin Kotlin.
+- [ ] Intrinsics Android reais, SAF, execução Build/Run completa e teste de uso real em ARM64.
+
 ## Diagnóstico do estado atual
 
 O `MainActivity.kt` atual ainda:
