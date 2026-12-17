@@ -8,7 +8,7 @@ use nyson.runtime.v3_worlds as worlds
 
 // All thirteen Studio sources must parse. The experimental highlighter is
 // parsed independently until its v3 frontend dependency is parser-compatible.
-let studio_sources = ["studio", "app", "commands", "diagnostics", "editor", "platform", "shell", "syntax_highlighting", "theme", "ui_runtime", "view_tree", "workspace", "termux"]
+let studio_sources = ["studio", "app", "commands", "diagnostics", "editor", "platform", "shell", "syntax_highlighting", "theme", "ui_runtime", "view_tree", "workspace", "termux", "renderer"]
 let studio_source = ""
 for each source_name in studio_sources {
     studio_source = io.read_text("apps/studio/" + source_name + ".nys")
@@ -28,12 +28,13 @@ let sources = [
     {label: "apps/studio/theme.nys", source: io.read_text("apps/studio/theme.nys")},
     {label: "apps/studio/ui_runtime.nys", source: io.read_text("apps/studio/ui_runtime.nys")},
     {label: "apps/studio/workspace.nys", source: io.read_text("apps/studio/workspace.nys")},
-    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")}
+    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")},
+    {label: "apps/studio/renderer.nys", source: io.read_text("apps/studio/renderer.nys")}
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-core.assert_equal(graph.order.length, 12, "Resolves all linked Studio modules")
-core.assert_equal(graph.programs.length, 12, "Returns all linked Studio dependency ASTs")
+core.assert_equal(graph.order.length, 13, "Resolves all linked Studio modules")
+core.assert_equal(graph.programs.length, 13, "Returns all linked Studio dependency ASTs")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform dependency first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves declarative view tree second")
 core.assert_equal(graph.order[graph.order.length - 1], "nyson.studio.app", "Resolves Studio entry after dependencies")
@@ -68,12 +69,12 @@ worlds.dispatch_event(boot_instance, "ApplicationStarted", {})
 worlds.execute_next(boot_instance)
 core.assert_equal(worlds.get_state(boot_instance, "started"), true, "Executes actual Studio startup listener")
 core.assert_equal(worlds.get_state(boot_instance, "status"), "Nyson Studio iniciado", "Executes Studio startup status update")
-core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Queues all Studio startup platform effects")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 8, "Queues all Studio startup platform effects")
 let first_effect = worlds.take_effect(boot_instance)
 core.assert_equal(first_effect.namespace, "platform", "Routes effect to platform host")
 core.assert_equal(first_effect.name, "ui_render_tree", "Requests platform UI tree rendering")
 core.assert_equal(first_effect.args[0].kind, "OBJECT", "Passes Nyson view tree to platform host")
-core.assert_equal(worlds.pending_effect_count(boot_instance), 6, "Drains effects in deterministic order")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Drains effects in deterministic order")
 
 say "Nyson Studio linked module graph: OK"
 
