@@ -1,76 +1,61 @@
 // Nyson 2D animation foundation.
-// This is a Nyson-owned API foundation; runtime sampling and frame scheduling
-// become executable only after the 0.3 VM and graphics intrinsics are wired.
+// Stage 0-compatible functions; timeline scheduling and graphics dispatch
+// still require the 0.3 VM and real frame-clock intrinsics.
 
 module std.animation2d
 
-record Vec2 {
-    x: Number
-    y: Number
-}
-
-record Transform2D {
-    position: Vec2
-    scale: Vec2
-    rotation: Number
-    opacity: Number
-}
-
-record Keyframe2D {
-    time: Number
-    value: Number
-    easing: Text
-}
-
-record Track2D {
-    property: Text
-    keyframes: List<Keyframe2D>
-}
-
-record Timeline2D {
-    duration: Number
-    loop: Bool
-    tracks: List<Track2D>
-}
-
-proc clamp01(value: Number) -> Number {
-    when value < 0 { return 0 }
-    when value > 1 { return 1 }
+fn clamp01(value) {
+    if value < 0 { return 0 }
+    if value > 1 { return 1 }
     return value
 }
 
-proc lerp(from: Number, to: Number, amount: Number) -> Number {
+fn lerp(from, to, amount) {
     let t = clamp01(amount)
     return from + (to - from) * t
 }
 
-proc ease_linear(value: Number) -> Number {
+fn ease_linear(value) {
     return clamp01(value)
 }
 
-proc ease_in_quad(value: Number) -> Number {
+fn ease_in_quad(value) {
     let t = clamp01(value)
     return t * t
 }
 
-proc ease_out_quad(value: Number) -> Number {
+fn ease_out_quad(value) {
     let t = clamp01(value)
     return 1 - (1 - t) * (1 - t)
 }
 
-proc ease_in_out_cubic(value: Number) -> Number {
+fn ease_in_out_cubic(value) {
     let t = clamp01(value)
-    when t < 0.5 {
+    if t < 0.5 {
         return 4 * t * t * t
     }
     let inverse = -2 * t + 2
     return 1 - inverse * inverse * inverse / 2
 }
 
-proc sample_track(from: Number, to: Number, progress: Number, easing: Text) -> Number {
+fn sample_track(from, to, progress, easing) {
     let t = clamp01(progress)
-    when easing == "ease-in" { return lerp(from, to, ease_in_quad(t)) }
-    when easing == "ease-out" { return lerp(from, to, ease_out_quad(t)) }
-    when easing == "ease-in-out" { return lerp(from, to, ease_in_out_cubic(t)) }
+    if easing == "ease-in" { return lerp(from, to, ease_in_quad(t)) }
+    if easing == "ease-out" { return lerp(from, to, ease_out_quad(t)) }
+    if easing == "ease-in-out" { return lerp(from, to, ease_in_out_cubic(t)) }
     return lerp(from, to, t)
+}
+
+// Nyson maps are the portable representation until record/typed APIs are
+// integrated into the self-hosted frontend.
+fn keyframe(time, value, easing) {
+    return {time: time, value: value, easing: easing}
+}
+
+fn track(property, keyframes) {
+    return {property: property, keyframes: keyframes}
+}
+
+fn timeline(duration, loop, tracks) {
+    return {duration: duration, loop: loop, tracks: tracks}
 }
