@@ -276,7 +276,6 @@ world NysonStudioApplication {
     }
 
     listen EditorPointerPressed as pointer {
-        when renderer.hit_test(viewLayout, pointer.x, pointer.y) == "source-editor" {
             var row = pointer.y - editorRect[1] - 12
             var column = pointer.x - editorRect[0] - 12
             var targetRow = 0
@@ -305,8 +304,7 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorCursor", cursorOffset)
             platform.ui_set_binding("editorSelectionStart", selectionStart)
             platform.ui_set_binding("editorSelectionEnd", selectionEnd)
-            platform.ui_focus_node("source-editor")
-        }
+        platform.ui_focus_node("source-editor")
     }
 
     listen EditorSelectionChanged as selected {
