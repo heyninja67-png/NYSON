@@ -206,6 +206,7 @@ class MainActivity : Activity() {
             }
             "READY" -> {
                 ready = true
+                android.util.Log.i("NysonHost", "Studio ready")
                 runOnUiThread {
                     rootId?.let { nodes[it]?.view?.let { root -> setContentView(root) } }
                     pendingBindings.forEach { (key, value) -> applyBinding(key, value) }
