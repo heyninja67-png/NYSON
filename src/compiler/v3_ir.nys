@@ -4,6 +4,7 @@
 module compiler.v3_ir
 
 use std.collections as collections
+use std.text as text
 
 fn create_program() {
     return {version: 3, code: [], functions: []}
@@ -16,7 +17,8 @@ fn emit(code, operation, operand) {
 fn compile_expression(expression, code) {
     if expression == null { emit(code, "CONST_NONE", null); return }
     if expression.kind == "NUMBER" or expression.kind == "STRING" or expression.kind == "BOOLEAN" or expression.kind == "NONE" {
-        emit(code, "CONST", {kind: expression.kind, value: expression.value})
+        if expression.kind == "NUMBER" { emit(code, "CONST", {kind: expression.kind, value: text.to_number(expression.value)}) }
+        else { emit(code, "CONST", {kind: expression.kind, value: expression.value}) }
         return
     }
     if expression.kind == "NAME" {
