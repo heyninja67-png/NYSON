@@ -355,7 +355,7 @@ fn read_declaration_parts(parser) {
         }
     }
 
-    if not found { native.raise_error("Esperado bloco da declaração") }
+    if not found { native.raise_error("Esperado bloco da declaração antes de " + current(parser).kind + " '" + current(parser).value + "' na linha " + text.to_string(current(parser).line)) }
 
     while depth > 0 and current(parser).kind != "EOF" {
         token = take(parser)
