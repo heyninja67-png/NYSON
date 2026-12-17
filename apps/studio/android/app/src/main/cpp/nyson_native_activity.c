@@ -32,6 +32,8 @@ typedef struct {
     char line[8192]; size_t line_len;
     DrawCommand draw_commands[512]; int draw_count;
     int focused;
+    int runner_error;
+    char runner_error_text[160];
     GLuint program; GLint color_loc;
 } Host;
 static Host *g_host = NULL;
@@ -104,6 +106,7 @@ static int start_runner(Host*h){
         close(to[0]);close(to[1]);close(from[0]);close(from[1]);
         chdir(root);
         execl(exe,"nyson","eval","apps/studio/runner.nys",(char*)NULL);
+        dprintf(STDOUT_FILENO,"ERROR\tEXEC_FAILED errno=%d (%s)\n",errno,strerror(errno));
         _exit(127);
     }
     close(to[0]);close(from[1]);
@@ -124,7 +127,7 @@ static void protocol(Host*h,char*line){
  if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FS_WRITE\t",9)||!strncmp(line,"FS_CREATE\t",10)||!strncmp(line,"CLIPBOARD_READ\t",15)||!strncmp(line,"CLIPBOARD_WRITE\t",16)){handle_fs_command(h,line);return;}
  if(!strcmp(line,"READY")){LOGI("Nyson runtime READY");send_viewport(h);return;}
  if(!strncmp(line,"EFFECT\t",7))LOGI("Nyson effect: %s",line+7);
- if(!strncmp(line,"ERROR",5))LOGE("Nyson runtime: %s",line);
+ if(!strncmp(line,"ERROR",5)){LOGE("Nyson runtime: %s",line);h->runner_error=1;safe_copy(h->runner_error_text,sizeof(h->runner_error_text),line);}
 }
 static void read_runner(Host*h){if(h->output_fd<0)return;char b[4096];ssize_t n;while((n=read(h->output_fd,b,sizeof(b)))>0)for(ssize_t i=0;i<n;i++){if(b[i]=='\n'){h->line[h->line_len]=0;protocol(h,h->line);h->line_len=0;}else if(h->line_len+1<sizeof(h->line))h->line[h->line_len++]=b[i];else h->line_len=0;}}
 static void send_event(Host*h,const char*event,const char*json){if(h->input_fd<0)return;char b[HOST_IO_CAP+256];int n=snprintf(b,sizeof(b),"EVENT\t%s\t%s\n",event,json?json:"{}");if(n>0&&(size_t)n<sizeof(b))write(h->input_fd,b,(size_t)n);}
@@ -182,7 +185,7 @@ static int egl_init(Host*h){const EGLint a[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2
 static void draw_rect(Host*h,int x,int y,int w,int hh,float r,float g,float b){if(w<=0||hh<=0||h->width<=0||h->height<=0)return;float l=2.0f*x/h->width-1.0f,rr=2.0f*(x+w)/h->width-1.0f,t=1.0f-2.0f*y/h->height,bb=1.0f-2.0f*(y+hh)/h->height;GLfloat v[]={l,t,rr,t,l,bb,rr,bb};glUseProgram(h->program);glUniform4f(h->color_loc,r,g,b,1);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,v);glDrawArrays(GL_TRIANGLE_STRIP,0,4);glDisableVertexAttribArray(0);}
 static const unsigned char* glyph(char c){static const unsigned char g[26][7]={{14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{14,17,16,16,16,17,14},{30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},{14,17,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},{7,2,2,2,18,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},{17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},{30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},{15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},{17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},{17,17,10,4,4,4,4},{31,1,2,4,8,16,31}};static const unsigned char q[7]={14,17,1,2,4,0,4};if(c>='a'&&c<='z')c-=32;return c>='A'&&c<='Z'?g[c-'A']:q;}
 static void draw_text(Host*h,const char*s,int x,int y,int scale){for(int i=0;s&&s[i];i++){const unsigned char*p=glyph(s[i]);for(int a=0;a<7;a++)for(int b=0;b<5;b++)if(p[a]&(1<<(4-b)))draw_rect(h,x+b*scale,y+a*scale,scale,scale,.82f,.87f,.95f);x+=6*scale;}}
-static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->draw_count;i++){DrawCommand*c=&h->draw_commands[i];if(c->kind==1){unsigned int rgb=(unsigned int)strtoul(c->color[0]=='#'?c->color+1:c->color,NULL,16);draw_rect(h,c->x,c->y,c->w,c->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(c->kind==2){draw_text(h,c->text,c->x,c->y,c->scale);}}eglSwapBuffers(h->display,h->surface);}
+static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);if(h->runner_error){draw_text(h,"NYSON RUNTIME ERROR",24,32,3);draw_text(h,"CHECK ANDROID LOGCAT",24,64,2);}else{for(int i=0;i<h->draw_count;i++){DrawCommand*c=&h->draw_commands[i];if(c->kind==1){unsigned int rgb=(unsigned int)strtoul(c->color[0]=='#'?c->color+1:c->color,NULL,16);draw_rect(h,c->x,c->y,c->w,c->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(c->kind==2){draw_text(h,c->text,c->x,c->y,c->scale);}}}eglSwapBuffers(h->display,h->surface);}
 static void on_command(struct android_app*a,int32_t cmd){Host*h=a->userData;switch(cmd){case APP_CMD_INIT_WINDOW:if(a->window&&egl_init(h)==0){LOGI("Native surface %dx%d",h->width,h->height);send_viewport(h);}else LOGE("EGL init failed");break;case APP_CMD_TERM_WINDOW:egl_destroy(h);break;case APP_CMD_WINDOW_RESIZED:if(h->display!=EGL_NO_DISPLAY){eglQuerySurface(h->display,h->surface,EGL_WIDTH,&h->width);eglQuerySurface(h->display,h->surface,EGL_HEIGHT,&h->height);send_viewport(h);}break;default:break;}}
 static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){int action=AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK;const char*event=NULL;if(action==AMOTION_EVENT_ACTION_DOWN)event="PointerPressed";else if(action==AMOTION_EVENT_ACTION_MOVE)event="PointerMoved";else if(action==AMOTION_EVENT_ACTION_UP||action==AMOTION_EVENT_ACTION_CANCEL)event="PointerReleased";if(event){char payload[96];snprintf(payload,sizeof(payload),"{\"x\":%d,\"y\":%d}",(int)AMotionEvent_getX(e,0),(int)AMotionEvent_getY(e,0));send_event(h,event,payload);}return 1;}
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN&&h->focused){
