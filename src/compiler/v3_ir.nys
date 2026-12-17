@@ -121,7 +121,17 @@ fn compile_statement(statement, code) {
         for each nested_statement in statement.children {
             compile_statement(nested_statement, code)
         }
-        code[branch_index].arg = collections.length(code)
+        if statement.has_else {
+            let end_branch = collections.length(code)
+            emit(code, "JUMP", -1)
+            code[branch_index].arg = collections.length(code)
+            for each else_statement in statement.else_children {
+                compile_statement(else_statement, code)
+            }
+            code[end_branch].arg = collections.length(code)
+        } else {
+            code[branch_index].arg = collections.length(code)
+        }
         return
     }
     if statement.kind == "YIELD" {
