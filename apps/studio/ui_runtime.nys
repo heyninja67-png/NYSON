@@ -1,3 +1,5 @@
+module nyson.studio.ui_runtime
+
 // Nyson-owned declarative UI runtime contract.
 record UiProperty {
     name: Text
