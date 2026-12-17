@@ -2,7 +2,7 @@ use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use std.core as core
 
-let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 }"
+let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] }"
 let tokens = lexer.tokenize(source)
 let program = parser.parse(tokens)
 
@@ -32,4 +32,10 @@ core.assert_equal(program.children[3].children[1].statements[0].children.length,
 core.assert_equal(program.children[4].children[1].statements[0].expression.kind, "BINARY", "Builds binary expression AST")
 core.assert_equal(program.children[4].children[1].statements[0].expression.operator, "+", "Keeps additive operator")
 core.assert_equal(program.children[4].children[1].statements[0].expression.children[1].operator, "*", "Respects multiplication precedence")
+core.assert_equal(program.children[5].children[1].statements[0].expression.kind, "INDEX", "Parses indexed expression")
+core.assert_equal(program.children[5].children[1].statements[0].expression.children[0].kind, "GET", "Parses property access before index")
+core.assert_equal(program.children[5].children[1].statements[0].expression.children[0].children[0].kind, "CALL", "Parses function call")
+core.assert_equal(program.children[5].children[1].statements[0].expression.children[0].children[0].arguments.length, 2, "Keeps call arguments")
+core.assert_equal(program.children[6].children[1].statements[0].expression.kind, "LIST", "Parses list literal")
+core.assert_equal(program.children[6].children[1].statements[0].expression.children.length, 3, "Keeps list elements")
 say "Nyson 0.3 declaration and statement parser: OK"
