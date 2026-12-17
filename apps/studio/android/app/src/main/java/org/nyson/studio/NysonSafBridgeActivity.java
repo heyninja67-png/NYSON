@@ -16,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 /** Thin Android SAF bridge. Project/editor behavior remains in Nyson. */
 public final class NysonSafBridgeActivity extends Activity {
     private static final int REQUEST_TREE = 7401;
-    private static Uri currentTreeUri;
     private static native void nativeDirectorySelected(String uri, String callback);
 
     public static void launchPicker(Activity owner, String callback) {
@@ -47,7 +46,6 @@ public final class NysonSafBridgeActivity extends Activity {
                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             try { getContentResolver().takePersistableUriPermission(uri, flags); }
             catch (SecurityException ignored) {}
-            currentTreeUri = uri;
             selected = uri.toString();
         }
         nativeDirectorySelected(selected, callback == null ? "" : callback);
@@ -75,33 +73,27 @@ public final class NysonSafBridgeActivity extends Activity {
         }
     }
 
-    private static Uri resolveFile(Activity owner, String path, boolean create) throws Exception {
-        if (currentTreeUri != null && path.startsWith(currentTreeUri.toString() + "/")) {
-            String relative = path.substring(currentTreeUri.toString().length() + 1);
-            DocumentFile current = DocumentFile.fromTreeUri(owner, currentTreeUri);
-            if (current == null) throw new IllegalStateException("Pasta do projeto indisponível");
-            String[] parts = relative.split("/");
-            for (int i = 0; i < parts.length; i++) {
-                if (parts[i].isEmpty()) continue;
-                DocumentFile child = current.findFile(parts[i]);
-                if (child == null && create) {
-                    child = i == parts.length - 1
-                            ? current.createFile("text/plain", parts[i])
-                            : current.createDirectory(parts[i]);
-                }
-                if (child == null) throw new IllegalStateException("Arquivo não encontrado: " + parts[i]);
-                current = child;
+    public static String createFile(Activity owner, String parentUri, String name) {
+        String path = "";
+        boolean success = false;
+        try {
+            DocumentFile parent = DocumentFile.fromTreeUri(owner, Uri.parse(parentUri));
+            DocumentFile created = parent == null ? null : parent.createFile("text/plain", name);
+            if (created != null) {
+                path = created.getUri().toString();
+                success = true;
             }
-            return current.getUri();
-        }
-        return Uri.parse(path);
+        } catch (Exception ignored) {}
+        try {
+            return new JSONObject().put("path", path).put("success", success).toString();
+        } catch (Exception ignored) { return "{\"path\":\"\",\"success\":false}"; }
     }
 
     public static String readFile(Activity owner, String path) {
         String contents = "";
         boolean success = false;
         try {
-            Uri target = resolveFile(owner, path, false);
+            Uri target = Uri.parse(path);
             try (InputStream in = owner.getContentResolver().openInputStream(target)) {
                 if (in != null) {
                     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -121,7 +113,7 @@ public final class NysonSafBridgeActivity extends Activity {
     public static String writeFile(Activity owner, String path, String contents) {
         boolean success = false;
         try {
-            Uri target = resolveFile(owner, path, true);
+            Uri target = Uri.parse(path);
             try (OutputStream out = owner.getContentResolver().openOutputStream(target, "wt")) {
                 if (out != null) {
                     out.write(contents.getBytes(StandardCharsets.UTF_8));
