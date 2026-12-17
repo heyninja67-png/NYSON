@@ -16,10 +16,8 @@ for attempt in $(seq 1 90); do
     ready=1
     break
   fi
-  if ! adb shell pidof org.nyson.studio >/dev/null 2>&1; then
-    echo "Nyson Studio process exited before READY" >&2
-    break
-  fi
+  # Android truncates Linux process comm names to 15 characters; pidof
+  # with the full applicationId falsely reports a live process as absent.
   sleep 1
 done
 
