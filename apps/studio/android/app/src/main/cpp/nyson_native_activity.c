@@ -200,5 +200,7 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
   snprintf(payload,sizeof(payload),"{\"key\":\"%s\",\"text\":\"%s\",\"shift\":%s}",key,escaped,(meta&AMETA_SHIFT_ON)?"true":"false");
   send_event(h,"EditorKeyPressed",payload);
   return 1;
- }}
+ }
+ return 0;
+}
 void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);}if(h.runner_pid>0){int s;if(waitpid(h.runner_pid,&s,WNOHANG)==0){kill(h.runner_pid,SIGTERM);waitpid(h.runner_pid,&s,0);}}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
