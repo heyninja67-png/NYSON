@@ -32,7 +32,7 @@ world NysonStudioApplication {
     state selectionStart: Count = 0
     state selectionEnd: Count = 0
     state savedBuffer: Text = ""
-    state editHistory: List<Text> = [""]
+    state editHistory: List<Text> = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
     state historyIndex: Count = 0
     state historyLength: Count = 1
     state consoleVisible: Bool = true
@@ -188,7 +188,7 @@ world NysonStudioApplication {
             activeFile = loaded.path
             editorBuffer = loaded.contents
             savedBuffer = loaded.contents
-            editHistory = [loaded.contents]
+            editHistory[0] = loaded.contents
             historyIndex = 0
             historyLength = 1
             editHistory = [loaded.contents]
@@ -332,8 +332,6 @@ world NysonStudioApplication {
         when changed and not historyNavigation {
             when historyIndex + 1 < historyLength {
                 editHistory[historyIndex + 1] = editorBuffer
-            } otherwise {
-                append(editHistory, editorBuffer)
             }
             historyIndex += 1
             historyLength = historyIndex + 1
@@ -438,7 +436,7 @@ world NysonStudioApplication {
             activeFile = projectRoot + "/untitled.nys"
             editorBuffer = ""
             savedBuffer = ""
-            editHistory = [""]
+            editHistory[0] = ""
             historyIndex = 0
             historyLength = 1
             cursorOffset = 0
