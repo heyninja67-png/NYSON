@@ -2,12 +2,6 @@ module nyson.studio.ui_runtime
 
 // Nyson-owned declarative UI runtime contract.
 
-use nyson.runtime.v3_worlds as renderer
-
-fn build_render_plan(root) {
-    return renderer.build_ui_render_plan(root)
-}
-
 record UiProperty {
     name: Text
     value: Text
