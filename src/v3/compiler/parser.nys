@@ -4,6 +4,7 @@
 module nyson.compiler.v3.parser
 
 use nyson.compiler.v3.host as host
+use nyson.compiler.v3.ast
 
 record Parser {
     tokens: List<Token>
