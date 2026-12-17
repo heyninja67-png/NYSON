@@ -32,16 +32,18 @@ Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML para implement
 - O executor suporta eventos emitidos em cadeia e o CI testa o fluxo da interface até o picker de projetos, respostas assíncronas de listagem/leitura/gravação e confirmação/falha de salvamento.
 - `worlds.link_imports` vincula automaticamente os aliases de imports do app, exporta worlds Nyson e reconhece `nyson.studio.platform` como namespace de intrinsics do host.
 - `apps/studio/boot.nys` é um harness headless em Nyson. O CI carrega o grafo, vincula os módulos, executa o listener real `ApplicationStarted` e drena os efeitos de plataforma em ordem determinística.
-- `apps/studio/runner.nys` implementa um protocolo interativo por linhas (EVENT/QUIT), executado pelo Stage 0 no CI. Ele serializa a árvore Nyson como registros NODE/PROP e expõe solicitações de arquivos/picker ao processo host; ainda é um harness de protocolo, não uma Activity Android nem um renderizador nativo.
+- `apps/studio/runner.nys` implementa um protocolo interativo por linhas (EVENT/QUIT), executado pelo Stage 0 no CI e pelo host Android. Ele serializa a árvore Nyson como registros NODE/PROP e expõe solicitações de arquivos/picker ao processo host.
+- `apps/studio/android` contém o host Android mínimo: inicia o executável Stage 0 empacotado, converte NODE/PROP em views nativas, encaminha ações/toques como eventos Nyson, exibe teclado e usa o seletor SAF para listar, ler e gravar arquivos. O host também encaminha eventos de lifecycle e evita duplicar nós quando a árvore é renderizada novamente.
+- O host de arquivos resolve novos arquivos Nyson dentro da pasta escolhida via `DocumentFile`; a criação física ocorre no primeiro salvamento.
 - `tests/studio/run-host-protocol.sh` verifica o fluxo de abertura de projeto e o pedido de listagem de arquivos através do protocolo.
-- O executor de listeners cobre apenas um subconjunto da gramática Nyson 0.3; não deve ser confundido com o runtime completo. Os efeitos são enfileirados, mas ainda não existe um host Android que os execute como operações reais de UI/arquivos/teclado.
+- O executor de listeners cobre apenas um subconjunto da gramática Nyson 0.3; não deve ser confundido com o runtime completo. O host Android executa atualmente o protocolo de UI/arquivos, mas ainda faltam cobertura integral da gramática, bytecode/runtime 0.3 completo e integração do compilador 0.3.
 - O CI analisa os 13 arquivos reais do Studio, valida o grafo de módulos e executa os testes do runtime. Isso ainda não compila nem executa a interface nativa Android.
 - O frontend ampliado em `src/v3/compiler/*` está escrito em Nyson, mas ainda não está integrado ao Stage 0. Ele é distinto do subconjunto executável `src/compiler/v3_*`.
 - A gramática/semântica ainda não está completa: faltam resolução e vinculação de símbolos entre módulos, AST completa de campos e declarations, verificação de tipos/efeitos e integração executável dos recursos de worlds/state/events.
 - O runtime de worlds está em estágio inicial: cria instâncias, inicializa/atualiza state e enfileira entregas com o AST do listener. A execução dos corpos dos listeners, integração de intrinsics e runtime reativo completo ainda faltam.
 - O contrato Android em `apps/studio/platform.nys` é uma especificação, não uma API executável.
 - O modelo do produto está em `apps/studio/studio.nys`.
-- Não existe APK nativo do Nyson Studio neste momento.
+- O workflow `nyson-studio-apk.yml` compila o host Android e empacota o Stage 0 para ARM64 e x86_64 com as fontes Nyson. Uma execução já compilou o APK; a validação de inicialização e da hierarquia visual no emulador ainda precisa concluir com sucesso antes de considerar o APK aprovado.
 - O workflow que construía um editor Kotlin foi removido. Ele não será usado para declarar o Studio pronto.
 
 ## Plano técnico
