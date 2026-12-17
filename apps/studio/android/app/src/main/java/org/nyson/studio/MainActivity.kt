@@ -82,8 +82,16 @@ class MainActivity : Activity() {
     }
 
     private fun copyBundledRuntime() {
-        copyAssetTree("", filesDir)
-        File(filesDir, "nyson").setExecutable(true, false)
+        copyAssetTree("src", File(filesDir, "src"))
+        copyAssetTree("apps", File(filesDir, "apps"))
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull {
+            it == "arm64-v8a" || it == "x86_64"
+        } ?: throw IllegalStateException("ABI Android não suportada")
+        val executable = File(filesDir, "nyson")
+        assets.open("runtime/$abi/nyson").use { input ->
+            executable.outputStream().use { output -> input.copyTo(output) }
+        }
+        executable.setExecutable(true, false)
     }
 
     private fun copyAssetTree(assetPath: String, destination: File) {
@@ -344,6 +352,7 @@ class MainActivity : Activity() {
             "style" -> applyTextStyle(node, value)
             "height", "width", "grow" -> updateLayoutParams(node)
             "action", "onChange", "onSelect", "textBinding", "source", "visibleWhen",
+            "visibleWhen" -> view.visibility = View.GONE
             "lineNumbers", "minimap", "language", "highlighter", "onCursorChange" -> {}
         }
         if (node.type == "button" && key == "enabled" && node.id == "save-file") saveButton = view as? Button
