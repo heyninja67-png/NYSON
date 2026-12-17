@@ -57,13 +57,12 @@ core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarat
 core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
 core.assert_equal(view_instance.values[0].value.fields[0].value, "window", "Initializes Studio window node")
 
-let view_world = {kind: "WORLD", fields: [{name: "root", value: view_instance.values[0].value}]}
-let view_module = {kind: "MODULE", fields: [{name: "NysonStudioViewTree", value: view_world}]}
-let platform_module = {kind: "INTRINSIC_MODULE", fields: []}
-let imports = [
-    {name: "platform", value: platform_module},
-    {name: "view", value: view_module}
-]
+let imports = worlds.link_imports(graph, "nyson.studio.app")
+core.assert_equal(imports[0].name, "platform", "Links platform import using declared alias")
+core.assert_equal(imports[0].value.kind, "INTRINSIC_MODULE", "Links platform imports as host intrinsic modules")
+core.assert_equal(imports[1].name, "view", "Links view module using declared alias")
+core.assert_equal(imports[1].value.kind, "MODULE", "Builds Nyson module export namespace")
+core.assert_equal(imports[1].value.fields[0].name, "NysonStudioViewTree", "Exports Nyson Studio view world")
 let boot_instance = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
 worlds.dispatch_event(boot_instance, "ApplicationStarted", {})
 worlds.execute_next(boot_instance)
