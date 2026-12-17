@@ -396,7 +396,20 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorSelectionEnd", selectionEnd)
             platform.ui_focus_node("source-editor")
         } otherwise {
-            when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
+            platform.ui_focus_node("")
+            when target == "project-files" {
+                let files_rect = renderer.rect(viewLayout, "project-files")
+                var row = (pointer.y - files_rect[1] - 8) / 20
+                var index = 0
+                when row >= 0 {
+                    for each file in projectFiles {
+                        if index == row {
+                            emit StudioUiAction("project.file-selected", file.path, 0)
+                        }
+                        index += 1
+                    }
+                }
+            } otherwise when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
             otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
             otherwise when target == "run-project" { emit StudioUiAction("compiler.run", "", 0) }
             otherwise when target == "explorer" { emit StudioUiAction("panel-explorer", "", 0) }
