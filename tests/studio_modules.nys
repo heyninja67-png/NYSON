@@ -209,7 +209,7 @@ worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "COPY", text
 worlds.execute_next(clipboard_instance)
 var copy_effect = null
 var effect_index = 0
-while effect_index < len(clipboard_instance.effects) {
+while effect_index < collections.length(clipboard_instance.effects) {
     if clipboard_instance.effects[effect_index].name == "clipboard_write_text" {
         copy_effect = clipboard_instance.effects[effect_index]
     }
@@ -221,7 +221,7 @@ worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "PASTE", tex
 worlds.execute_next(clipboard_instance)
 var paste_effect = null
 effect_index = 0
-while effect_index < len(clipboard_instance.effects) {
+while effect_index < collections.length(clipboard_instance.effects) {
     if clipboard_instance.effects[effect_index].name == "clipboard_read_text" {
         paste_effect = clipboard_instance.effects[effect_index]
     }
