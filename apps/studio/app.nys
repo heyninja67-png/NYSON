@@ -174,11 +174,11 @@ world NysonStudioApplication {
         platform.ui_set_binding("status", status)
     }
 
-    listen EditorTextInput as input {
+    listen EditorTextInput as typed {
         let before = native.text_slice(editorBuffer, 0, selectionStart)
         let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
-        editorBuffer = before + input.text + after
-        cursorOffset = selectionStart + native.text_length(input.text)
+        editorBuffer = before + typed.text + after
+        cursorOffset = selectionStart + native.text_length(typed.text)
         selectionAnchor = cursorOffset
         selectionStart = cursorOffset
         selectionEnd = cursorOffset
