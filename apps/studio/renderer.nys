@@ -12,7 +12,7 @@ fn array_push(items, item) {
     return items
 }
 
-fn field(node, name, fallback) {
+fn node_node_field(node, name, fallback) {
     for each field in node.fields {
         if field.name == name { return field.value }
     }
@@ -57,7 +57,7 @@ fn layout_node(node, x, y, width, height) {
     while index < count {
         child = children[index]
         if direction == "row" {
-            requested = numeric(field(child, "width", none), -1)
+            requested = numeric(node_field(child, "width", none), -1)
         } else {
             requested = numeric(field(child, "height", none), -1)
         }
