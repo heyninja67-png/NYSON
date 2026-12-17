@@ -15,9 +15,14 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 - `shell.nys`: navegação, console, paleta de comandos e configurações, em Nyson.
 - `theme.nys`: identidade visual e tokens de tema, em Nyson.
 - `view_tree.nys`: árvore declarativa da tela principal (barra superior, explorador, editor, console e status), em Nyson.
+- `app.nys`: entrada da aplicação e ciclo de vida da tela.
+- `editor.nys`: buffer, cursor, seleção, edição e estado de salvamento.
+- `diagnostics.nys`: lista estruturada de erros e avisos.
+- `commands.nys`: registro de comandos e despacho de ações.
+- `ui_runtime.nys`: modelo declarativo de nós e eventos de interface.
 - `platform.nys`: contrato planejado dos intrinsics Android/Termux.
 - O parser 0.3 ainda não executa o Studio.
-- Os módulos de workspace, shell, tema e árvore visual são modelos/dados Nyson; ainda não há renderizador que os desenhe na tela.
+- Os módulos de workspace, shell, tema, editor, diagnósticos, comandos, ciclo de vida e árvore visual são fontes Nyson. O contrato do renderizador está definido, mas a implementação executável do runtime/UI ainda não existe.
 - O runtime reativo 0.3, o renderizador de UI e os intrinsics Android ainda não existem.
 - Não existe APK Nyson Studio válido neste momento.
 - O workflow de APK baseado em Kotlin foi removido do caminho oficial.
