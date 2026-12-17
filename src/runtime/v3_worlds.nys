@@ -5,6 +5,8 @@ module nyson.runtime.v3_worlds
 
 use std.collections as collections
 use std.text as text
+use compiler.v3_ir as ir
+use nyson.runtime.v3_vm as vm
 
 fn evaluate_binary(operator, left, right) {
     if operator == "+" { return left + right }
@@ -159,6 +161,7 @@ fn build_module_export(program) {
     let module_fields = []
     var world_instance = null
     var world_fields = []
+    let compiled = ir.build(program)
     for each declaration in program.children {
         if declaration.kind == "WORLD" {
             world_instance = create_instance(program, declaration.name)
@@ -171,6 +174,9 @@ fn build_module_export(program) {
             }
             collections.push(module_fields, {name: declaration.name, value: {kind: "WORLD", fields: world_fields}})
         }
+    }
+    for each function in compiled.functions {
+        collections.push(module_fields, {name: function.name, value: {kind: "NYSON_FUNCTION", callable: function, functions: compiled.functions}})
     }
     return {kind: "MODULE", fields: module_fields}
 }
@@ -337,6 +343,17 @@ fn evaluate_runtime_expression(expression, instance, locals) {
                 }
                 collections.push(instance.effects, {namespace: callee.children[0].value, name: callee.name, args: arguments})
                 return null
+            }
+            if import_result.found {
+                let imported_callable = get_runtime_field(import_result.value, callee.name)
+                if collections.get(imported_callable, "kind", "") == "NYSON_FUNCTION" {
+                    let arguments = []
+                    for each argument in expression.arguments {
+                        collections.push(arguments, evaluate_runtime_expression(argument, instance, locals))
+                    }
+                    let call_result = vm.execute(imported_callable.callable, imported_callable.functions, arguments)
+                    return call_result.value
+                }
             }
         }
         native.raise_error("Chamada ainda não suportada em listener")
