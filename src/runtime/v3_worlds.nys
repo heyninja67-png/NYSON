@@ -373,22 +373,26 @@ fn emit_runtime_event(instance, expression, locals) {
 
 fn execute_listener_statements(instance, statements, locals) {
     let returned = false
+    let broken = false
     let result = null
     let expression = null
     let target = null
     let value = null
     let condition = false
     let branch_taken = false
-    var branch = null
+    let branch = null
+    let iteration_count = 0
 
     for each statement in statements {
-        if returned { return {returned: true, value: result} }
+        if returned or broken { return {returned: returned, broken: broken, value: result} }
 
         if statement.kind == "EMIT" {
             emit_runtime_event(instance, statement.expression, locals)
         } else if statement.kind == "YIELD" or statement.kind == "RETURN" {
             result = evaluate_runtime_expression(statement.expression, instance, locals)
             returned = true
+        } else if statement.kind == "BREAK" {
+            broken = true
         } else if statement.kind == "LET" or statement.kind == "VAR" {
             expression = statement.expression
             if expression.kind == "DECLARE" {
@@ -410,12 +414,26 @@ fn execute_listener_statements(instance, statements, locals) {
             } else if expression != null {
                 evaluate_runtime_expression(expression, instance, locals)
             }
-        } else if statement.kind == "WHEN" {
+        } else if statement.kind == "WHEN" or statement.kind == "IF" {
             condition = evaluate_runtime_expression(statement.condition, instance, locals)
             branch_taken = condition
             if condition {
                 branch = execute_listener_statements(instance, statement.children, locals)
+                if branch.returned or branch.broken { return branch }
+            } else if statement.kind == "IF" and statement.has_else {
+                branch = execute_listener_statements(instance, statement.else_children, locals)
+                if branch.returned or branch.broken { return branch }
+            }
+        } else if statement.kind == "WHILE" {
+            iteration_count = 0
+            while evaluate_runtime_expression(statement.condition, instance, locals) and iteration_count < 100000 {
+                branch = execute_listener_statements(instance, statement.children, locals)
                 if branch.returned { return branch }
+                if branch.broken { break }
+                iteration_count += 1
+            }
+            if iteration_count >= 100000 {
+                native.raise_error("Limite de iterações excedido em listener Nyson")
             }
         } else if statement.kind == "OTHERWISE" {
             if not branch_taken {
@@ -426,14 +444,14 @@ fn execute_listener_statements(instance, statements, locals) {
                 if condition {
                     branch = execute_listener_statements(instance, statement.children, locals)
                     branch_taken = true
-                    if branch.returned { return branch }
+                    if branch.returned or branch.broken { return branch }
                 }
             }
         } else {
             branch_taken = false
         }
     }
-    return {returned: returned, value: result}
+    return {returned: returned, broken: broken, value: result}
 }
 
 fn execute_next(instance) {
