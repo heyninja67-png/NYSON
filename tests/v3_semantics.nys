@@ -13,6 +13,15 @@ core.assert_equal(program.children[1].kind, "IMPORT", "Retains imported module d
 core.assert_equal(report.declaration_count, 3, "Counts local declarations")
 core.assert_equal(report.expression_count > 0, true, "Visits expression nodes")
 
+let duplicate_import_program = {kind: "PROGRAM", children: [
+    {kind: "MODULE", name: "app.main", children: []},
+    {kind: "IMPORT", name: "std.core", alias: "shared", children: []},
+    {kind: "IMPORT", name: "std.text", alias: "shared", children: []}
+]}
+let duplicate_import_report = semantics.analyze(duplicate_import_program)
+core.assert_equal(duplicate_import_report.valid, false, "Rejects duplicate import aliases")
+core.assert_equal(duplicate_import_report.errors.length, 1, "Reports duplicate import alias")
+
 let invalid_program = {kind: "PROGRAM", children: [{kind: "FLOW", children: [{kind: "HEADER", tokens: []}, {kind: "BODY", statements: [{expression: {kind: "UNKNOWN", children: []}, condition: null, children: []}]}]}]}
 let invalid_report = semantics.analyze(invalid_program)
 core.assert_equal(invalid_report.valid, false, "Rejects unknown expression nodes")
