@@ -205,7 +205,10 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN&&h->focused){
   int k=AKeyEvent_getKeyCode(e),meta=AKeyEvent_getMetaState(e),cp=key_unicode(h,e);
   const char*key="OTHER";char raw[8]={0},escaped[32],payload[256];
-  if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Z)key="UNDO";
+  if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_C)key="COPY";
+  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_X)key="CUT";
+  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_V)key="PASTE";
+  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Z)key="UNDO";
   else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Y)key="REDO";
   else if(k==AKEYCODE_DEL)key="BACKSPACE";
   else if(k==AKEYCODE_FORWARD_DEL)key="DELETE";
