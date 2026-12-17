@@ -9,6 +9,7 @@ on:
       - "src/runtime/**"
       - "src/stdlib/**"
       - ".github/workflows/nyson-studio-apk.yml"
+      - ".github/scripts/nyson-studio-smoke.sh"
   workflow_dispatch:
 
 permissions:
@@ -86,21 +87,7 @@ jobs:
           emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            adb install apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n org.nyson.studio/.MainActivity
-            sleep 12
-            adb logcat -d > build/emulator-logcat.txt
-            if ! grep -q "NysonHost: Studio ready" build/emulator-logcat.txt; then
-              cat build/emulator-logcat.txt
-              exit 1
-            fi
-            timeout 45s adb shell uiautomator dump /sdcard/nyson-studio-window.xml
-            adb pull /sdcard/nyson-studio-window.xml build/nyson-studio-window.xml
-            grep -q "NYSON" build/nyson-studio-window.xml
-            grep -q "STUDIO" build/nyson-studio-window.xml
-            grep -q "Abrir pasta" build/nyson-studio-window.xml
-            grep -q "Salvar" build/nyson-studio-window.xml
+          script: bash .github/scripts/nyson-studio-smoke.sh
 
       - name: Upload Android emulator diagnostics
         if: always()
