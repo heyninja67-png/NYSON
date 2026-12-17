@@ -4,7 +4,7 @@ module nyson.studio.ui_runtime
 
 use nyson.runtime.v3_ui as renderer
 
-fn build_render_plan(root) {
+proc build_render_plan(root: Any) -> Any {root) {
     return renderer.build_render_plan(root)
 }
 
