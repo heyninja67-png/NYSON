@@ -50,3 +50,6 @@ grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
 grep -Fq 'send_event(h,"PointerPressed",payload)' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
 grep -Fq 'DRAW_RECT' apps/studio/runner.nys
 grep -Fq 'hit_test_visible' apps/studio/app.nys
+! grep -Eq 'resolveFile|currentTreeUri' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+grep -Fq 'createFile(Activity owner, String parentUri, String name)' apps/studio/android/app/src/main/java/org/nyson/studio/NysonSafBridgeActivity.java
+
