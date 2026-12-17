@@ -1,0 +1,31 @@
+// NYSON 0.3 — PRÉVIA DE GRAMÁTICA
+// Ilustrativo: o compilador atual ainda não executa esta sintaxe.
+
+event MessageReceived {
+    author: Text
+    content: Text
+}
+
+event ReplyReady {
+    channel: Text
+    content: Text
+}
+
+world CommunityBot {
+    value commandPrefix = "!"
+    state handled: Count = 0
+
+    flow makeReply(author: Text) -> Text {
+        yield "Olá, " + author + "! Bem-vindo à comunidade."
+    }
+
+    listen MessageReceived as message {
+        when message.content starts_with commandPrefix {
+            handled += 1
+            let reply = await makeReply(message.author)
+            emit ReplyReady("general", reply)
+        } otherwise {
+            // Mensagem comum: nenhuma ação.
+        }
+    }
+}
