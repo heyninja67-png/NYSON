@@ -1,0 +1,5 @@
+module std.paths
+
+fn replace_extension(path, extension) {
+    return native.path_replace_extension(path, extension)
+}
