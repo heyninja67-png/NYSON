@@ -105,13 +105,11 @@ fn execute(callable, functions) {
             local_index = 0
             local_found = false
             while local_index < collections.length(state.locals) {
-                if state.locals[local_index].name == argument {
-                    state.locals[local_index] = {name: argument, value: value}
-                    local_found = true
-                }
+                if state.locals[local_index].name == argument { local_found = true }
                 local_index += 1
             }
             if not local_found { native.raise_error("Atribuição a nome não definido: " + argument) }
+            collections.push(state.locals, {name: argument, value: value})
             push(state, value)
         } else if operation == "BINARY" {
             right = pop(state)
