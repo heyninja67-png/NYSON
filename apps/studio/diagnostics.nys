@@ -35,7 +35,7 @@ world NysonStudioDiagnostics {
             otherwise { infoCount += 1 }
             index += 1
         }
-        summary = number_to_text(errorCount) + " erros · " + number_to_text(warningCount) + " avisos"
+        summary = platform.number_to_text(errorCount) + " erros · " + number_to_text(warningCount) + " avisos"
     }
 
     listen DiagnosticSelected as selected {
