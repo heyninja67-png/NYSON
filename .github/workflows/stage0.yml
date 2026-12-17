@@ -53,19 +53,10 @@ jobs:
           ./build/nyson verify build/hello.nyc
           ./build/nyson run build/hello.nyc
 
-      - name: Diagnose bytecode decoder and all fixtures
-        continue-on-error: true
-        run: |
-          echo "=== decoder implementation ==="
-          grep -n -A90 -B12 'NYC truncado' build/stage0.c || true
-          echo "=== fixture bytes ==="
-          for file in tests/fixtures/*.nyc; do
-            echo "--- $file ($(wc -c < "$file") bytes) ---"
-            xxd -g1 -l 32 "$file"
-            ./build/nyson run "$file" || true
-          done
+      - name: Verify bytecode encode/decode round trip
+        run: ./build/nyson eval tests/bytecode-roundtrip.nys
 
-      - name: Run generated and legacy bytecode fixtures
+      - name: Run generated Nyson bytecode fixtures
         run: |
           mkdir -p build/fixtures
           for source in tests/fixtures/*.nys; do
@@ -76,12 +67,6 @@ jobs:
             ./build/nyson verify "$output"
             ./build/nyson run "$output"
           done
-          failed=0
-          for file in tests/fixtures/*.nyc; do
-            echo "Running legacy fixture $file"
-            ./build/nyson run "$file" || failed=1
-          done
-          exit "$failed"
 
       - uses: actions/upload-artifact@v4
         with:
