@@ -8,7 +8,6 @@ use compiler.v3_pipeline as pipeline
 use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use nyson.runtime.v3_worlds as worlds
-use nyson.studio.renderer as renderer
 
 fn object_field(object, name, fallback) {
     for each field in object.fields {
@@ -63,7 +62,8 @@ fn drain_platform_effects(studio) {
         effect = worlds.take_effect(studio)
         if effect.name == "ui_render_tree" {
             emit_tree_node(effect.args[0], "")
-            emit_layout_node(renderer.layout(effect.args[0], 1280, 720))
+        } else if effect.name == "ui_render_layout" {
+            emit_layout_node(effect.args[0])
         } else if effect.name == "ui_set_binding" {
             if effect.args[0] == "projectFiles" {
                 io.write_line("FILES_BEGIN")
