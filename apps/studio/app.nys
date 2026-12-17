@@ -18,8 +18,8 @@ use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
 
 fn editor_offset_at(source, px, py, rect) {
-    var row = py - rect.y - 12
-    var column = px - rect.x - 12
+    var row = py - rect[1] - 12
+    var column = px - rect[0] - 12
     var target_row = 0
     var offset = 0
     var length = platform.text_length(source)
@@ -65,7 +65,7 @@ world NysonStudioApplication {
     state viewportWidth: Count = 1280
     state viewportHeight: Count = 720
     state viewLayout: List<Any> = []
-    state editorRect: Any = {x: 0, y: 0, width: 0, height: 0}
+    state editorRect: List<Any> = [0, 0, 0, 0]
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
