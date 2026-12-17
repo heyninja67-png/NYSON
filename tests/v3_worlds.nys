@@ -12,7 +12,7 @@ core.assert_equal(worlds.get_state(instance, "count"), 2, "Initializes world sta
 core.assert_equal(worlds.set_state(instance, "count", 5), true, "Updates declared world state")
 core.assert_equal(worlds.get_state(instance, "count"), 5, "Reads updated world state")
 core.assert_equal(instance.values[0].value, 2, "Keeps world value")
-core.assert_equal(instance.events[0], "Changed", "Registers declared event")
+core.assert_equal(instance.events[0].name, "Changed", "Registers declared event")
 
 let delivered = worlds.dispatch_event(instance, "Changed", {value: 3})
 core.assert_equal(delivered, 1, "Queues one listener delivery")
@@ -40,3 +40,17 @@ core.assert_equal(commands_instance.values[0].value[0].fields[0].name, "id", "Ke
 core.assert_equal(commands_instance.values[0].value[0].fields[0].value, "project.open", "Initializes record constructor fields")
 
 say "Nyson 0.3 world instance and event queue: OK"
+
+let relay_source = "world Relay { state total: Number = 0 event Add { amount: Number } event Added { value: Number } listen Add as request { total += request.amount; emit Added(total) } listen Added as result { total = result.value } }"
+let relay_program = parser.parse(lexer.tokenize(relay_source))
+let relay = worlds.create_instance(relay_program, "Relay")
+core.assert_equal(relay.events[0].fields[0], "amount", "Reads event payload field declarations")
+worlds.dispatch_event(relay, "Add", {amount: 4})
+worlds.execute_next(relay)
+core.assert_equal(worlds.get_state(relay, "total"), 4, "Executes listener assignment before emitting a second event")
+core.assert_equal(relay.queue.length, 1, "Queues event emitted from inside a listener")
+core.assert_equal(relay.queue[0].event, "Added", "Preserves emitted event name")
+worlds.execute_next(relay)
+core.assert_equal(worlds.get_state(relay, "total"), 4, "Executes listener for emitted event payload")
+
+say "Nyson 0.3 emitted world events: OK"
