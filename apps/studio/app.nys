@@ -60,6 +60,7 @@ world NysonStudioApplication {
     state editorFocused: Bool = false
     state verticalColumn: Count = 0
     state verticalColumnActive: Bool = false
+    state pointerSelecting: Bool = false
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -82,6 +83,8 @@ world NysonStudioApplication {
     event EditorKeyPressed { key: Text, text: Text, shift: Bool, ctrl: Bool }
     event EditorClipboardLoaded { contents: Text }
     event PointerPressed { x: Count, y: Count }
+    event PointerMoved { x: Count, y: Count }
+    event PointerReleased { x: Count, y: Count }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
     event NewFileRequested {}
@@ -553,6 +556,7 @@ world NysonStudioApplication {
     listen PointerPressed as pointer {
         var target = renderer.hit_test_visible(view.NysonStudioViewTree.root, viewLayout, pointer.x, pointer.y, commandPaletteVisible, settingsVisible, searchVisible)
         when target == "source-editor" {
+            pointerSelecting = true
             verticalColumnActive = false
             var row = pointer.y - editorRect[1] - 12
             var column = pointer.x - editorRect[0] - 12
@@ -614,6 +618,46 @@ world NysonStudioApplication {
                 emit StudioUiAction("file.new", "", 0)
             }
         }
+    }
+
+    listen PointerMoved as pointer {
+        when pointerSelecting {
+            var row = pointer.y - editorRect[1] - 12
+            var column = pointer.x - editorRect[0] - 12
+            var targetRow = 0
+            var offset = 0
+            var sourceLength = platform.text_length(editorBuffer)
+            when row < 0 { row = 0 }
+            when column < 0 { column = 0 }
+            while row >= 18 {
+                row -= 18
+                targetRow += 1
+            }
+            while offset < sourceLength and targetRow > 0 {
+                if platform.text_slice(editorBuffer, offset, offset + 1) == "\n" {
+                    targetRow -= 1
+                }
+                offset += 1
+            }
+            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\n" {
+                column -= 12
+                offset += 1
+            }
+            cursorOffset = offset
+            selectionStart = selectionAnchor
+            selectionEnd = offset
+            when selectionStart > selectionEnd {
+                selectionStart = offset
+                selectionEnd = selectionAnchor
+            }
+            platform.ui_set_binding("editorCursor", cursorOffset)
+            platform.ui_set_binding("editorSelectionStart", selectionStart)
+            platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+        }
+    }
+
+    listen PointerReleased as pointer {
+        pointerSelecting = false
     }
 
     listen EditorSelectionChanged as selected {
