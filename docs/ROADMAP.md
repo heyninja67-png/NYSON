@@ -1,38 +1,33 @@
-# Nyson Roadmap
+# Roadmap Nyson
 
-This roadmap describes goals, not shipped features. Dates are intentionally omitted until scope and implementation are validated.
+## Etapa A — Fundação self-hosted
+- Fechar a gramática 0.2.
+- Definir o bytecode e ABI.
+- Criar VM Stage 0 para Android, Windows e Linux.
+- Implementar lexer/parser/compiler em Nyson.
+- Criar testes `.nys` executados pela VM.
 
-## 0.1 — Experimental core
-- Lexer, parser and tree-walking interpreter.
-- Variables, constants, functions, conditions and loops.
-- Arrays, objects and small standard library.
-- CLI, examples, tests and bilingual documentation.
+## Etapa B — Self-hosting
+- Compilar o compilador com Stage 0.
+- Compilar novamente com a versão gerada.
+- Comparar bytecode/builds e publicar hashes.
+- Remover dependências de outras linguagens do fluxo de instalação.
 
-## 0.2 — Language quality
-- Better source locations and readable diagnostics.
-- More complete test coverage and grammar fixtures.
-- Stable scope and runtime behavior.
-- Improved interactive REPL.
+## Etapa C — Linguagem profissional
+- Sistema de módulos e pacotes.
+- Tipos opcionais, diagnósticos e debugger.
+- Async/await e concorrência.
+- Ferramentas de formatação e documentação.
 
-## 0.3 — Modules and packages
-- Import system with explicit module boundaries.
-- Package manifest and lockfile format.
-- Registry design, dependency resolution and integrity checks.
+## Etapa D — Ecossistema universal
+- Discord e integrações de bots.
+- Web, HTTP, servidores e APIs.
+- Apps desktop e Android.
+- Jogos 2D/3D.
+- Dados, bancos e automação de sistema.
 
-## 0.4 — Network and bots
-- Async execution model.
-- HTTP client/server foundations.
-- Discord adapter using the official Discord API and secure token handling.
-
-## 0.5 — Apps, games and data
-- UI abstraction and desktop/Android integration research.
-- 2D game framework exploration.
-- Database adapters and serialization.
-
-## 0.6+ — Tooling
-- Nyson Studio editor and language server.
-- Debugger, formatter and documentation generator.
-- Standalone runtime distribution and platform installers.
-
-## 1.0 — Stability
-A 1.0 release requires a stable specification, compatibility policy, security review, cross-platform CI and reproducible releases.
+## Etapa E — Nyson Studio e versão 1.0
+- Editor oficial.
+- Extensões e depurador.
+- Runtime empacotado por sistema operacional.
+- Especificação estável e compatibilidade.
