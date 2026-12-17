@@ -1,0 +1,104 @@
+// Nyson Studio editor model.
+// Buffer, tabs, cursor, selection, dirty state and editing commands belong to Nyson.
+
+world NysonStudioEditor {
+    state filePath: Text = ""
+    state buffer: Text = ""
+    state savedBuffer: Text = ""
+    state cursorOffset: Count = 0
+    state selectionStart: Count = 0
+    state selectionEnd: Count = 0
+    state language: Text = "nyson"
+    state readOnly: Bool = false
+    state undoAvailable: Bool = false
+    state redoAvailable: Bool = false
+    state editorNotice: Text = "Nenhum arquivo aberto"
+
+    derive dirty: Bool <- buffer != savedBuffer
+
+    event EditorFileLoaded {
+        path: Text
+        contents: Text
+    }
+
+    event EditorTextReplaced {
+        contents: Text
+    }
+
+    event EditorInsertRequested {
+        text: Text
+    }
+
+    event EditorCursorRequested {
+        offset: Count
+    }
+
+    event EditorSelectionRequested {
+        start: Count
+        finish: Count
+    }
+
+    event EditorSaved {
+        path: Text
+    }
+
+    event EditorReadOnlyChanged {
+        value: Bool
+    }
+
+    listen EditorFileLoaded as loaded {
+        filePath = loaded.path
+        buffer = loaded.contents
+        savedBuffer = loaded.contents
+        cursorOffset = 0
+        selectionStart = 0
+        selectionEnd = 0
+        readOnly = false
+        editorNotice = "Arquivo carregado"
+    }
+
+    listen EditorTextReplaced as changed {
+        when not readOnly {
+            buffer = changed.contents
+            cursorOffset = 0
+            selectionStart = 0
+            selectionEnd = 0
+            editorNotice = "Conteúdo alterado"
+        }
+    }
+
+    listen EditorInsertRequested as insertion {
+        when not readOnly {
+            let before = text_slice(buffer, 0, selectionStart)
+            let after = text_slice(buffer, selectionEnd, text_length(buffer))
+            buffer = before + insertion.text + after
+            cursorOffset = selectionStart + text_length(insertion.text)
+            selectionStart = cursorOffset
+            selectionEnd = cursorOffset
+            editorNotice = "Edição pendente"
+        }
+    }
+
+    listen EditorCursorRequested as cursor {
+        cursorOffset = cursor.offset
+        selectionStart = cursor.offset
+        selectionEnd = cursor.offset
+    }
+
+    listen EditorSelectionRequested as selection {
+        selectionStart = selection.start
+        selectionEnd = selection.finish
+        cursorOffset = selection.finish
+    }
+
+    listen EditorSaved as saved {
+        when saved.path == filePath {
+            savedBuffer = buffer
+            editorNotice = "Arquivo salvo"
+        }
+    }
+
+    listen EditorReadOnlyChanged as changed {
+        readOnly = changed.value
+    }
+}
