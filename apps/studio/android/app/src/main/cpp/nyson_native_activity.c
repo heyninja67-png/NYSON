@@ -112,6 +112,9 @@ static int start_runner(Host*h){
         dup2(to[0],STDIN_FILENO);
         dup2(from[1],STDOUT_FILENO);
         close(to[0]);close(to[1]);close(from[0]);close(from[1]);
+        setvbuf(stdout,NULL,_IONBF,0);
+        setvbuf(stderr,NULL,_IONBF,0);
+        dprintf(STDOUT_FILENO,"BOOTSTRAP\\tENTER_MAIN\\n");
         if(chdir(root)!=0){dprintf(STDOUT_FILENO,"ERROR\\tCHDIR_FAILED errno=%d\\n",errno);_exit(126);}
         char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
         int rc=runtime_main(3,argv);
@@ -134,6 +137,7 @@ static void protocol(Host*h,char*line){
  if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
  if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FS_WRITE\t",9)||!strncmp(line,"FS_CREATE\t",10)||!strncmp(line,"CLIPBOARD_READ\t",15)||!strncmp(line,"CLIPBOARD_WRITE\t",16)){handle_fs_command(h,line);return;}
  if(!strcmp(line,"READY")){LOGI("Nyson runtime READY");send_viewport(h);return;}
+ if(!strncmp(line,"BOOTSTRAP\t",10))LOGI("Nyson child: %s",line+10);
  if(!strncmp(line,"EFFECT\t",7))LOGI("Nyson effect: %s",line+7);
  if(!strncmp(line,"ERROR",5)){LOGE("Nyson runtime: %s",line);h->runner_error=1;safe_copy(h->runner_error_text,sizeof(h->runner_error_text),line);}
 }
@@ -228,4 +232,4 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
  }
  return 0;
 }
-void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);}if(h.runner_pid>0){int s;if(waitpid(h.runner_pid,&s,WNOHANG)==0){kill(h.runner_pid,SIGTERM);waitpid(h.runner_pid,&s,0);}}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
+void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);if(h.runner_pid>0){int child_status=0;pid_t child_state=waitpid(h.runner_pid,&child_status,WNOHANG);if(child_state==h.runner_pid){h.runner_pid=-1;h.runner_error=1;char status_text[128];if(WIFEXITED(child_status))snprintf(status_text,sizeof(status_text),"ERROR\\tRUNNER_EXITED code=%d",WEXITSTATUS(child_status));else if(WIFSIGNALED(child_status))snprintf(status_text,sizeof(status_text),"ERROR\\tRUNNER_SIGNALED signal=%d",WTERMSIG(child_status));else safe_copy(status_text,sizeof(status_text),"ERROR\\tRUNNER_STOPPED");safe_copy(h.runner_error_text,sizeof(h.runner_error_text),status_text);LOGE("%s",status_text);}}draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);}if(h.runner_pid>0){int s;if(waitpid(h.runner_pid,&s,WNOHANG)==0){kill(h.runner_pid,SIGTERM);waitpid(h.runner_pid,&s,0);}}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
