@@ -1,6 +1,9 @@
 // Interactive Nyson Studio host protocol runner.
-// The Android host owns only native rendering and OS services. All Studio
-// state transitions, events and project behavior execute in Nyson.
+// MIGRATION STATUS: the Android host still owns UI protocol interpretation,
+// drawing, editor text/cursor/selection state, hit-testing and key editing.
+// Nyson owns application state and event-driven product behavior, but the
+// host is NOT yet a minimal platform bridge. Keep this warning accurate until
+// raw input forwarding and Nyson-owned rendering/editor state are tested.
 use std.io as io
 use std.text as text
 use std.collections as collections
