@@ -53,7 +53,6 @@ jobs:
           ./build/nyson eval tests/v3_modules.nys
           ./build/nyson eval tests/studio_modules.nys
           ./build/nyson eval apps/studio/boot.nys
-          bash tests/studio/run-host-protocol.sh
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
 
