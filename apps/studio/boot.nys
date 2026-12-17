@@ -1,0 +1,50 @@
+// Nyson Studio headless boot harness.
+// This executes the real Nyson app startup and prints platform effects.
+// It is a development/CI harness, not an Android UI or APK.
+module nyson.studio.boot
+
+use std.io as io
+use compiler.v3_pipeline as pipeline
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+use nyson.runtime.v3_worlds as worlds
+
+let sources = [
+    {source: io.read_text("apps/studio/app.nys")},
+    {source: io.read_text("apps/studio/platform.nys")},
+    {source: io.read_text("apps/studio/view_tree.nys")},
+    {source: io.read_text("apps/studio/studio.nys")},
+    {source: io.read_text("apps/studio/commands.nys")},
+    {source: io.read_text("apps/studio/diagnostics.nys")},
+    {source: io.read_text("apps/studio/editor.nys")},
+    {source: io.read_text("apps/studio/shell.nys")},
+    {source: io.read_text("apps/studio/theme.nys")},
+    {source: io.read_text("apps/studio/ui_runtime.nys")},
+    {source: io.read_text("apps/studio/workspace.nys")},
+    {source: io.read_text("apps/studio/termux.nys")}
+]
+
+let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
+let app_program = graph.programs[graph.programs.length - 1]
+let view_program = graph.programs[1]
+
+let view_instance = worlds.create_instance(view_program, "NysonStudioViewTree")
+let view_world = {kind: "WORLD", fields: [{name: "root", value: view_instance.values[0].value}]}
+let view_module = {kind: "MODULE", fields: [{name: "NysonStudioViewTree", value: view_world}]}
+let platform_module = {kind: "INTRINSIC_MODULE", fields: []}
+let imports = [
+    {name: "platform", value: platform_module},
+    {name: "view", value: view_module}
+]
+
+let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
+worlds.dispatch_event(studio, "ApplicationStarted", {})
+worlds.execute_next(studio)
+
+say "Nyson Studio booted: " + worlds.get_state(studio, "status")
+say "Pending Android host effects: " + text.to_string(worlds.pending_effect_count(studio))
+
+while worlds.pending_effect_count(studio) > 0 {
+    let effect = worlds.take_effect(studio)
+    say "HOST EFFECT platform." + effect.name
+}
