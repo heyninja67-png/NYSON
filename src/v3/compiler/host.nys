@@ -34,7 +34,8 @@ proc keyword_kind(word: Text) -> Text {
     when word == "and" { return "AND" }
     when word == "or" { return "OR" }
     when word == "not" { return "NOT" }
-    when word == "proc" or word == "fn" { return "PROC" }
+    when word == "proc" { return "PROC" }
+    when word == "fn" { return "PROC" }
     when word == "var" { return "VAR" }
     when word == "let" { return "LET" }
     when word == "return" { return "RETURN" }
