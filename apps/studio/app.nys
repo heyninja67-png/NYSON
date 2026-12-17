@@ -17,6 +17,31 @@ use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
 
+fn editor_offset_at(source, px, py, rect) {
+    var row = py - rect.y - 12
+    var column = px - rect.x - 12
+    var target_row = 0
+    var offset = 0
+    var length = platform.text_length(source)
+    when row < 0 { row = 0 }
+    when column < 0 { column = 0 }
+    while row >= 18 {
+        row -= 18
+        target_row += 1
+    }
+    while offset < length and target_row > 0 {
+        if platform.text_slice(source, offset, offset + 1) == "\n" {
+            target_row -= 1
+        }
+        offset += 1
+    }
+    while offset < length and column >= 12 and platform.text_slice(source, offset, offset + 1) != "\n" {
+        column -= 12
+        offset += 1
+    }
+    return offset
+}
+
 world NysonStudioApplication {
     state started: Bool = false
     state resumed: Bool = false
@@ -39,6 +64,8 @@ world NysonStudioApplication {
     state commandQuery: Text = ""
     state viewportWidth: Count = 1280
     state viewportHeight: Count = 720
+    state viewLayout: List<Any> = []
+    state editorRect: Any = {x: 0, y: 0, width: 0, height: 0}
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -58,6 +85,7 @@ world NysonStudioApplication {
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
     event EditorKeyPressed { key: Text, text: Text, shift: Bool }
+    event EditorPointerPressed { x: Count, y: Count }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
     event NewFileRequested {}
@@ -66,8 +94,10 @@ world NysonStudioApplication {
     event StudioUiAction { action: Text, value: Text, number: Count }
 
     listen ApplicationStarted {
+        viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
+        editorRect = renderer.find_rect(viewLayout, "source-editor")
         platform.ui_render_tree(view.NysonStudioViewTree.root)
-        platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
+        platform.ui_render_layout(viewLayout)
         started = true
         status = "Nyson Studio iniciado"
         platform.ui_set_binding("status", status)
@@ -82,8 +112,10 @@ world NysonStudioApplication {
     listen ApplicationResumed {
         resumed = true
         when started {
+            viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
+            editorRect = renderer.find_rect(viewLayout, "source-editor")
             platform.ui_render_tree(view.NysonStudioViewTree.root)
-            platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
+            platform.ui_render_layout(viewLayout)
             platform.ui_set_binding("status", status)
             platform.ui_set_binding("projectName", projectName)
             platform.ui_set_binding("projectFiles", projectFiles)
@@ -102,7 +134,9 @@ world NysonStudioApplication {
         when viewport.width > 0 and viewport.height > 0 {
             viewportWidth = viewport.width
             viewportHeight = viewport.height
-            platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight))
+            viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
+            editorRect = renderer.find_rect(viewLayout, "source-editor")
+            platform.ui_render_layout(viewLayout)
         }
     }
 
@@ -264,6 +298,19 @@ world NysonStudioApplication {
         platform.ui_set_binding("editorCursor", cursorOffset)
         platform.ui_set_binding("editorSelectionStart", selectionStart)
         platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+    }
+
+    listen EditorPointerPressed as pointer {
+        when renderer.hit_test(viewLayout, pointer.x, pointer.y) == "source-editor" {
+            cursorOffset = editor_offset_at(editorBuffer, pointer.x, pointer.y, editorRect)
+            selectionAnchor = cursorOffset
+            selectionStart = cursorOffset
+            selectionEnd = cursorOffset
+            platform.ui_set_binding("editorCursor", cursorOffset)
+            platform.ui_set_binding("editorSelectionStart", selectionStart)
+            platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+            platform.ui_focus_node("source-editor")
+        }
     }
 
     listen EditorSelectionChanged as selected {
