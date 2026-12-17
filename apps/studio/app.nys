@@ -275,6 +275,46 @@ world NysonStudioApplication {
                 selectionStart = cursorOffset
                 changed = true
             }
+        } otherwise when key.key == "UP" or key.key == "DOWN" {
+            var lineStart = cursorOffset
+            var column = 0
+            var lineEnd = cursorOffset
+            while lineStart > 0 and platform.text_slice(editorBuffer, lineStart - 1, lineStart) != "\n" {
+                lineStart -= 1
+            }
+            column = cursorOffset - lineStart
+            if key.key == "UP" and lineStart > 0 {
+                lineEnd = lineStart - 1
+                nextOffset = lineEnd
+                while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\n" {
+                    nextOffset -= 1
+                }
+                nextOffset += column
+                if nextOffset > lineEnd { nextOffset = lineEnd }
+            } otherwise when key.key == "DOWN" {
+                lineEnd = cursorOffset
+                while lineEnd < length and platform.text_slice(editorBuffer, lineEnd, lineEnd + 1) != "\n" {
+                    lineEnd += 1
+                }
+                if lineEnd < length {
+                    lineStart = lineEnd + 1
+                    lineEnd = lineStart
+                    while lineEnd < length and platform.text_slice(editorBuffer, lineEnd, lineEnd + 1) != "\n" {
+                        lineEnd += 1
+                    }
+                    nextOffset = lineStart + column
+                    if nextOffset > lineEnd { nextOffset = lineEnd }
+                }
+            }
+            when key.shift {
+                selectionStart = selectionAnchor
+                selectionEnd = nextOffset
+            } otherwise {
+                selectionAnchor = nextOffset
+                selectionStart = nextOffset
+                selectionEnd = nextOffset
+            }
+            cursorOffset = nextOffset
         } otherwise when key.key == "HOME" or key.key == "END" {
             nextOffset = cursorOffset
             when key.key == "HOME" {
