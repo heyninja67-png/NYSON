@@ -75,7 +75,7 @@ world NysonStudioApplication {
     listen ApplicationStarted {
         viewRoot = view.NysonStudioViewTree.root
         viewLayout = renderer.layout(viewRoot, viewportWidth, viewportHeight)
-        editorRect = renderer.rect(viewLayout, "source-editor")
+        editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
         platform.ui_render_tree(viewRoot)
         platform.ui_render_layout(viewLayout)
         started = true
@@ -93,7 +93,7 @@ world NysonStudioApplication {
         resumed = true
         when started {
             viewLayout = renderer.layout(viewRoot, viewportWidth, viewportHeight)
-            editorRect = renderer.rect(viewLayout, "source-editor")
+            editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
             platform.ui_render_tree(viewRoot)
             platform.ui_render_layout(viewLayout)
             platform.ui_set_binding("status", status)
@@ -115,7 +115,7 @@ world NysonStudioApplication {
             viewportWidth = viewport.width
             viewportHeight = viewport.height
             viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-            editorRect = renderer.rect(viewLayout, "source-editor")
+            editorRect = [276, 80, viewportWidth - 276, viewportHeight - 272]
             platform.ui_render_layout(viewLayout)
         }
     }
