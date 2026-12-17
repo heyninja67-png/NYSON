@@ -1,0 +1,122 @@
+// Nyson 0.3 world instance and event delivery queue.
+// Listener bodies remain Nyson AST and are not executed by this first runtime slice.
+module nyson.runtime.v3_worlds
+
+use std.collections as collections
+use std.text as text
+
+fn evaluate_binary(operator, left, right) {
+    if operator == "+" { return left + right }
+    if operator == "-" { return left - right }
+    if operator == "*" { return left * right }
+    if operator == "/" { return left / right }
+    if operator == "%" { return left % right }
+    if operator == "==" { return left == right }
+    if operator == "!=" { return left != right }
+    if operator == "<" { return left < right }
+    if operator == ">" { return left > right }
+    if operator == "<=" { return left <= right }
+    if operator == ">=" { return left >= right }
+    if operator == "AND" or operator == "&&" { return left and right }
+    if operator == "OR" or operator == "||" { return left or right }
+    native.raise_error("Operador não suportado em inicializador de world: " + operator)
+}
+
+fn evaluate_initializer(expression, values, states) {
+    if expression == null { return null }
+    if expression.kind == "NUMBER" { return text.to_number(expression.value) }
+    if expression.kind == "STRING" { return expression.value }
+    if expression.kind == "BOOLEAN" { return expression.value }
+    if expression.kind == "NONE" { return null }
+    if expression.kind == "NAME" {
+        if native.map_has(values, expression.value) { return collections.get(values, expression.value, null) }
+        if native.map_has(states, expression.value) { return collections.get(states, expression.value, null) }
+        native.raise_error("Nome não definido em inicializador de world: " + expression.value)
+    }
+    if expression.kind == "BINARY" {
+        let left = evaluate_initializer(expression.children[0], values, states)
+        let right = evaluate_initializer(expression.children[1], values, states)
+        return evaluate_binary(expression.operator, left, right)
+    }
+    if expression.kind == "UNARY" {
+        let value = evaluate_initializer(expression.children[0], values, states)
+        if expression.operator == "-" { return 0 - value }
+        if expression.operator == "NOT" or expression.operator == "!" { return not value }
+        native.raise_error("Operador unário não suportado em inicializador: " + expression.operator)
+    }
+    if expression.kind == "LIST" {
+        let result = []
+        for each item in expression.children {
+            collections.push(result, evaluate_initializer(item, values, states))
+        }
+        return result
+    }
+    if expression.kind == "OBJECT" {
+        let result = {}
+        for each field in expression.fields {
+            collections.set(result, field.key, evaluate_initializer(field.value, values, states))
+        }
+        return result
+    }
+    native.raise_error("Inicializador de world não suportado: " + expression.kind)
+}
+
+fn find_world(program, world_name) {
+    for each declaration in program.children {
+        if declaration.kind == "WORLD" and declaration.name == world_name {
+            return declaration
+        }
+    }
+    native.raise_error("World Nyson não encontrado: " + world_name)
+}
+
+fn create_instance(program, world_name) {
+    let world = find_world(program, world_name)
+    let values = {}
+    let states = {}
+    let events = []
+    let listeners = []
+
+    for each member in world.children[1].statements {
+        if member.kind == "VALUE" {
+            collections.set(values, member.name, evaluate_initializer(member.expression, values, states))
+        }
+        if member.kind == "STATE" {
+            collections.set(states, member.name, evaluate_initializer(member.expression, values, states))
+        }
+        if member.kind == "EVENT" {
+            collections.push(events, member.name)
+        }
+        if member.kind == "LISTEN" {
+            collections.push(listeners, {event: member.name, binding: member.binding, body: member.children})
+        }
+    }
+
+    return {name: world_name, values: values, state: states, events: events, listeners: listeners, queue: []}
+}
+
+fn get_state(instance, name) {
+    return collections.get(instance.state, name, null)
+}
+
+fn dispatch_event(instance, event_name, payload) {
+    if not collections.contains(instance.events, event_name) {
+        native.raise_error("Evento não declarado no world " + instance.name + ": " + event_name)
+    }
+
+    let delivered = 0
+    for each listener in instance.listeners {
+        if listener.event == event_name {
+            collections.push(instance.queue, {event: event_name, binding: listener.binding, payload: payload, body: listener.body})
+            delivered += 1
+        }
+    }
+    return delivered
+}
+
+fn take_next(instance) {
+    if collections.length(instance.queue) == 0 { return null }
+    let next = instance.queue[0]
+    instance.queue = collections.slice(instance.queue, 1, collections.length(instance.queue))
+    return next
+}
