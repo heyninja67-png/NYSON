@@ -1,0 +1,81 @@
+name: Nyson Studio Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/studio/**"
+      - "src/compiler/**"
+      - "src/runtime/**"
+      - "src/stdlib/**"
+      - ".github/workflows/nyson-studio-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install pinned Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Build Nyson ARM64 and x86_64 runtimes
+        run: |
+          mkdir -p build
+          gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          perl -0pi -e 's/Array array;/Array *array;/; s/v\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \*a = &v->as\.array;/Array *a = v->as.array;/; s/\.as\.array\.(len|items|cap)/.as.array->$1/g; s/->as\.array\.(len|items|cap)/->as.array->$1/g' build/stage0.c
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$TOOLCHAIN/aarch64-linux-android24-clang" -std=c11 -O2 build/stage0.c -lm -o build/nyson-arm64
+          "$TOOLCHAIN/x86_64-linux-android24-clang" -std=c11 -O2 build/stage0.c -lm -o build/nyson-x86_64
+          file build/nyson-arm64 build/nyson-x86_64
+
+      - name: Package Nyson runtime and Nyson source modules as APK assets
+        run: |
+          ASSETS="apps/studio/android/app/src/main/assets"
+          mkdir -p "$ASSETS/runtime/arm64-v8a" "$ASSETS/runtime/x86_64"
+          mkdir -p "$ASSETS/src/compiler" "$ASSETS/src/runtime" "$ASSETS/src/stdlib"
+          mkdir -p "$ASSETS/apps/studio"
+          cp build/nyson-arm64 "$ASSETS/runtime/arm64-v8a/nyson"
+          cp build/nyson-x86_64 "$ASSETS/runtime/x86_64/nyson"
+          cp -R src/compiler/. "$ASSETS/src/compiler/"
+          cp -R src/runtime/. "$ASSETS/src/runtime/"
+          cp -R src/stdlib/. "$ASSETS/src/stdlib/"
+          cp apps/studio/*.nys "$ASSETS/apps/studio/"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Nyson Studio APK
+        run: gradle -p apps/studio/android assembleDebug
+
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n org.nyson.studio/.MainActivity
+            sleep 12
+            adb logcat -d | grep -q "NysonHost: Studio ready"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-studio-android-apk
+          path: apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
