@@ -102,6 +102,16 @@ fn compile_expression(expression, code) {
 }
 
 fn compile_statement(statement, code) {
+    if statement.kind == "IF" {
+        compile_expression(statement.condition, code)
+        let branch_index = collections.length(code)
+        emit(code, "JUMP_IF_FALSE", -1)
+        for each nested_statement in statement.children {
+            compile_statement(nested_statement, code)
+        }
+        code[branch_index].arg = collections.length(code)
+        return
+    }
     if statement.kind == "YIELD" {
         compile_expression(statement.expression, code)
         emit(code, "YIELD", null)
