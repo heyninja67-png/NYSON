@@ -249,7 +249,7 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(8), 0, dp(8), 0)
             }
             "input" -> EditText(this).apply {
-                singleLine = true
+                setSingleLine(true)
                 textSize = 14f
                 setTextColor(Color.WHITE)
                 setHintTextColor(Color.GRAY)
@@ -265,7 +265,7 @@ class MainActivity : ComponentActivity() {
             }
             "list" -> ScrollView(this).also { scroll ->
                 val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-                scroll.addView(content, ScrollView.LayoutParams(
+                scroll.addView(content, ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 ))
                 node.listContent = content
