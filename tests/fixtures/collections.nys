@@ -1,0 +1,5 @@
+use std.collections as collections
+let values = []
+collections.push(values, 50)
+say collections.length(values)
+say values[0]
