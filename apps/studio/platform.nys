@@ -19,11 +19,18 @@ intrinsic ui_window_set_root(window: Window, root: View)
 intrinsic ui_container_create(direction: Text) -> View
 intrinsic ui_text_create(contents: Text, style: Text) -> View
 intrinsic ui_button_create(label: Text, action: Text) -> View
+intrinsic ui_input_create(placeholder: Text, action: Text) -> View
+intrinsic ui_list_create(source: Text, action: Text) -> View
+intrinsic ui_console_create() -> View
+intrinsic ui_overlay_create() -> View
+intrinsic ui_spacer_create() -> View
 intrinsic ui_editor_create(language: Text) -> Editor
 intrinsic ui_editor_set_text(editor: Editor, contents: Text)
 intrinsic ui_editor_get_text(editor: Editor) -> Text
 intrinsic ui_editor_set_cursor(editor: Editor, line: Count, column: Count) 
 intrinsic ui_editor_set_readonly(editor: Editor, readonly: Bool)
+intrinsic ui_editor_set_language(editor: Editor, language: Text)
+intrinsic ui_editor_set_on_change(editor: Editor, action: Text)
 intrinsic ui_view_append(parent: View, child: View)
 intrinsic ui_view_set_property(view: View, property: Text, value: Text)
 intrinsic ui_keyboard_show(editor: Editor)
