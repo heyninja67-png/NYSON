@@ -5,7 +5,7 @@ use std.collections as collections
 use std.text as text
 
 fn create_state(code, functions) {
-    return {code: code, functions: functions, pc: 0, stack: [], locals: [], result: null, running: true}
+    return {code: code, functions: functions, pc: 0, stack: [], locals: [], result: null, running: true, instruction_count: 0}
 }
 
 fn push(state, value) {
@@ -72,6 +72,8 @@ fn execute(callable, functions, arguments) {
     if collections.length(arguments) != collections.length(callable.params) { native.raise_error("Quantidade incorreta de argumentos para função: " + callable.name) }
 
     while state.pc < collections.length(state.code) and state.running {
+        state.instruction_count += 1
+        if state.instruction_count > 1000000 { native.raise_error("Limite de instruções Nyson 0.3 excedido") }
         instruction = state.code[state.pc]
         state.pc += 1
         operation = instruction.op
