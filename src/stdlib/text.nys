@@ -1,34 +1,11 @@
 module std.text
 
-// These functions are thin Nyson wrappers around Stage 0 primitives.
-fn length(value) {
-    return native.text_length(value)
-}
-
-fn at(value, index) {
-    return native.text_at(value, index)
-}
-
-fn slice(value, start, finish) {
-    return native.text_slice(value, start, finish)
-}
-
-fn lower(value) {
-    return native.text_lower(value)
-}
-
-fn is_letter(value) {
-    return native.unicode_is_letter(value)
-}
-
-fn is_digit(value) {
-    return native.unicode_is_digit(value)
-}
-
-fn is_space(value) {
-    return native.unicode_is_space(value)
-}
-
-fn to_string(value) {
-    return native.value_to_string(value)
-}
+fn length(value) { return native.text_length(value) }
+fn at(value, index) { return native.text_at(value, index) }
+fn slice(value, start, finish) { return native.text_slice(value, start, finish) }
+fn lower(value) { return native.text_lower(value) }
+fn is_letter(value) { return native.unicode_is_letter(value) }
+fn is_digit(value) { return native.unicode_is_digit(value) }
+fn is_space(value) { return native.unicode_is_space(value) }
+fn to_string(value) { return native.value_to_string(value) }
+fn to_number(value) { return native.string_to_number(value) }
