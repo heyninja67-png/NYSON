@@ -101,7 +101,7 @@ fn compile_expression(expression, code) {
     native.raise_error("Expressão não suportada pelo IR: " + expression.kind)
 }
 
-fn compile_statement(statement, code, loop_breaks) {
+fn compile_statement(statement, code, loop_context, scope_depth) {
     if statement.kind == "WHILE" {
         let loop_start = collections.length(code)
         compile_expression(statement.condition, code)
@@ -109,8 +109,9 @@ fn compile_statement(statement, code, loop_breaks) {
         emit(code, "JUMP_IF_FALSE", -1)
         emit(code, "ENTER_SCOPE", null)
         let break_jumps = []
+        let nested_loop_context = {jumps: break_jumps, scope_depth: scope_depth}
         for each nested_statement in statement.children {
-            compile_statement(nested_statement, code, break_jumps)
+            compile_statement(nested_statement, code, nested_loop_context, scope_depth + 1)
         }
         emit(code, "EXIT_SCOPE", null)
         emit(code, "JUMP", loop_start)
@@ -124,7 +125,7 @@ fn compile_statement(statement, code, loop_breaks) {
         emit(code, "JUMP_IF_FALSE", -1)
         emit(code, "ENTER_SCOPE", null)
         for each nested_statement in statement.children {
-            compile_statement(nested_statement, code, loop_breaks)
+            compile_statement(nested_statement, code, loop_context, scope_depth + 1)
         }
         emit(code, "EXIT_SCOPE", null)
         if statement.has_else {
@@ -133,7 +134,7 @@ fn compile_statement(statement, code, loop_breaks) {
             code[branch_index].arg = collections.length(code)
             emit(code, "ENTER_SCOPE", null)
             for each else_statement in statement.else_children {
-                compile_statement(else_statement, code, loop_breaks)
+                compile_statement(else_statement, code, loop_context, scope_depth + 1)
             }
             emit(code, "EXIT_SCOPE", null)
             code[end_branch].arg = collections.length(code)
@@ -143,11 +144,16 @@ fn compile_statement(statement, code, loop_breaks) {
         return
     }
     if statement.kind == "BREAK" {
-        if loop_breaks == null { native.raise_error("break fora de um while") }
-        emit(code, "EXIT_SCOPE", null)
+        if loop_context == null { native.raise_error("break fora de um while") }
+        let scopes_to_exit = scope_depth - loop_context.scope_depth
+        let scope_index = 0
+        while scope_index < scopes_to_exit {
+            emit(code, "EXIT_SCOPE", null)
+            scope_index += 1
+        }
         let break_index = collections.length(code)
         emit(code, "JUMP", -1)
-        collections.push(loop_breaks, break_index)
+        collections.push(loop_context.jumps, break_index)
         return
     }
     if statement.kind == "YIELD" {
@@ -201,7 +207,7 @@ fn build(program) {
             function_code = []
             if collections.length(declaration.children) > 1 {
                 for each statement in declaration.children[1].statements {
-                    compile_statement(statement, function_code, null)
+                    compile_statement(statement, function_code, null, 0)
                 }
             }
             collections.push(result.functions, {name: declaration.name, params: read_parameters(declaration.children[0].tokens), code: function_code})
