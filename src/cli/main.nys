@@ -15,7 +15,7 @@ fn main(arguments) {
     let command = arguments[0]
     if command == "build" {
         if collections.length(arguments) < 2 {
-            fail("Uso: nyson build arquivo.nys [-o saida.nyc]")
+            native.raise_error("Uso: nyson build arquivo.nys [-o saida.nyc]")
         }
         let input_path = arguments[1]
         let output_path = paths.replace_extension(input_path, ".nyc")
@@ -29,7 +29,7 @@ fn main(arguments) {
 
     if command == "check" {
         if collections.length(arguments) < 2 {
-            fail("Uso: nyson check arquivo.nys")
+            native.raise_error("Uso: nyson check arquivo.nys")
         }
         let source = io.read_text(arguments[1])
         compiler.compile(source)
@@ -39,7 +39,7 @@ fn main(arguments) {
 
     if command == "run" {
         if collections.length(arguments) < 2 {
-            fail("Uso: nyson run arquivo.nys")
+            native.raise_error("Uso: nyson run arquivo.nys")
         }
         let source = io.read_text(arguments[1])
         let program = compiler.compile(source)
@@ -47,5 +47,5 @@ fn main(arguments) {
         return 0
     }
 
-    fail("Comando desconhecido: " + command)
+    native.raise_error("Comando desconhecido: " + command)
 }
