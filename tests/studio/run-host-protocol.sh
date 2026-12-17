@@ -34,6 +34,12 @@ EVENT	ApplicationViewportChanged	{"width":960,"height":540}
 EVENT	PointerPressed	{"x":300,"y":310}
 EVENT	StudioUiAction	{"action":"compiler.build","value":"","number":0}
 EVENT	StudioUiAction	{"action":"compiler.run","value":"","number":0}
+EVENT	EditorSelectionChanged	{"start":0,"finish":2}
+EVENT	EditorKeyPressed	{"key":"COPY","text":"","shift":false,"ctrl":true}
+EVENT	EditorKeyPressed	{"key":"PASTE","text":"","shift":false,"ctrl":true}
+EVENT	EditorClipboardLoaded	{"contents":"xy"}
+EVENT	EditorSelectionChanged	{"start":0,"finish":2}
+EVENT	EditorKeyPressed	{"key":"CUT","text":"","shift":false,"ctrl":true}
 QUIT
 EVENTS
 
@@ -47,6 +53,8 @@ grep -q 'FS_LIST' build/studio-host-protocol.log
 grep -q 'FS_READ' build/studio-host-protocol.log
 grep -q 'FS_WRITE' build/studio-host-protocol.log
 grep -q 'FS_CREATE' build/studio-host-protocol.log
+grep -q '^CLIPBOARD_WRITE' build/studio-host-protocol.log
+grep -q '^CLIPBOARD_READ' build/studio-host-protocol.log
 grep -q 'untitled.nys' build/studio-host-protocol.log
 grep -q 'Arquivo salvo' build/studio-host-protocol.log
 grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
