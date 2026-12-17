@@ -112,8 +112,12 @@ fn compile_node(builder, syntax, code) {
     }
     if syntax.kind == "CALL" {
         compile_node(builder, syntax.children[0], code)
-        for each argument in collections.slice(syntax.children, 1) {
-            compile_node(builder, argument, code)
+        let index = 0
+        for each argument in syntax.children {
+            if index > 0 {
+                compile_node(builder, argument, code)
+            }
+            index += 1
         }
         emit(code, "CALL", collections.length(syntax.children) - 1)
         return
