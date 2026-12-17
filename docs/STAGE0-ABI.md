@@ -47,6 +47,7 @@ A new language cannot execute its first compiler without an already executable f
 - `native.bytecode_encode(program)`
 - `native.bytecode_decode(bytes)`
 - `native.bytecode_verify(program)`
+- `native.bytecode_run(program)`
 - `native.abi_version()`
 
 ## Runtime requirements
