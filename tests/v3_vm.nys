@@ -1,7 +1,7 @@
 use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use compiler.v3_ir as ir
-use runtime.v3_vm as vm
+use nyson.runtime.v3_vm as vm
 use std.core as core
 
 let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 }"
