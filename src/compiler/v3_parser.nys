@@ -348,6 +348,8 @@ fn read_declaration_parts(parser) {
         } else if current(parser).kind == ";" {
             take(parser)
             return {header: header, body: body, has_body: false}
+        } else if collections.length(header) > 0 and current(parser).line > header[collections.length(header) - 1].line {
+            return {header: header, body: body, has_body: false}
         } else {
             collections.push(header, take(parser))
         }
