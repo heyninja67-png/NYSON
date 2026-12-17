@@ -18,25 +18,15 @@ let delivered = worlds.dispatch_event(instance, "Changed", {value: 3})
 core.assert_equal(delivered, 1, "Queues one listener delivery")
 core.assert_equal(instance.queue.length, 1, "Stores pending event delivery")
 
-say "Before listener execution"
 let execution = worlds.execute_next(instance)
-say "After first listener execution"
-say "Check delivery event"
 core.assert_equal(execution.delivery.event, "Changed", "Keeps delivered event name")
-say "Check delivery binding"
 core.assert_equal(execution.delivery.binding, "change", "Keeps listener event binding")
-say "Check listener body kind"
 core.assert_equal(execution.delivery.body[0].kind, "WHEN", "Parses listener condition node")
-say "Check nested assignment"
 core.assert_equal(execution.delivery.body[0].children[0].expression.kind, "ASSIGN", "Carries conditional listener assignment AST to executor")
-say "Check event payload"
 core.assert_equal(execution.delivery.payload.value, 3, "Keeps event payload")
-say "Check state after first listener"
 core.assert_equal(worlds.get_state(instance, "count"), 8, "Executes listener state assignment")
 worlds.dispatch_event(instance, "Changed", {value: 1})
-say "Before otherwise execution"
 worlds.execute_next(instance)
-say "After otherwise execution"
 core.assert_equal(worlds.get_state(instance, "count"), 9, "Executes otherwise branch for listener")
 core.assert_equal(worlds.take_next(instance), null, "Drains event delivery queue")
 
