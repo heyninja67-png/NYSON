@@ -77,6 +77,7 @@ say "Nyson 0.3 imported function calls: OK"
 let break_source = "world BreakControl { state count: Number = 0 event Start {} listen Start { while count < 5 { count += 1; break } } }"
 let break_program = parser.parse(lexer.tokenize(break_source))
 let break_instance = worlds.create_instance(break_program, "BreakControl")
+core.assert_equal(break_program.children[0].children[1].statements[2].children[0].children[0].kind, "BREAK", "Parses break as a BREAK AST node")
 worlds.dispatch_event(break_instance, "Start", {})
 worlds.execute_next(break_instance)
 core.assert_equal(worlds.get_state(break_instance, "count"), 1, "Executes break inside a world listener loop")
