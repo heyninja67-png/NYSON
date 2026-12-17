@@ -1,3 +1,5 @@
+module nyson.studio.editor
+
 // Nyson Studio editor model.
 // Buffer, tabs, cursor, selection, dirty state and editing commands belong to Nyson.
 
