@@ -2,6 +2,7 @@
 module nyson.runtime.v3_vm
 
 use std.collections as collections
+use std.text as text
 
 fn create_state(code, functions) {
     return {code: code, functions: functions, pc: 0, stack: [], top: 0, locals: [], result: null, running: true}
