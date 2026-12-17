@@ -30,7 +30,7 @@ EVENT	EditorCursorMoved	{"offset":29}
 EVENT	EditorKeyPressed	{"key":"UP","text":"","shift":false,"ctrl":false}
 EVENT	EditorKeyPressed	{"key":"DOWN","text":"","shift":false,"ctrl":false}
 EVENT	ApplicationViewportChanged	{"width":960,"height":540}
-EVENT	PointerPressed	{"x":300,"y":210}
+EVENT	PointerPressed	{"x":300,"y":310}
 EVENT	StudioUiAction	{"action":"compiler.build","value":"","number":0}
 EVENT	StudioUiAction	{"action":"compiler.run","value":"","number":0}
 QUIT
