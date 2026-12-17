@@ -22,6 +22,13 @@ fn evaluate_binary(operator, left, right) {
     native.raise_error("Operador não suportado em inicializador de world: " + operator)
 }
 
+fn lookup_named(entries, name) {
+    for each entry in entries {
+        if entry.name == name { return {found: true, value: entry.value} }
+    }
+    return {found: false, value: null}
+}
+
 fn evaluate_initializer(expression, values, states) {
     if expression == null { return null }
     if expression.kind == "NUMBER" { return text.to_number(expression.value) }
@@ -29,8 +36,10 @@ fn evaluate_initializer(expression, values, states) {
     if expression.kind == "BOOLEAN" { return expression.value }
     if expression.kind == "NONE" { return null }
     if expression.kind == "NAME" {
-        if native.map_has(values, expression.value) { return collections.get(values, expression.value, null) }
-        if native.map_has(states, expression.value) { return collections.get(states, expression.value, null) }
+        let value_result = lookup_named(values, expression.value)
+        if value_result.found { return value_result.value }
+        let state_result = lookup_named(states, expression.value)
+        if state_result.found { return state_result.value }
         native.raise_error("Nome não definido em inicializador de world: " + expression.value)
     }
     if expression.kind == "BINARY" {
@@ -72,17 +81,17 @@ fn find_world(program, world_name) {
 
 fn create_instance(program, world_name) {
     let world = find_world(program, world_name)
-    let values = {}
-    let states = {}
+    let values = []
+    let states = []
     let events = []
     let listeners = []
 
     for each member in world.children[1].statements {
         if member.kind == "VALUE" {
-            collections.set(values, member.name, evaluate_initializer(member.expression, values, states))
+            collections.push(values, {name: member.name, value: evaluate_initializer(member.expression, values, states)})
         }
         if member.kind == "STATE" {
-            collections.set(states, member.name, evaluate_initializer(member.expression, values, states))
+            collections.push(states, {name: member.name, value: evaluate_initializer(member.expression, values, states)})
         }
         if member.kind == "EVENT" {
             collections.push(events, member.name)
@@ -96,7 +105,7 @@ fn create_instance(program, world_name) {
 }
 
 fn get_state(instance, name) {
-    return collections.get(instance.state, name, null)
+    return lookup_named(instance.state, name).value
 }
 
 fn dispatch_event(instance, event_name, payload) {
