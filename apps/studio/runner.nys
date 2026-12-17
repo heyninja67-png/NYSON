@@ -50,8 +50,9 @@ fn emit_tree_node(node, parent_id) {
 }
 
 fn emit_layout_node(rect) {
+    var children = object_field(rect, "children", [])
     io.write_line("LAYOUT\t" + text.to_string(object_field(rect, "id", "")) + "\t" + text.to_string(object_field(rect, "x", 0)) + "\t" + text.to_string(object_field(rect, "y", 0)) + "\t" + text.to_string(object_field(rect, "width", 0)) + "\t" + text.to_string(object_field(rect, "height", 0)))
-    for each child in object_field(rect, "children", []) {
+    for each child in children {
         emit_layout_node(child)
     }
 }
