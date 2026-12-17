@@ -61,7 +61,7 @@ world NysonStudioViewTree {
                                         type: "row",
                                         id: "editor-tabs",
                                         children: [
-                                            { type: "text", text: "bem-vindo.nys", style: "active-tab" }
+                                            { type: "text", textBinding: "activeFile", style: "active-tab" }
                                         ]
                                     },
                                     {
