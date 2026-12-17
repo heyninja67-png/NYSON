@@ -5,6 +5,7 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
+use std.text as text
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -222,7 +223,7 @@ world NysonStudioApplication {
                 first = selectionEnd
                 last = selectionStart
             }
-            editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
+            editorBuffer = text.slice(editorBuffer, 0, first) + text.slice(editorBuffer, last, text.length(editorBuffer))
             cursorOffset = first
             selectionAnchor = cursorOffset
             selectionEnd = cursorOffset
@@ -232,7 +233,7 @@ world NysonStudioApplication {
             when key.key == "LEFT" {
                 when nextOffset > 0 { nextOffset -= 1 }
             } otherwise {
-                when nextOffset < platform.text_length(editorBuffer) { nextOffset += 1 }
+                when nextOffset < text.length(editorBuffer) { nextOffset += 1 }
             }
             when key.shift {
                 selectionStart = selectionAnchor
@@ -250,8 +251,8 @@ world NysonStudioApplication {
                 first = selectionEnd
                 last = selectionStart
             }
-            editorBuffer = platform.text_slice(editorBuffer, 0, first) + key.text + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
-            cursorOffset = first + platform.text_length(key.text)
+            editorBuffer = text.slice(editorBuffer, 0, first) + key.text + text.slice(editorBuffer, last, text.length(editorBuffer))
+            cursorOffset = first + text.length(key.text)
             selectionAnchor = cursorOffset
             selectionStart = cursorOffset
             selectionEnd = cursorOffset
@@ -281,7 +282,7 @@ world NysonStudioApplication {
             var column = pointer.x - editorRect[0] - 12
             var targetRow = 0
             var offset = 0
-            var sourceLength = platform.text_length(editorBuffer)
+            var sourceLength = text.length(editorBuffer)
             when row < 0 { row = 0 }
             when column < 0 { column = 0 }
             while row >= 18 {
@@ -289,12 +290,12 @@ world NysonStudioApplication {
                 targetRow += 1
             }
             while offset < sourceLength and targetRow > 0 {
-                if platform.text_slice(editorBuffer, offset, offset + 1) == "\n" {
+                if text.slice(editorBuffer, offset, offset + 1) == "\n" {
                     targetRow -= 1
                 }
                 offset += 1
             }
-            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\n" {
+            while offset < sourceLength and column >= 12 and text.slice(editorBuffer, offset, offset + 1) != "\n" {
                 column -= 12
                 offset += 1
             }
