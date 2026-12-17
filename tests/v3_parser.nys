@@ -1,6 +1,7 @@
 use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use std.core as core
+use std.collections as collections
 
 let source = "module app.main use std.core as core record Count { value: Number } world Counter { state count: Count = 0 event Changed { value: Number } listen Changed as change { yield change.value } } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow locals { let total = 1 + 2; var count = 3; yield total } flow assignments { let sample = {score: 7}; sample.score = 9; yield sample.score }"
 let tokens = lexer.tokenize(source)
@@ -22,8 +23,8 @@ core.assert_equal(program.children[3].name, "Counter", "Keeps world name")
 core.assert_equal(program.children[3].children[1].tokens[0].kind, "STATE", "Preserves world state")
 core.assert_equal(program.children[3].children[1].statements[0].kind, "STATE", "Classifies world state")
 core.assert_equal(program.children[3].children[1].statements[0].name, "count", "Keeps world state name")
-core.assert_equal(program.children[3].line, 1, "Stores declaration source line")
-core.assert_equal(program.children[3].column > 0, true, "Stores declaration source column")
+core.assert_equal(collections.get(program.children[3], "line", 0), 1, "Stores declaration source line")
+core.assert_equal(collections.get(program.children[3], "column", 0) > 0, true, "Stores declaration source column")
 core.assert_equal(program.children[3].children[1].statements[0].line, 1, "Stores member source line")
 core.assert_equal(program.children[3].children[1].statements[0].column > 0, true, "Stores member source column")
 core.assert_equal(program.children[3].children[1].statements[0].expression.kind, "NUMBER", "Parses world state initializer")
