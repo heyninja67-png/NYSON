@@ -1,0 +1,29 @@
+// Diagnóstico do pipeline de bootstrap: cada fase informa se concluiu.
+use compiler.lexer as lexer
+use compiler.parser as parser
+use compiler.bytecode as bytecode
+use nyson.bytecode as codec
+use std.io as io
+use std.collections as collections
+
+let source = io.read_text("examples/hello.nys")
+
+say "NYSON-DEBUG lexer:start"
+let tokens = lexer.tokenize(source)
+say "NYSON-DEBUG lexer:ok"
+say collections.length(tokens)
+
+say "NYSON-DEBUG parser:start"
+let syntax = parser.parse(tokens)
+say "NYSON-DEBUG parser:ok"
+say syntax.kind
+
+say "NYSON-DEBUG bytecode:start"
+let program = bytecode.build(syntax)
+say "NYSON-DEBUG bytecode:ok"
+say collections.length(program.code)
+
+say "NYSON-DEBUG encode:start"
+let encoded = codec.encode(program)
+say "NYSON-DEBUG encode:ok"
+say "NYSON-DEBUG complete"
