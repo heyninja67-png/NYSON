@@ -112,6 +112,7 @@ fn execute(callable, functions) {
                 local_index += 1
             }
             if not local_found { native.raise_error("Atribuição a nome não definido: " + argument) }
+            push(state, value)
         } else if operation == "BINARY" {
             right = pop(state)
             left = pop(state)
