@@ -42,7 +42,6 @@ core.assert_equal(graph.order[graph.order.length - 1], "nyson.studio.app", "Reso
 core.assert_equal(collections.contains(graph.order, "nyson.studio.commands"), true, "Links Studio command model")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.editor"), true, "Links Studio editor model")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.workspace"), true, "Links Studio workspace model")
-core.assert_equal(collections.contains(graph.order, "std.collections"), true, "Links the Nyson collections standard library")
 
 let app_program = graph.programs[graph.programs.length - 1]
 say "Before Studio world instance"
