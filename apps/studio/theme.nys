@@ -1,0 +1,31 @@
+// Nyson Studio visual identity and design tokens.
+// The renderer consumes these values; no screen styling is delegated to another UI framework.
+
+world NysonStudioTheme {
+    value productName = "NYSON STUDIO"
+    value productTagline = "IDE NATIVA DA LINGUAGEM NYSON"
+    value themeMode = "dark"
+    value windowOrientation = "landscape"
+
+    value colorBackground = "#090D16"
+    value colorSurface = "#111827"
+    value colorSurfaceRaised = "#182235"
+    value colorBorder = "#263449"
+    value colorAccent = "#6D8DFF"
+    value colorAccentGlow = "#253B83"
+    value colorText = "#F4F7FF"
+    value colorTextMuted = "#91A0B8"
+    value colorSuccess = "#48D6A0"
+    value colorWarning = "#FFCA70"
+    value colorError = "#FF7185"
+
+    value fontInterface = "Inter"
+    value fontCode = "JetBrains Mono"
+    value editorFontSize = 14
+    value editorLineHeight = 1.55
+    value panelRadius = 14
+    value controlRadius = 9
+    value compactSpacing = 8
+    value normalSpacing = 16
+    value wideSpacing = 24
+}
