@@ -148,6 +148,57 @@ fn create_instance_with_imports(program, world_name, imports) {
     return {name: world_name, values: values, state: states, derived: derived, events: events, listeners: listeners, imports: imports, effects: [], queue: []}
 }
 
+fn program_module_name(program) {
+    for each declaration in program.children {
+        if declaration.kind == "MODULE" { return declaration.name }
+    }
+    native.raise_error("Programa sem declaração module ao vincular imports")
+}
+
+fn build_module_export(program) {
+    let module_fields = []
+    for each declaration in program.children {
+        if declaration.kind == "WORLD" {
+            let world_instance = create_instance(program, declaration.name)
+            let world_fields = []
+            for each value in world_instance.values {
+                collections.push(world_fields, {name: value.name, value: value.value})
+            }
+            for each state in world_instance.state {
+                collections.push(world_fields, {name: state.name, value: state.value})
+            }
+            collections.push(module_fields, {name: declaration.name, value: {kind: "WORLD", fields: world_fields}})
+        }
+    }
+    return {kind: "MODULE", fields: module_fields}
+}
+
+fn link_imports(graph, entry_module) {
+    let entry_program = null
+    for each program in graph.programs {
+        if program_module_name(program) == entry_module { entry_program = program }
+    }
+    if entry_program == null { native.raise_error("Módulo de entrada não encontrado no grafo: " + entry_module) }
+    let imports = []
+    for each declaration in entry_program.children {
+        if declaration.kind == "IMPORT" {
+            let imported_program = null
+            for each program in graph.programs {
+                if program_module_name(program) == declaration.name { imported_program = program }
+            }
+            if imported_program == null { native.raise_error("Import sem programa vinculado: " + declaration.name) }
+            let module_value = null
+            if declaration.name == "nyson.studio.platform" {
+                module_value = {kind: "INTRINSIC_MODULE", fields: []}
+            } else {
+                module_value = build_module_export(imported_program)
+            }
+            collections.push(imports, {name: declaration.alias, value: module_value})
+        }
+    }
+    return imports
+}
+
 fn get_state(instance, name) {
     let state_result = lookup_named(instance.state, name)
     if state_result.found { return state_result.value }
