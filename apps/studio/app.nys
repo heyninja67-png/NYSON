@@ -193,8 +193,6 @@ world NysonStudioApplication {
             savedBuffer = loaded.contents
             undoBuffer = ""
             redoBuffer = ""
-            undoStack = []
-            redoStack = []
             undoAvailable = false
             redoAvailable = false
             cursorOffset = 0
