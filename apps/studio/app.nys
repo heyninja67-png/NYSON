@@ -54,6 +54,7 @@ world NysonStudioApplication {
 
     listen ApplicationStarted {
         platform.ui_render_tree(view.NysonStudioViewTree.root)
+        platform.ui_render_layout(renderer.layout(view.NysonStudioViewTree.root, 1280, 720))
         started = true
         status = "Nyson Studio iniciado"
         platform.ui_set_binding("status", status)
