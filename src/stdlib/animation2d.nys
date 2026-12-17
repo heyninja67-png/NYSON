@@ -1,0 +1,76 @@
+// Nyson 2D animation foundation.
+// This is a Nyson-owned API foundation; runtime sampling and frame scheduling
+// become executable only after the 0.3 VM and graphics intrinsics are wired.
+
+module std.animation2d
+
+record Vec2 {
+    x: Number
+    y: Number
+}
+
+record Transform2D {
+    position: Vec2
+    scale: Vec2
+    rotation: Number
+    opacity: Number
+}
+
+record Keyframe2D {
+    time: Number
+    value: Number
+    easing: Text
+}
+
+record Track2D {
+    property: Text
+    keyframes: List<Keyframe2D>
+}
+
+record Timeline2D {
+    duration: Number
+    loop: Bool
+    tracks: List<Track2D>
+}
+
+proc clamp01(value: Number) -> Number {
+    when value < 0 { return 0 }
+    when value > 1 { return 1 }
+    return value
+}
+
+proc lerp(from: Number, to: Number, amount: Number) -> Number {
+    let t = clamp01(amount)
+    return from + (to - from) * t
+}
+
+proc ease_linear(value: Number) -> Number {
+    return clamp01(value)
+}
+
+proc ease_in_quad(value: Number) -> Number {
+    let t = clamp01(value)
+    return t * t
+}
+
+proc ease_out_quad(value: Number) -> Number {
+    let t = clamp01(value)
+    return 1 - (1 - t) * (1 - t)
+}
+
+proc ease_in_out_cubic(value: Number) -> Number {
+    let t = clamp01(value)
+    when t < 0.5 {
+        return 4 * t * t * t
+    }
+    let inverse = -2 * t + 2
+    return 1 - inverse * inverse * inverse / 2
+}
+
+proc sample_track(from: Number, to: Number, progress: Number, easing: Text) -> Number {
+    let t = clamp01(progress)
+    when easing == "ease-in" { return lerp(from, to, ease_in_quad(t)) }
+    when easing == "ease-out" { return lerp(from, to, ease_out_quad(t)) }
+    when easing == "ease-in-out" { return lerp(from, to, ease_in_out_cubic(t)) }
+    return lerp(from, to, t)
+}
