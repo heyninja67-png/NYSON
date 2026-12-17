@@ -1,0 +1,8 @@
+// API planejada: este exemplo ainda não é executável.
+use nyson.web as web
+
+web.server(port: 8080)
+web.get("/", fn(request, response) {
+    response.text("Meu primeiro site em Nyson")
+})
+web.start()
