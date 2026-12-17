@@ -443,13 +443,13 @@ fn execute_listener_statements(instance, statements, locals) {
             }
         } else if statement.kind == "WHILE" {
             iteration_count = 0
-            while evaluate_runtime_expression(statement.condition, instance, locals) and iteration_count < 100000 {
+            branch = {returned: false, broken: false, value: null}
+            while evaluate_runtime_expression(statement.condition, instance, locals) and iteration_count < 100000 and not branch.broken {
                 branch = execute_listener_statements(instance, statement.children, locals)
                 if branch.returned { return branch }
-                if branch.broken { break }
                 iteration_count += 1
             }
-            if iteration_count >= 100000 {
+            if iteration_count >= 100000 and not branch.broken {
                 native.raise_error("Limite de iterações excedido em listener Nyson")
             }
         } else if statement.kind == "OTHERWISE" {
