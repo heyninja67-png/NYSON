@@ -11,6 +11,15 @@ let sources = [
     {source: io.read_text("apps/studio/view_tree.nys")}
 ]
 
+
+let studio_sources = ["studio", "app", "commands", "diagnostics", "editor", "platform", "shell", "syntax_highlighting", "theme", "ui_runtime", "view_tree", "workspace", "termux"]
+let studio_source = ""
+for each source_name in studio_sources {
+    studio_source = io.read_text("apps/studio/" + source_name + ".nys")
+    parser.parse(lexer.tokenize(studio_source))
+    say "Parsed Studio source: " + source_name
+}
+
 say "Parsing apps/studio/app.nys"
 parser.parse(lexer.tokenize(sources[0].source))
 say "Parsing apps/studio/platform.nys"
