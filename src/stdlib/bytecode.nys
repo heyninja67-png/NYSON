@@ -1,0 +1,10 @@
+module nyson.bytecode
+
+// Canonical, versioned encoding is part of the Nyson runtime contract.
+fn encode(program) {
+    return native.bytecode_encode(program)
+}
+
+fn decode(bytes) {
+    return native.bytecode_decode(bytes)
+}
