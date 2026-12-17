@@ -131,6 +131,12 @@ fn compile_node(builder, syntax, code) {
         emit(code, "DEFINE", {name: syntax.value.name, constant: true})
         return
     }
+
+    if syntax.kind == "LAMBDA" {
+        let function_index = compile_function(builder, syntax)
+        emit(code, "MAKE_FUNCTION", function_index)
+        return
+    }
     if syntax.kind == "IMPORT" {
         emit(code, "IMPORT", syntax.value)
         return
