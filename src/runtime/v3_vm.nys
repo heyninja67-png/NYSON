@@ -13,7 +13,7 @@ fn push(state, value) {
 }
 
 fn pop(state) {
-    if state.top == 0 { native.raise_error("Pilha Nyson 0.3 vazia") }
+    if state.top == 0 { native.raise_error("Pilha Nyson 0.3 vazia em pc " + text.to_string(state.pc)) }
     state.top -= 1
     return state.stack[state.top]
 }
