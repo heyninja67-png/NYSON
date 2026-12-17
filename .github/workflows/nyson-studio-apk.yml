@@ -47,23 +47,24 @@ jobs:
           perl -0pi -e 's/Array array;/Array *array;/; s/v\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \*a = &v->as\.array;/Array *a = v->as.array;/; s/\.as\.array\.(len|items|cap)/.as.array->$1/g; s/->as\.array\.(len|items|cap)/->as.array->$1/g' build/stage0.c
           NDK="$ANDROID_HOME/ndk/27.2.12479018"
           TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          "$TOOLCHAIN/aarch64-linux-android24-clang" -std=c11 -O2 build/stage0.c -lm -o build/nyson-arm64
-          "$TOOLCHAIN/x86_64-linux-android24-clang" -std=c11 -O2 build/stage0.c -lm -o build/nyson-x86_64
-          file build/nyson-arm64 build/nyson-x86_64
+          "$TOOLCHAIN/aarch64-linux-android24-clang" -std=c11 -O2 -fPIC -shared -Wl,-soname,libnysonruntime.so build/stage0.c -lm -o build/libnysonruntime-arm64.so
+          "$TOOLCHAIN/x86_64-linux-android24-clang" -std=c11 -O2 -fPIC -shared -Wl,-soname,libnysonruntime.so build/stage0.c -lm -o build/libnysonruntime-x86_64.so
+          file build/libnysonruntime-arm64.so build/libnysonruntime-x86_64.so
+          readelf -Ws build/libnysonruntime-x86_64.so | grep -E "[[:space:]]main$"
 
       - name: Package Nyson runtime and Nyson source modules as APK assets
         run: |
           ASSETS="apps/studio/android/app/src/main/assets"
+          JNI_LIBS="apps/studio/android/app/src/main/jniLibs"
           mkdir -p "$ASSETS/src/compiler" "$ASSETS/src/runtime" "$ASSETS/src/stdlib"
-          mkdir -p "$ASSETS/apps/studio" "$ASSETS/nyson-runtime/arm64-v8a" "$ASSETS/nyson-runtime/x86_64"
-          cp build/nyson-arm64 "$ASSETS/nyson-runtime/arm64-v8a/nyson"
-          cp build/nyson-x86_64 "$ASSETS/nyson-runtime/x86_64/nyson"
-          chmod 755 "$ASSETS"/nyson-runtime/*/nyson
+          mkdir -p "$ASSETS/apps/studio" "$JNI_LIBS/arm64-v8a" "$JNI_LIBS/x86_64"
+          cp build/libnysonruntime-arm64.so "$JNI_LIBS/arm64-v8a/libnysonruntime.so"
+          cp build/libnysonruntime-x86_64.so "$JNI_LIBS/x86_64/libnysonruntime.so"
           cp -R src/compiler/. "$ASSETS/src/compiler/"
           cp -R src/runtime/. "$ASSETS/src/runtime/"
           cp -R src/stdlib/. "$ASSETS/src/stdlib/"
           cp apps/studio/*.nys "$ASSETS/apps/studio/"
-          (cd "$ASSETS" && find src apps nyson-runtime -type f -print | sort > nyson-assets.list)
+          (cd "$ASSETS" && find src apps -type f -print | sort > nyson-assets.list)
           test -s "$ASSETS/nyson-assets.list"
 
       - uses: gradle/actions/setup-gradle@v4
