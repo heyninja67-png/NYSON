@@ -21,7 +21,8 @@ world NysonStudioViewTree {
                             { type: "text", id: "brand", text: "NYSON", style: "brand" },
                             { type: "text", id: "product", text: "STUDIO", style: "product" },
                             { type: "spacer" },
-                            { type: "button", id: "command-palette", text: "Buscar comando", action: "open-command-palette" },
+                            { type: "button", id: "command-palette", text: "Buscar comando", action: "command.palette" },
+                            { type: "button", id: "save-file", text: "Salvar", action: "file.save" },
                             { type: "button", id: "run-project", text: "Executar", action: "compiler.run", enabled: false }
                         ]
                     },
