@@ -274,6 +274,7 @@ fn parse_body_tokens(tokens) {
     let else_depth = 0
     let else_reading = false
     let has_else = false
+    var nested_statements = []
 
     while cursor < length {
         start = cursor
@@ -320,7 +321,7 @@ fn parse_body_tokens(tokens) {
             if collections.length(else_segment) < 2 or else_segment[1].kind != "{" { native.raise_error("Esperado bloco após else") }
             else_children = parse_body_tokens(nested_block_tokens(else_segment, true))
         }
-        let nested_statements = []
+        nested_statements = []
         if current_kind != "EVENT" and current_kind != "RECORD" {
             nested_statements = parse_body_tokens(nested)
         }
