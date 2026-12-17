@@ -19,6 +19,18 @@ Uma ponte mínima de plataforma pode permanecer temporariamente para ciclo de vi
 - O compilador/runtime 0.3 ainda são parciais; Build/Run de projetos não deve ser anunciado como completo.
 - A compilação APK passou em uma execução anterior, mas a instalação/abertura no emulador daquela execução não teve conclusão confirmada.
 
+## Próxima fatia de migração — editor controlado por Nyson
+
+A primeira substituição funcional deve migrar o caminho completo de edição, não apenas mover estruturas de dados:
+
+1. O host recebe eventos Android brutos (toque, tecla, texto/composição e viewport) e os encaminha ao runner, sem calcular offsets nem editar texto.
+2. Nyson mantém o buffer, cursor, âncora, seleção, foco, estado de composição e histórico.
+3. Nyson processa inserir, apagar, mover cursor, selecionar, desfazer/refazer e emitir o novo estado visual.
+4. O host apresenta comandos de desenho de baixo nível e devolve eventos; não interpreta ações do editor.
+5. Testes de protocolo cobrem inserção, backspace, seleção/substituição, setas, Enter, Tab, Unicode/IME, rotação e buffer vazio antes de remover o caminho antigo em C.
+
+**Não existe ainda essa fatia ponta a ponta.** O módulo `editor.nys` declara parte do modelo e eventos, mas o runner ainda não o instancia como autoridade do editor e o host C continua implementando a edição. Portanto, não contar o módulo isolado como migração concluída.
+
 ## Migração obrigatória
 
 1. Integrar frontend 0.3, semântica, bytecode e VM reais.
