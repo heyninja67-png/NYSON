@@ -1,23 +1,25 @@
-# Nyson Architecture — 0.1.0
+# Arquitetura da Nyson
 
-## Current execution pipeline
+## Separação de camadas
 
-`source (.nys) → lexer → tokens → parser → AST → interpreter → output`
+1. **Nyson VM (Stage 0):** runtime nativo mínimo e multiplataforma, responsável por carregar bytecode, memória, chamadas de sistema e ABI.
+2. **Compiler:** código-fonte Nyson em `src/compiler`; converte `.nys` em bytecode `.nyc`.
+3. **Standard Library:** módulos de alto nível escritos em Nyson em `src/stdlib`.
+4. **CLI e ferramentas:** também escritas em Nyson; comandos previstos: `run`, `check`, `build`, `repl`, `install`.
+5. **Studio:** editor posterior que usa o parser e diagnóstico oficiais.
 
-- **Lexer:** converts source text into tokens and tracks line numbers.
-- **Parser:** validates grammar and creates a small AST.
-- **Interpreter:** evaluates statements and expressions in an environment.
-- **Environment:** stores variables, constants and lexical parent scopes.
-- **CLI:** exposes run, check and repl commands.
+## Pipeline alvo
 
-## Host implementation
+`arquivo .nys → lexer → parser → AST → análise semântica → bytecode .nyc → Nyson VM`
 
-The current interpreter is implemented in Python 3.10+. Python is the implementation language for the prototype runtime, not the language users write. The long-term plan is to ship a standalone runtime so end users do not need to manage Python.
+## ABI mínima do bootstrap
 
-## Safety boundaries
+A VM Stage 0 fornecerá operações documentadas e pequenas: ler argumentos, ler/escrever arquivos, entrada/saída de terminal, alocar memória, trabalhar com bytes e encerrar processo. APIs de alto nível não pertencem ao bootstrap.
 
-Nyson code does not receive Python `eval`, `exec`, imports or arbitrary host objects. The runtime has basic loop limits, but it is not a hardened sandbox. Untrusted programs must not be run with sensitive privileges.
+## Regra de implementação
 
-## Planned evolution
+Compilador, bibliotecas padrão, ferramentas e testes devem estar em Nyson. O binário Stage 0 é o único componente nativo de bootstrap e será fornecido pronto para cada plataforma. Não será necessário ao usuário instalar Python, Node.js ou um SDK de outra linguagem.
 
-The architecture should keep the language grammar independent from host integrations. Modules for Discord, web, apps, games and databases should be implemented as explicit standard-library packages with documented permissions and stable APIs.
+## Estado
+
+A arquitetura está especificada; o Stage 0 e o ciclo de self-hosting ainda não estão concluídos. A especificação é provisória até haver testes executados pela própria VM.
