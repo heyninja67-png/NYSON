@@ -26,7 +26,7 @@ fn append_render_node(node, parent_id, commands) {
     }
 }
 
-proc build_render_plan(root) {
+fn build_render_plan(root) {
     let commands = []
     let root_kind = node_field(root, "type")
     let root_id = node_field(root, "id")
