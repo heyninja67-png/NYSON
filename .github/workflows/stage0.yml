@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p build
           gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          patch -p1 --fuzz=2 < bootstrap/native/stage0-scope.patch
 
       - name: Compile Stage 0
         run: |
