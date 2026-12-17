@@ -14,6 +14,45 @@ fn fail(state, message) {
     collections.push(state.errors, message)
 }
 
+fn infer_expression_type(expression, state) {
+    if expression == null { return "None" }
+    if expression.kind == "NUMBER" { return "Number" }
+    if expression.kind == "STRING" { return "Text" }
+    if expression.kind == "BOOLEAN" { return "Bool" }
+    if expression.kind == "NONE" { return "None" }
+    if expression.kind == "LIST" { return "List" }
+    if expression.kind == "OBJECT" { return "Record" }
+    if expression.kind == "DECLARE" { return infer_expression_type(expression.value, state) }
+    if expression.kind == "ASSIGN" { return infer_expression_type(expression.children[1], state) }
+    if expression.kind == "UNARY" {
+        let operand_type = infer_expression_type(expression.children[0], state)
+        if expression.operator == "NOT" or expression.operator == "!" {
+            if operand_type != "Bool" and operand_type != "Any" { fail(state, "Operador lógico exige Bool") }
+            return "Bool"
+        }
+        if operand_type != "Number" and operand_type != "Any" { fail(state, "Negação numérica exige Number") }
+        return "Number"
+    }
+    if expression.kind == "BINARY" {
+        let left_type = infer_expression_type(expression.children[0], state)
+        let right_type = infer_expression_type(expression.children[1], state)
+        if expression.operator == "AND" or expression.operator == "OR" or expression.operator == "&&" or expression.operator == "||" {
+            if left_type != "Bool" and left_type != "Any" { fail(state, "Operador lógico exige Bool à esquerda") }
+            if right_type != "Bool" and right_type != "Any" { fail(state, "Operador lógico exige Bool à direita") }
+            return "Bool"
+        }
+        if expression.operator == "==" or expression.operator == "!=" or expression.operator == "<" or expression.operator == ">" or expression.operator == "<=" or expression.operator == ">=" {
+            if left_type != right_type and left_type != "Any" and right_type != "Any" { fail(state, "Comparação entre tipos incompatíveis") }
+            return "Bool"
+        }
+        if expression.operator == "+" and left_type == "Text" and right_type == "Text" { return "Text" }
+        if left_type != "Number" and left_type != "Any" { fail(state, "Operação aritmética exige Number à esquerda") }
+        if right_type != "Number" and right_type != "Any" { fail(state, "Operação aritmética exige Number à direita") }
+        return "Number"
+    }
+    return "Any"
+}
+
 fn visit_expression(expression, state) {
     if expression == null { return }
     state.expression_count += 1
@@ -22,6 +61,7 @@ fn visit_expression(expression, state) {
         return
     }
     if expression.kind == "BINARY" or expression.kind == "ASSIGN" or expression.kind == "INDEX" {
+        if expression.kind == "BINARY" { infer_expression_type(expression, state) }
         if collections.length(expression.children) != 2 {
             fail(state, "Expressão " + expression.kind + " exige dois operandos")
             return
@@ -37,6 +77,7 @@ fn visit_expression(expression, state) {
         return
     }
     if expression.kind == "GET" or expression.kind == "UNARY" {
+        if expression.kind == "UNARY" { infer_expression_type(expression, state) }
         if collections.length(expression.children) != 1 {
             fail(state, "Expressão " + expression.kind + " exige um operando")
             return
