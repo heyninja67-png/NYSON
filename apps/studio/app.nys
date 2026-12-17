@@ -5,7 +5,6 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
-use std.text as text
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -176,10 +175,10 @@ world NysonStudioApplication {
     }
 
     listen EditorTextInput as input {
-        let before = text.slice(editorBuffer, 0, selectionStart)
-        let after = text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+        let before = native.text_slice(editorBuffer, 0, selectionStart)
+        let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
         editorBuffer = before + input.text + after
-        cursorOffset = selectionStart + text.length(input.text)
+        cursorOffset = selectionStart + native.text_length(input.text)
         selectionAnchor = cursorOffset
         selectionStart = cursorOffset
         selectionEnd = cursorOffset
@@ -197,8 +196,8 @@ world NysonStudioApplication {
             selectionStart = cursorOffset - 1
         }
         when selectionStart != selectionEnd {
-            let before = text.slice(editorBuffer, 0, selectionStart)
-            let after = text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+            let before = native.text_slice(editorBuffer, 0, selectionStart)
+            let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
             editorBuffer = before + after
             cursorOffset = selectionStart
             selectionAnchor = cursorOffset
@@ -216,7 +215,7 @@ world NysonStudioApplication {
     listen EditorMoveRequested as movement {
         let next = cursorOffset + movement.delta
         when next < 0 { next = 0 }
-        when next > text.length(editorBuffer) { next = text.length(editorBuffer) }
+        when next > native.text_length(editorBuffer) { next = native.text_length(editorBuffer) }
         cursorOffset = next
         when movement.extend {
             selectionStart = selectionAnchor
