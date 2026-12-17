@@ -16,6 +16,9 @@ const KEYWORDS = {
     "null": "NULL", "nulo": "NULL",
     "and": "AND", "e": "AND", "or": "OR", "ou": "OR",
     "not": "NOT", "não": "NOT", "nao": "NOT",
+    "for": "FOR", "each": "EACH", "in": "IN",
+    "para": "PARA", "cada": "CADA", "em": "IN",
+    "use": "USE", "as": "AS", "module": "MODULE", "modulo": "MODULE", "módulo": "MODULE",
     "say": "SAY", "print": "SAY", "diga": "SAY", "mostrar": "SAY"
 }
 
