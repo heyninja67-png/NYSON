@@ -1,3 +1,5 @@
+module nyson.studio.shell
+
 // Nyson Studio application shell.
 // This is the Nyson-owned screen/navigation model; platform.nys supplies drawing primitives only.
 
