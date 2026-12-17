@@ -7,7 +7,7 @@ use std.paths as paths
 
 fn main(arguments) {
     if collections.length(arguments) == 0 {
-        io.write_line("Nyson — compilador self-hosted")
+        io.write_line("Nyson — CLI do bootstrap Stage 0")
         io.write_line("Uso: nyson run|check|build arquivo.nys")
         return 0
     }
