@@ -1,0 +1,56 @@
+// Nyson Studio application entry point.
+// This module owns launch flow and delegates only OS primitives to the platform host.
+
+module nyson.studio.app
+
+use nyson.studio.platform as platform
+use nyson.studio.view_tree as view
+
+world NysonStudioApplication {
+    state started: Bool = false
+    state resumed: Bool = false
+    state status: Text = "Inicializando Nyson Studio"
+
+    event ApplicationStarted {}
+    event ApplicationResumed {}
+    event ApplicationPaused {}
+    event StudioActionRequested { id: Text }
+    event ProjectOpenRequested {}
+    event FileSaveRequested { path: Text, contents: Text }
+    event ApplicationStatusChanged { message: Text }
+
+    listen ApplicationStarted {
+        platform.ui_render_tree(view.root)
+        started = true
+        status = "Nyson Studio iniciado"
+    }
+
+    listen ApplicationResumed {
+        resumed = true
+        when started { platform.ui_render_tree(view.root) }
+    }
+
+    listen ApplicationPaused {
+        resumed = false
+    }
+
+    listen ApplicationStatusChanged as changed {
+        status = changed.message
+    }
+
+    listen StudioActionRequested as action {
+        when action.id == "project.open" {
+            emit ProjectOpenRequested
+        } otherwise when action.id == "app.settings" {
+            status = "Configurações ainda em implementação"
+        } otherwise when action.id == "view.console" {
+            status = "Alternância do console solicitada"
+        } otherwise when action.id == "file.new" {
+            status = "Novo arquivo solicitado"
+        } otherwise when action.id == "file.save" {
+            status = "Salvamento solicitado"
+        } otherwise when action.id == "editor.find" {
+            status = "Busca no editor solicitada"
+        }
+    }
+}
