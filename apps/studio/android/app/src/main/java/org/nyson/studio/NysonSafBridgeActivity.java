@@ -7,6 +7,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Looper;
 import androidx.documentfile.provider.DocumentFile;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -14,6 +15,9 @@ import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Thin Android SAF bridge. Project/editor behavior remains in Nyson. */
 public final class NysonSafBridgeActivity extends Activity {
@@ -55,7 +59,7 @@ public final class NysonSafBridgeActivity extends Activity {
     }
 
     /** Android clipboard access is exposed as a primitive; editing decisions stay in Nyson. */
-    public static String readClipboard(Activity owner) {
+    private static String readClipboardOnUiThread(Activity owner) {
         try {
             ClipboardManager clipboard = (ClipboardManager) owner.getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard == null || !clipboard.hasPrimaryClip()) return "";
@@ -68,13 +72,38 @@ public final class NysonSafBridgeActivity extends Activity {
         }
     }
 
+    public static String readClipboard(Activity owner) {
+        if (Looper.myLooper() == Looper.getMainLooper()) return readClipboardOnUiThread(owner);
+        AtomicReference<String> result = new AtomicReference<>("");
+        CountDownLatch latch = new CountDownLatch(1);
+        owner.runOnUiThread(() -> {
+            result.set(readClipboardOnUiThread(owner));
+            latch.countDown();
+        });
+        try { latch.await(2, TimeUnit.SECONDS); }
+        catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+        return result.get();
+    }
+
     public static void writeClipboard(Activity owner, String contents) {
-        try {
-            ClipboardManager clipboard = (ClipboardManager) owner.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText("Nyson", contents == null ? "" : contents));
-            }
-        } catch (Exception ignored) {}
+        Runnable write = () -> {
+            try {
+                ClipboardManager clipboard = (ClipboardManager) owner.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Nyson", contents == null ? "" : contents));
+                }
+            } catch (Exception ignored) {}
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) write.run();
+        else {
+            CountDownLatch latch = new CountDownLatch(1);
+            owner.runOnUiThread(() -> {
+                write.run();
+                latch.countDown();
+            });
+            try { latch.await(2, TimeUnit.SECONDS); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+        }
     }
 
     public static String listDirectory(Activity owner, String path) {
