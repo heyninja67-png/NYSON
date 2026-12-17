@@ -10,6 +10,9 @@ platform="$root/apps/studio/platform.nys"
 host="$root/src/v3/compiler/host.nys"
 ast="$root/src/v3/compiler/ast.nys"
 frontend="$root/src/v3/compiler/frontend.nys"
+workspace="$root/apps/studio/workspace.nys"
+shell="$root/apps/studio/shell.nys"
+theme="$root/apps/studio/theme.nys"
 
 require_pattern() {
   local file="$1"
@@ -63,6 +66,18 @@ done
 for word in module intrinsic fs_read_text ui_window_create; do
   require_pattern "$platform" "\\b$word\\b" "platform contract construct $word"
 done
+
+# Studio application modules are authored in Nyson. These checks guard source presence;
+# they do not claim that a renderer or Android runtime exists.
+require_pattern "$workspace" "world NysonStudioWorkspace" "Studio workspace model"
+require_pattern "$workspace" "WorkspaceFilesLoaded" "Studio project file event"
+require_pattern "$workspace" "FileFilterChanged" "Studio file filtering event"
+require_pattern "$shell" "world NysonStudioShell" "Studio shell model"
+require_pattern "$shell" "CommandPaletteToggled" "Studio command palette state"
+require_pattern "$shell" "SettingsToggled" "Studio settings state"
+require_pattern "$theme" "world NysonStudioTheme" "Studio theme model"
+require_pattern "$theme" "colorBackground" "Studio background token"
+require_pattern "$theme" "fontCode" "Studio code font token"
 
 echo "Nyson 0.3 source-contract checks: PASS"
 echo "Note: these are source integrity checks, not executable parser conformance tests."
