@@ -1,3 +1,5 @@
+module nyson.studio.termux
+
 // Nyson Termux command-line front end.
 // The final executable is the Nyson compiler/runtime, not a Python or Node wrapper.
 
