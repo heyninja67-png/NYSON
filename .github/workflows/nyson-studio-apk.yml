@@ -63,6 +63,13 @@ jobs:
       - name: Build Nyson Studio APK
         run: gradle -p apps/studio/android assembleDebug
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nyson-studio-android-apk
+          path: apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+
       - name: Install and launch on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -87,9 +94,3 @@ jobs:
             grep -q "Abrir pasta" build/nyson-studio-window.xml
             grep -q "Salvar" build/nyson-studio-window.xml
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nyson-studio-android-apk
-          path: apps/studio/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: warn
