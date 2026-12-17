@@ -41,10 +41,12 @@ fn visit_module(name, modules, visiting, visited, order) {
 fn resolve(sources, entry) {
     let module_map = {}
     let module_count = 0
+    var program = null
+    var name = ""
 
     for each source in sources {
-        let program = parser.parse(lexer.tokenize(source.source))
-        let name = declared_module(program)
+        program = parser.parse(lexer.tokenize(source.source))
+        name = declared_module(program)
         if native.map_has(module_map, name) {
             native.raise_error("Módulo Nyson duplicado: " + name)
         }
