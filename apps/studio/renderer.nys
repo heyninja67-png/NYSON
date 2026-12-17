@@ -13,8 +13,8 @@ fn array_push(items, item) {
 }
 
 fn field(node, name, fallback) {
-    let index = 0
-    let item = none
+    var index = 0
+    var item = none
     while index < array_length(node.fields) {
         item = node.fields[index]
         if item.name == name { return item.value }
@@ -36,23 +36,23 @@ fn node_type(node) {
 }
 
 fn layout_node(node, x, y, width, height) {
-    let kind = node_type(node)
-    let children = field(node, "children", [])
-    let count = array_length(children)
-    let direction = "column"
-    let fixed = 0
-    let grow_count = 0
-    let remaining = 0
-    let cursor = 0
-    let child = none
-    let child_width = 0
-    let child_height = 0
-    let requested = 0
-    let child_x = x
-    let child_y = y
-    let layouts = []
-    let child_layout = none
-    let index = 0
+    var kind = node_type(node)
+    var children = field(node, "children", [])
+    var count = array_length(children)
+    var direction = "column"
+    var fixed = 0
+    var grow_count = 0
+    var remaining = 0
+    var cursor = 0
+    var child = none
+    var child_width = 0
+    var child_height = 0
+    var requested = 0
+    var child_x = x
+    var child_y = y
+    var layouts = []
+    var child_layout = none
+    var index = 0
 
     if kind == "row" { direction = "row" }
 
@@ -137,10 +137,10 @@ fn contains(rect, px, py) {
 }
 
 fn hit_test_deep(rect, px, py, found) {
-    let children = rect.children
-    let index = array_length(children) - 1
-    let child = none
-    let result = found
+    var children = rect.children
+    var index = array_length(children) - 1
+    var child = none
+    var result = found
     while index >= 0 {
         child = children[index]
         if contains(child, px, py) {
