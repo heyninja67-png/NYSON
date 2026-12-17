@@ -199,4 +199,24 @@ worlds.execute_next(vertical_instance)
 core.assert_equal(worlds.get_state(vertical_instance, "cursorOffset"), 10, "Restores preferred column on the next longer line")
 
 
+// Verify clipboard effects and paste editing stay in Nyson.
+let clipboard_instance = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
+worlds.dispatch_event(clipboard_instance, "FileContentsLoaded", {path: "/projects/demo/clipboard.nys", contents: "abc", success: true})
+worlds.execute_next(clipboard_instance)
+worlds.dispatch_event(clipboard_instance, "EditorSelectionChanged", {start: 0, finish: 2})
+worlds.execute_next(clipboard_instance)
+worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "COPY", text: "", shift: false, ctrl: true})
+worlds.execute_next(clipboard_instance)
+let copy_effect = clipboard_instance.effects[clipboard_instance.effects.length - 1]
+core.assert_equal(copy_effect.name, "clipboard_write_text", "Copy requests the platform clipboard primitive")
+core.assert_equal(copy_effect.args[0], "ab", "Copy extracts the selected Nyson text")
+worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "PASTE", text: "", shift: false, ctrl: true})
+worlds.execute_next(clipboard_instance)
+let paste_effect = clipboard_instance.effects[clipboard_instance.effects.length - 1]
+core.assert_equal(paste_effect.name, "clipboard_read_text", "Paste requests clipboard text from Android")
+core.assert_equal(paste_effect.args[0], "EditorClipboardLoaded", "Paste registers a Nyson completion event")
+worlds.dispatch_event(clipboard_instance, "EditorClipboardLoaded", {contents: "XY"})
+worlds.execute_next(clipboard_instance)
+core.assert_equal(worlds.get_state(clipboard_instance, "editorBuffer"), "XYc", "Paste replaces the current selection in Nyson")
+
 say "Nyson Studio asynchronous platform bridge: OK"
