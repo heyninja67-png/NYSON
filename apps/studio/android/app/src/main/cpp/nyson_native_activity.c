@@ -21,25 +21,19 @@
 #define TAG "NysonNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,TAG,__VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,TAG,__VA_ARGS__)
-#define MAX_RECTS 128
-#define MAX_NODES 128
-#define MAX_FILES 128
 #define EDITOR_CAP 8192
 
-typedef struct { char id[64]; int x,y,w,h; } LayoutRect;
 typedef struct { int x,y; char text[8]; } EditorGlyph;
 typedef struct { int x,y,w,h; } EditorSelectionRect;
-typedef struct { char id[64], type[24], text[256], style[64], action[96], binding[64], background[32], placeholder[128]; int enabled; } UiNode;
+typedef struct { int kind,x,y,w,h,scale; char color[32],text[512]; } DrawCommand;
 typedef struct {
     struct android_app *app;
     EGLDisplay display; EGLSurface surface; EGLContext context; EGLConfig config;
     int width,height,input_fd,output_fd;
     pid_t runner_pid;
     char line[8192]; size_t line_len;
-    LayoutRect rects[MAX_RECTS]; int rect_count;
-    UiNode nodes[MAX_NODES]; int node_count;
-    char files[MAX_FILES][160]; int file_count;
-    EditorGlyph editor_glyphs[EDITOR_CAP]; EditorSelectionRect editor_selections[EDITOR_CAP]; int editor_glyph_count,editor_selection_count,editor_has_content,editor_cursor_x,editor_cursor_y,editor_cursor_visible; char console_output[2048]; int focused;
+    DrawCommand draw_commands[512]; int draw_count;
+    EditorGlyph editor_glyphs[EDITOR_CAP]; EditorSelectionRect editor_selections[EDITOR_CAP]; int editor_glyph_count,editor_selection_count,editor_has_content,editor_cursor_x,editor_cursor_y,editor_cursor_visible,focused;
     GLuint program; GLint color_loc;
 } Host;
 static Host *g_host = NULL;
@@ -139,17 +133,28 @@ static int start_runner(Host*h){
     return 0;
 }
 
-static LayoutRect* find_rect(Host*h,const char*id){for(int i=0;i<h->rect_count;i++)if(!strcmp(h->rects[i].id,id))return &h->rects[i];return NULL;}
-static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
-static UiNode* find_node(Host*h,const char*id){for(int i=0;i<h->node_count;i++)if(!strcmp(h->nodes[i].id,id))return &h->nodes[i];return NULL;}
-static void set_node_property(UiNode*n,const char*key,const char*raw){char value[512];json_decode(raw,value,sizeof(value));if(!strcmp(key,"text"))safe_copy(n->text,sizeof(n->text),value);else if(!strcmp(key,"style"))safe_copy(n->style,sizeof(n->style),value);else if(!strcmp(key,"action"))safe_copy(n->action,sizeof(n->action),value);else if(!strcmp(key,"textBinding"))safe_copy(n->binding,sizeof(n->binding),value);else if(!strcmp(key,"background"))safe_copy(n->background,sizeof(n->background),value);else if(!strcmp(key,"placeholder"))safe_copy(n->placeholder,sizeof(n->placeholder),value);else if(!strcmp(key,"enabled"))n->enabled=strcmp(value,"false")!=0;}
 static void protocol(Host*h,char*line){if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
  if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_has_content=atoi(line+13)>0;h->editor_cursor_visible=0;return;}
  if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
  if(!strncmp(line,"EDITOR_SELECTION\t",17)){if(h->editor_selection_count<EDITOR_CAP){EditorSelectionRect*s=&h->editor_selections[h->editor_selection_count++];sscanf(line+17,"%d\t%d\t%d\t%d",&s->x,&s->y,&s->w,&s->h);}return;}
  if(!strncmp(line,"EDITOR_CURSOR\t",14)){sscanf(line+14,"%d\t%d",&h->editor_cursor_x,&h->editor_cursor_y);h->editor_cursor_visible=1;return;}
  if(!strcmp(line,"EDITOR_END"))return;
-if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FS_WRITE\t",9)){handle_fs_command(h,line);return;}if(!strcmp(line,"READY")){LOGI("Nyson runtime READY");send_viewport(h);return;}if(!strncmp(line,"NODE\t",5)){char*id=line+5;char*t1=strchr(id,'\t');if(!t1)return;*t1=0;char*type=t1+1;char*t2=strchr(type,'\t');if(t2)*t2=0;UiNode*n=find_node(h,id);if(!n&&h->node_count<MAX_NODES){n=&h->nodes[h->node_count++];memset(n,0,sizeof(*n));safe_copy(n->id,sizeof(n->id),id);n->enabled=1;}if(n)safe_copy(n->type,sizeof(n->type),type);return;}if(!strncmp(line,"PROP\t",5)){char*id=line+5;char*t1=strchr(id,'\t');if(!t1)return;*t1=0;char*key=t1+1;char*t2=strchr(key,'\t');if(!t2)return;*t2=0;UiNode*n=find_node(h,id);if(n)set_node_property(n,key,t2+1);return;}if(!strncmp(line,"LAYOUT\t",7)){char id[64];int x,y,w,hh;if(sscanf(line+7,"%63[^\t]\t%d\t%d\t%d\t%d",id,&x,&y,&w,&hh)==5){LayoutRect*r=find_rect(h,id);if(!r&&h->rect_count<MAX_RECTS){r=&h->rects[h->rect_count++];safe_copy(r->id,sizeof(r->id),id);}if(r){r->x=x;r->y=y;r->w=w;r->h=hh;}}return;}if(!strcmp(line,"FILES_BEGIN")){h->file_count=0;return;}if(!strncmp(line,"FILE\t",5)){char name[160],path[512];if(sscanf(line+5,"%159[^\t]\t%511s",name,path)==2&&h->file_count<MAX_FILES)safe_copy(h->files[h->file_count++],sizeof(h->files[0]),name);return;}if(!strncmp(line,"BIND\t",5)){char*name=line+5;char*tab=strchr(name,'\t');if(!tab)return;*tab=0;char value[EDITOR_CAP];json_decode(tab+1,value,sizeof(value));if(!strcmp(name,"consoleOutput"))safe_copy(h->console_output,sizeof(h->console_output),value);else for(int i=0;i<h->node_count;i++)if(!strcmp(h->nodes[i].binding,name))safe_copy(h->nodes[i].text,sizeof(h->nodes[i].text),value);return;}if(!strncmp(line,"EFFECT\t",7))LOGI("Nyson effect: %s",line+7);if(!strncmp(line,"ERROR",5))LOGE("Nyson runtime: %s",line);}
+if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FSstatic void protocol(Host*h,char*line){
+ if(!strcmp(line,"FRAME_BEGIN")){h->draw_count=0;return;}
+ if(!strncmp(line,"DRAW_RECT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];memset(c,0,sizeof(*c));c->kind=1;sscanf(line+10,"%d\t%d\t%d\t%d\t%31s",&c->x,&c->y,&c->w,&c->h,c->color);}return;}
+ if(!strncmp(line,"DRAW_TEXT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];char raw[512]={0};memset(c,0,sizeof(*c));c->kind=2;if(sscanf(line+10,"%d\t%d\t%d\t%511[^\n]",&c->x,&c->y,&c->scale,raw)==4)json_decode(raw,c->text,sizeof(c->text));}return;}
+ if(!strcmp(line,"FRAME_END"))return;
+ if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_has_content=atoi(line+13)>0;h->editor_cursor_visible=0;return;}
+ if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
+ if(!strncmp(line,"EDITOR_SELECTION\t",17)){if(h->editor_selection_count<EDITOR_CAP){EditorSelectionRect*s=&h->editor_selections[h->editor_selection_count++];sscanf(line+17,"%d\t%d\t%d\t%d",&s->x,&s->y,&s->w,&s->h);}return;}
+ if(!strncmp(line,"EDITOR_CURSOR\t",14)){sscanf(line+14,"%d\t%d",&h->editor_cursor_x,&h->editor_cursor_y);h->editor_cursor_visible=1;return;}
+ if(!strcmp(line,"EDITOR_END"))return;
+ if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
+ if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FS_WRITE\t",9)){handle_fs_command(h,line);return;}
+ if(!strcmp(line,"READY")){LOGI("Nyson runtime READY");send_viewport(h);return;}
+ if(!strncmp(line,"EFFECT\t",7))LOGI("Nyson effect: %s",line+7);
+ if(!strncmp(line,"ERROR",5))LOGE("Nyson runtime: %s",line);
+}
 static void read_runner(Host*h){if(h->output_fd<0)return;char b[4096];ssize_t n;while((n=read(h->output_fd,b,sizeof(b)))>0)for(ssize_t i=0;i<n;i++){if(b[i]=='\n'){h->line[h->line_len]=0;protocol(h,h->line);h->line_len=0;}else if(h->line_len+1<sizeof(h->line))h->line[h->line_len++]=b[i];else h->line_len=0;}}
 static void send_event(Host*h,const char*event,const char*json){if(h->input_fd<0)return;char b[EDITOR_CAP+256];int n=snprintf(b,sizeof(b),"EVENT\t%s\t%s\n",event,json?json:"{}");if(n>0&&(size_t)n<sizeof(b))write(h->input_fd,b,(size_t)n);}
 static JNIEnv* bridge_env(Host*h,int*attached){JNIEnv*env=NULL;*attached=0;jint rc=(*h->app->activity->vm)->GetEnv(h->app->activity->vm,(void**)&env,JNI_VERSION_1_6);if(rc==JNI_EDETACHED){if((*h->app->activity->vm)->AttachCurrentThread(h->app->activity->vm,&env,NULL)!=JNI_OK)return NULL;*attached=1;}else if(rc!=JNI_OK)return NULL;return env;}
@@ -180,7 +185,7 @@ static void draw_rect(Host*h,int x,int y,int w,int hh,float r,float g,float b){i
 static const unsigned char* glyph(char c){static const unsigned char g[26][7]={{14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{14,17,16,16,16,17,14},{30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},{14,17,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},{7,2,2,2,18,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},{17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},{30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},{15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},{17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},{17,17,10,4,4,4,4},{31,1,2,4,8,16,31}};static const unsigned char q[7]={14,17,1,2,4,0,4};if(c>='a'&&c<='z')c-=32;return c>='A'&&c<='Z'?g[c-'A']:q;}
 static void draw_text(Host*h,const char*s,int x,int y,int scale){for(int i=0;s&&s[i];i++){const unsigned char*p=glyph(s[i]);for(int a=0;a<7;a++)for(int b=0;b<5;b++)if(p[a]&(1<<(4-b)))draw_rect(h,x+b*scale,y+a*scale,scale,scale,.82f,.87f,.95f);x+=6*scale;}}
 static void draw_editor(Host*h,LayoutRect*r){(void)r;for(int i=0;i<h->editor_selection_count;i++){EditorSelectionRect*s=&h->editor_selections[i];draw_rect(h,s->x,s->y,s->w,s->h,.13f,.29f,.49f);}for(int i=0;i<h->editor_glyph_count;i++){EditorGlyph*g=&h->editor_glyphs[i];draw_text(h,g->text,g->x,g->y,2);}if(h->focused&&h->editor_cursor_visible)draw_rect(h,h->editor_cursor_x,h->editor_cursor_y,2,16,.25f,.72f,1);}
-static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->node_count;i++){UiNode*n=&h->nodes[i];LayoutRect*r=find_rect(h,n->id);if(!r)continue;if(n->background[0]=='#'&&strlen(n->background)==7){unsigned int rgb=(unsigned int)strtoul(n->background+1,NULL,16);draw_rect(h,r->x,r->y,r->w,r->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(!strcmp(n->type,"button"))draw_rect(h,r->x+2,r->y+2,r->w-4,r->h-4,n->enabled?.10f:.07f,n->enabled?.15f:.09f,n->enabled?.23f:.13f);else if(!strcmp(n->type,"editor"))draw_rect(h,r->x,r->y,r->w,r->h,.025f,.037f,.063f);else if(!strcmp(n->type,"console")||!strcmp(n->type,"list"))draw_rect(h,r->x,r->y,r->w,r->h,.063f,.09f,.145f);if(!strcmp(n->type,"text")||!strcmp(n->type,"button")){if(n->text[0])draw_text(h,n->text,r->x+8,r->y+8,1);}else if(!strcmp(n->type,"editor")){if(h->editor_has_content)draw_editor(h,r);else if(n->placeholder[0])draw_text(h,n->placeholder,r->x+12,r->y+14,1);}else if(!strcmp(n->type,"console")){draw_text(h,h->console_output,r->x+8,r->y+8,1);}else if(!strcmp(n->type,"list")){int y=r->y+8;for(int j=0;j<h->file_count&&y<r->y+r->h-8;j++,y+=20)draw_text(h,h->files[j],r->x+8,y,1);}}eglSwapBuffers(h->display,h->surface);}
+static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->draw_count;i++){DrawCommand*c=&h->draw_commands[i];if(c->kind==1){unsigned int rgb=(unsigned int)strtoul(c->color[0]=='#'?c->color+1:c->color,NULL,16);draw_rect(h,c->x,c->y,c->w,c->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(c->kind==2){draw_text(h,c->text,c->x,c->y,c->scale);}}if(h->editor_has_content)draw_editor(h,NULL);eglSwapBuffers(h->display,h->surface);}
 static void on_command(struct android_app*a,int32_t cmd){Host*h=a->userData;switch(cmd){case APP_CMD_INIT_WINDOW:if(a->window&&egl_init(h)==0){LOGI("Native surface %dx%d",h->width,h->height);send_viewport(h);}else LOGE("EGL init failed");break;case APP_CMD_TERM_WINDOW:egl_destroy(h);break;case APP_CMD_WINDOW_RESIZED:if(h->display!=EGL_NO_DISPLAY){eglQuerySurface(h->display,h->surface,EGL_WIDTH,&h->width);eglQuerySurface(h->display,h->surface,EGL_HEIGHT,&h->height);send_viewport(h);}break;default:break;}}
 static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){if((AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK)==AMOTION_EVENT_ACTION_UP){char payload[96];snprintf(payload,sizeof(payload),"{\"x\":%d,\"y\":%d}",(int)AMotionEvent_getX(e,0),(int)AMotionEvent_getY(e,0));send_event(h,"PointerPressed",payload);return 1;}return 1;}
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN&&h->focused){
