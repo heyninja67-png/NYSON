@@ -19,12 +19,12 @@ record UiEvent {
 }
 
 world NysonStudioUiRuntime {
-    state rootNode: UiNode = UiNode { kind: "empty", id: "", properties: [], children: [] }
+    state rootNode: Any = none
     state mounted: Bool = false
     state focusedNode: Text = ""
     state lastUiError: Text = ""
 
-    event UiMountRequested { root: UiNode }
+    event UiMountRequested { root: Any }
     event UiUnmountRequested {}
     event UiInputReceived { input: UiEvent }
     event UiFocusRequested { nodeId: Text }
