@@ -111,6 +111,8 @@ world NysonStudioApplication {
     listen StudioUiAction as action {
         when action.action == "project.open" {
             emit ProjectOpenRequested()
+        } otherwise when action.action == "project.file-selected" {
+            emit FileSelected(action.value)
         } otherwise when action.action == "file.new" {
             emit NewFileRequested()
         } otherwise when action.action == "file.save" {
