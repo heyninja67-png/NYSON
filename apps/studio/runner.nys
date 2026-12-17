@@ -146,9 +146,6 @@ while running {
             running = false
         } else if message.command == "EVENT" {
             payload = parse_payload(message.payload)
-            for each field in payload.fields {
-                io.write_line("PAYLOAD_FIELD\t" + field.name)
-            }
             worlds.dispatch_event(studio, message.event, payload)
             while collections.length(studio.queue) > 0 {
                 worlds.execute_next(studio)
