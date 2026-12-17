@@ -70,7 +70,7 @@ worlds.execute_next(boot_instance)
 core.assert_equal(worlds.get_state(boot_instance, "started"), true, "Executes actual Studio startup listener")
 core.assert_equal(worlds.get_state(boot_instance, "status"), "Nyson Studio iniciado", "Executes Studio startup status update")
 core.assert_equal(boot_instance.effects[0].name, "ui_render_tree", "Requests platform UI tree rendering")
-core.assert_equal(boot_instance.effects[0].arguments[0].kind, "OBJECT", "Passes Nyson view tree to platform host")
+core.assert_equal(boot_instance.effects[0].args[0].kind, "OBJECT", "Passes Nyson view tree to platform host")
 core.assert_equal(boot_instance.effects.length, 7, "Queues all Studio startup binding effects")
 
 say "Nyson Studio linked module graph: OK"
