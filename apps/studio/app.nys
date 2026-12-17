@@ -48,8 +48,7 @@ world NysonStudioApplication {
     event StudioUiAction { action: Text, value: Text, number: Count }
 
     listen ApplicationStarted {
-        let renderPlan = ui_runtime.build_render_plan(view.NysonStudioViewTree.root)
-        platform.ui_render_tree(renderPlan)
+        platform.ui_render_tree(view.NysonStudioViewTree.root)
         started = true
         status = "Nyson Studio iniciado"
         platform.ui_set_binding("status", status)
