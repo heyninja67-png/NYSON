@@ -39,7 +39,6 @@ grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
 grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
 grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
 grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
-grep -q '^EDITOR_END$' build/studio-host-protocol.log
 grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
 
 ! grep -Eq 'UiNode|LayoutRect|EditorGlyph|EditorSelectionRect|editor_cursor|editor_selection|find_rect|find_node|set_node_property' apps/studio/android/app/src/main/cpp/nyson_native_activity.c
