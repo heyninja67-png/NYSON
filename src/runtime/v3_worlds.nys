@@ -160,7 +160,8 @@ fn set_local(locals, name, value) {
 }
 
 fn get_runtime_field(target, name) {
-    if target.kind == "RECORD" or target.kind == "OBJECT" {
+    let target_kind = collections.get(target, "kind", "")
+    if target_kind == "RECORD" or target_kind == "OBJECT" {
         for each field in target.fields {
             if field.name == name { return field.value }
         }
