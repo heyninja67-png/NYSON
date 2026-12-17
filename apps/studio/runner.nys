@@ -225,32 +225,36 @@ fn emit_editor_view(studio) {
     let offset = 0
     let character = ""
     let selection_width = 12
-    io.write_line("EDITOR_BEGIN\t" + text.to_string(source_length))
+    let cursor_x = x
+    let cursor_y = y - 2
     while offset < source_length {
         character = text.at(source, offset)
         if offset == cursor {
-            io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
+            cursor_x = x
+            cursor_y = y - 2
         }
         if offset >= selection_first and offset < selection_last {
             selection_width = 12
             if character == "\n" { selection_width = 6 }
-            io.write_line("EDITOR_SELECTION\t" + text.to_string(x) + "\t" + text.to_string(y - 2) + "\t" + text.to_string(selection_width) + "\t18")
+            emit_draw_rect(x, y - 2, selection_width, 18, "#214A7D")
         }
         if character == "\n" {
             x = editor_rect[0] + 12
             y += 18
         } else {
-            io.write_line("EDITOR_GLYPH\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + json_quote(character))
+            emit_draw_text(x, y, 2, character)
             x += 12
         }
         offset += 1
     }
     if cursor >= source_length {
-        io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
+        cursor_x = x
+        cursor_y = y - 2
     }
-    io.write_line("EDITOR_END")
+    if worlds.get_state(studio, "editorFocused") {
+        emit_draw_rect(cursor_x, cursor_y, 2, 16, "#40B8FF")
+    }
 }
-
 
 fn layout_value(layouts, id, part) {
     var offset = 0
@@ -340,6 +344,7 @@ fn emit_draw_frame(studio) {
     let layouts = worlds.get_state(studio, "viewLayout")
     io.write_line("FRAME_BEGIN")
     emit_draw_node(root, studio, layouts)
+    emit_editor_view(studio)
     io.write_line("FRAME_END")
 }
 
@@ -393,7 +398,6 @@ worlds.dispatch_event(studio, "ApplicationStarted", {})
 worlds.execute_next(studio)
 drain_platform_effects(studio)
 emit_draw_frame(studio)
-emit_editor_view(studio)
 io.write_line("READY")
 
 var running = true
