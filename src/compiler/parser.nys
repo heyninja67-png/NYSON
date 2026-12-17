@@ -35,7 +35,7 @@ fn match(parser, kinds) {
 
 fn expect(parser, kind, message) {
     if check(parser, kind) { return advance(parser) }
-    fail(message + " na linha " + text.to_string(peek(parser).line))
+    native.raise_error(message + " na linha " + text.to_string(peek(parser).line))
 }
 
 fn parse_program(parser) {
@@ -212,7 +212,7 @@ fn parse_prefix(parser) {
         while more {
             let key = advance(parser)
             if key.kind != "IDENTIFIER" and key.kind != "STRING" {
-                fail("Chave inválida em objeto na linha " + text.to_string(key.line))
+                native.raise_error("Chave inválida em objeto na linha " + text.to_string(key.line))
             }
             expect(parser, ":", "Esperado ':' depois da chave")
             let value = parse_expression(parser, 0)
@@ -223,7 +223,7 @@ fn parse_prefix(parser) {
         return node("OBJECT", null, pairs)
     }
 
-    fail("Expressão inválida na linha " + text.to_string(token.line))
+    native.raise_error("Expressão inválida na linha " + text.to_string(token.line))
 }
 
 fn parse_expression(parser, minimum) {
@@ -269,7 +269,7 @@ fn parse_expression(parser, minimum) {
         let value = parse_expression(parser, 0)
         if operator != "=" { value = node("BINARY", text.slice(operator, 0, 1), [left, value]) }
         if left.kind == "NAME" { return node("ASSIGN", left.value, [value]) }
-        fail("Destino inválido para atribuição")
+        native.raise_error("Destino inválido para atribuição")
     }
 
     return left
