@@ -35,7 +35,7 @@ fn node_type(node) {
     return node_field(node, "type", "column")
 }
 
-fn layout_node(node, x, y, width, height) {
+fn layout_node(node, x, y, width, height, output) {
     var kind = node_type(node)
     var children = node_field(node, "children", [])
     var count = array_length(children)
@@ -50,13 +50,10 @@ fn layout_node(node, x, y, width, height) {
     var requested = 0
     var child_x = x
     var child_y = y
-    var layouts = []
-    var child_layout = none
     var index = 0
 
     if kind == "row" { direction = "row" }
 
-    // First pass: reserve explicit dimensions and count flexible children.
     while index < count {
         child = children[index]
         if direction == "row" {
@@ -84,7 +81,6 @@ fn layout_node(node, x, y, width, height) {
     cursor = 0
     index = 0
 
-    // Second pass: compute all child rectangles in Nyson.
     while index < count {
         child = children[index]
         if direction == "row" {
@@ -112,39 +108,36 @@ fn layout_node(node, x, y, width, height) {
             child_y = y + cursor
             cursor += child_height
         }
-        child_layout = layout_node(child, child_x, child_y, child_width, child_height)
-        array_push(layouts, child_layout)
+        array_push(output, node_id(child))
+        array_push(output, child_x)
+        array_push(output, child_y)
+        array_push(output, child_width)
+        array_push(output, child_height)
+        layout_node(child, child_x, child_y, child_width, child_height, output)
         index += 1
     }
-
-    return [node_id(node), x, y, width, height, layouts]
 }
 
 fn layout(root, width, height) {
-    return layout_node(root, 0, 0, width, height)
+    var output = []
+    array_push(output, node_id(root))
+    array_push(output, 0)
+    array_push(output, 0)
+    array_push(output, width)
+    array_push(output, height)
+    layout_node(root, 0, 0, width, height, output)
+    return output
 }
 
-fn contains(rect, px, py) {
-    return px >= rect[1] and py >= rect[2] and px < rect[1] + rect[3] and py < rect[2] + rect[4]
+fn contains(layouts, offset, px, py) {
+    return px >= layouts[offset + 1] and py >= layouts[offset + 2] and px < layouts[offset + 1] + layouts[offset + 3] and py < layouts[offset + 2] + layouts[offset + 4]
 }
 
-fn hit_test_deep(rect, px, py, found) {
-    var children = rect[5]
-    var index = array_length(children) - 1
-    var child = none
-    var result = found
-    while index >= 0 {
-        child = children[index]
-        if contains(child, px, py) {
-            result = hit_test_deep(child, px, py, result)
-            if result == "" { result = child[0] }
-        }
-        index -= 1
+fn hit_test(layouts, px, py) {
+    var offset = 0
+    while offset < array_length(layouts) {
+        if contains(layouts, offset, px, py) { return layouts[offset] }
+        offset += 5
     }
-    if result == "" and contains(rect, px, py) { result = rect[0] }
-    return result
-}
-
-fn hit_test(layout_tree, px, py) {
-    return hit_test_deep(layout_tree, px, py, "")
+    return ""
 }
