@@ -110,6 +110,8 @@ require_pattern "$app" "platform.fs_read_text" "Studio file open filesystem inte
 require_pattern "$app" "platform.fs_write_text" "Studio file save filesystem integration"
 require_pattern "$app" "EditorContentChanged" "Studio editor content event"
 require_pattern "$platform" "intrinsic ui_render_tree" "platform renderer intrinsic"
+require_pattern "$platform" "intrinsic ui_input_create" "platform input primitive"
+require_pattern "$platform" "intrinsic ui_console_create" "platform console primitive"
 require_pattern "$platform" "intrinsic text_slice" "editor text primitive"
 
 echo "Nyson 0.3 source-contract checks: PASS"
