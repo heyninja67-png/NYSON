@@ -24,3 +24,7 @@ core.assert_equal(trailing_slash[0].kind, "/", "Barra isolada no fim é operador
 
 let trailing_comment_marker = lexer.tokenize("x/")
 core.assert_equal(trailing_comment_marker[1].kind, "/", "Barra após identificador não inicia comentário")
+
+let comment_at_end = lexer.tokenize("x //hello")
+core.assert_equal(comment_at_end[1].kind, "EOF", "Comentário termina no EOF")
+core.assert_equal(comment_at_end[1].column, 10, "Coluna EOF considera caracteres do comentário")
