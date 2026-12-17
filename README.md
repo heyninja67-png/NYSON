@@ -52,6 +52,7 @@ Consulte [o estado do Studio](apps/studio/README.md), o [plano de reconstrução
 
 - [Especificação Nyson 0.3](docs/SPEC-0.3.md)
 - [Semântica de execução 0.3](docs/SEMANTICS-0.3.md)
+- [Detecção da linguagem Nyson no GitHub](docs/GITHUB-LANGUAGE-DETECTION.md)
 - [Especificação anterior 0.2](docs/SPEC-0.2.md)
 - [Manual em português](MANUAL.md)
 - [Manual em inglês](MANUAL_EN.md)
