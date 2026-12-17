@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     private val nodes = linkedMapOf<String, StudioNode>()
     private val pendingBindings = mutableMapOf<String, String>()
     private val fileEntries = mutableListOf<Pair<String, String>>()
+    private val projectTrees = mutableMapOf<String, DocumentFile>()
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private var rootId: String? = null
     private var runner: Process? = null
@@ -66,6 +67,9 @@ class MainActivity : ComponentActivity() {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
             } catch (_: Exception) {}
+            DocumentFile.fromTreeUri(this, uri)?.let { tree ->
+                synchronized(projectTrees) { projectTrees[uri.toString()] = tree }
+            }
             sendEvent(callback, JSONObject().put("path", uri.toString()))
         } else if (callback.isNotEmpty()) {
             sendEvent(callback, JSONObject().put("path", ""))
@@ -458,12 +462,18 @@ class MainActivity : ComponentActivity() {
 
     private fun readFile(path: String, callback: String) {
         var contents = ""
+        var success = false
         try {
-            contentResolver.openInputStream(Uri.parse(path))?.bufferedReader()?.use { contents = it.readText() }
+            val target = resolveStudioFile(path, false)
+            val stream = contentResolver.openInputStream(target)
+            if (stream != null) {
+                stream.bufferedReader().use { contents = it.readText() }
+                success = true
+            }
         } catch (error: Exception) {
             android.util.Log.e("NysonFiles", "Falha ao ler arquivo", error)
         }
-        sendEvent(callback, JSONObject().put("path", path).put("contents", contents))
+        sendEvent(callback, JSONObject().put("path", path).put("contents", contents).put("success", success))
     }
 
     private fun resolveStudioFile(path: String, create: Boolean): Uri {
