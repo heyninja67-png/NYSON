@@ -255,6 +255,11 @@ class MainActivity : ComponentActivity() {
             "READY" -> {
                 ready = true
                 android.util.Log.i("NysonHost", "Studio ready")
+                val metrics = resources.displayMetrics
+                sendEvent(
+                    "ApplicationViewportChanged",
+                    JSONObject().put("width", metrics.widthPixels).put("height", metrics.heightPixels)
+                )
                 if (activityResumed) sendEvent("ApplicationResumed", JSONObject())
                 runOnUiThread {
                     rootId?.let { nodes[it]?.view?.let { root -> setContentView(root) } }
