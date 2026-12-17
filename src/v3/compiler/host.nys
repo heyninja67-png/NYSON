@@ -1,0 +1,13 @@
+// Nyson 0.3 compiler host contract.
+// These are VM intrinsics, not an embedded foreign-language implementation.
+
+module nyson.compiler.v3.host
+
+intrinsic text_length(value: Text) -> Count
+intrinsic text_at(value: Text, index: Count) -> Text
+intrinsic text_slice(value: Text, start: Count, end: Count) -> Text
+intrinsic text_is_letter(value: Text) -> Bool
+intrinsic text_is_digit(value: Text) -> Bool
+intrinsic number_to_text(value: Count) -> Text
+intrinsic keyword_kind(word: Text) -> Text
+intrinsic fail(message: Text) -> Never

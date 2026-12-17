@@ -2,71 +2,61 @@
 <p align="center"><strong>Uma linguagem. Um jeito simples de criar qualquer coisa.</strong></p>
 <p align="center">Código-fonte da linguagem escrito em Nyson (.nys).</p>
 
-![Status](https://img.shields.io/badge/status-self--hosted%20development-orange)
+![Status](https://img.shields.io/badge/status-0.3%20frontend%20development-orange)
 ![Source](https://img.shields.io/badge/source-Nyson%20(.nys)-blue)
-![Language](https://img.shields.io/badge/syntax-Português%20%2B%20English-purple)
+![Model](https://img.shields.io/badge/model-worlds%20%2B%20flows%20%2B%20events-purple)
 
-Nyson é uma linguagem de propósito geral em desenvolvimento. A meta é oferecer uma sintaxe fácil para iniciantes e recursos profissionais para criar automações, bots, APIs, sites, aplicativos, jogos e ferramentas de sistema.
+Nyson é uma linguagem de propósito geral em desenvolvimento. A direção 0.3 é reativa: mundos possuem estado, fluxos são suspensíveis e eventos conectam componentes.
 
-## Uma correção importante
+## Nyson 0.3
 
-O primeiro protótipo foi escrito em Python. Ele **não era uma implementação independente da Nyson** e não representa a arquitetura definitiva. A linha de desenvolvimento agora é self-hosted: compilador, biblioteca padrão, ferramentas e testes serão escritos em arquivos `.nys`.
+A versão 0.3 não é uma troca de nomes para palavras-chave comuns. Seu modelo central é:
 
-Uma linguagem não consegue iniciar seu primeiro compilador sem um bootstrap executável. Por isso, o plano usa somente um pequeno runtime nativo pré-compilado como etapa inicial; ele não será uma linguagem usada para escrever projetos Nyson. O compilador e o ecossistema serão código Nyson, e a própria Nyson passará a compilar seu compilador (self-hosting). Detalhes em [BOOTSTRAP.md](docs/BOOTSTRAP.md).
+- **Worlds:** unidades isoladas de estado e processamento.
+- **State:** mutabilidade explícita e transacional.
+- **Flows:** operações suspensíveis com concorrência estruturada.
+- **Events:** comunicação tipada.
+- **Capabilities:** permissões explícitas para efeitos externos.
 
-**Estado atual:** os arquivos Python e o pacote Python foram removidos da árvore atual da branch `main`. O compilador self-hosted e o runtime Stage 0 ainda estão em desenvolvimento; os arquivos `.nys` são a nova base de implementação, ainda não uma versão executável.
+Exemplo conceitual:
 
-## Como queremos que Nyson seja
+    world Community {
+        state members: Count = 0
 
-```nyson
-// Português e inglês funcionam juntos.
-let nome = "Nyson"
+        listen UserJoined as person {
+            members += 1
+            emit Welcome(person.name)
+        }
+    }
 
-fn saudacao(pessoa) {
-    return "Olá, " + pessoa + "!"
-}
+O exemplo ilustra o modelo 0.3; o runtime de eventos ainda não está implementado.
 
-say saudacao(nome)
-```
+## Implementação atual
 
-## Áreas planejadas
+- `src/v3/compiler/lexer.nys`: primeiro scanner 0.3.
+- `src/v3/compiler/parser.nys`: parser recursivo inicial e construção de nós sintáticos.
+- `src/v3/compiler/host.nys`: contrato dos intrinsics mínimos necessários ao frontend.
+- `src/compiler/`: geração experimental 0.2, mantida separada durante a migração.
+- `docs/SPEC-0.3.md`: gramática e modelo atual.
 
-- `nyson.web`: sites, APIs e serviços HTTP.
-- `nyson.discord`: bots, comandos, eventos e interações.
-- `nyson.apps`: interfaces desktop e Android.
-- `nyson.games`: jogos 2D/3D.
-- `nyson.data`: arquivos, JSON e bancos de dados.
-- `nyson.system`: automação e ferramentas de sistema.
-
-Esses módulos são objetivos do projeto; não anunciam funcionalidades prontas.
-
-## Estrutura
-
-- `src/compiler/*.nys`: lexer, parser, gerador de bytecode e driver do compilador.
-- `src/stdlib/*.nys`: biblioteca padrão escrita em Nyson.
-- `tests/*.nys`: testes da linguagem escritos em Nyson.
-- `examples/*.nys`: programas de exemplo.
-- `docs/`: especificação, arquitetura, bootstrap e manual.
+O frontend 0.3 ainda não está integrado ao runtime Stage 0 nem foi validado por CI. Não existe ainda um compilador 0.3 executável ou self-hosted. O bootstrap nativo é a etapa mínima de inicialização; compilador, biblioteca padrão, ferramentas e programas de usuário têm como meta serem escritos em Nyson.
 
 ## Documentos
 
+- [Especificação Nyson 0.3](docs/SPEC-0.3.md)
+- [Semântica de execução 0.3](docs/SEMANTICS-0.3.md)
+- [Especificação anterior 0.2](docs/SPEC-0.2.md)
 - [Manual em português](MANUAL.md)
-- [English manual](MANUAL_EN.md)
-- [Especificação da linguagem](docs/SPEC-0.2.md)
-- [Formato de bytecode](docs/BYTECODE.md)
-- [Contrato da VM Stage 0](docs/STAGE0-ABI.md)
-- [Plano de bootstrap e self-hosting](docs/BOOTSTRAP.md)
+- [Manual em inglês](MANUAL_EN.md)
+- [Bootstrap e self-hosting](docs/BOOTSTRAP.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Ecossistema](docs/ECOSYSTEM.md)
-- [Contribuição](CONTRIBUTING.md)
 
-## Princípios
+## Regras do projeto
 
-1. O código de aplicação é Nyson, não Python, JavaScript ou Lua.
-2. Português e inglês são aceitos sem criar duas linguagens diferentes.
-3. Recursos complexos ficam em módulos simples e consistentes.
-4. O runtime não executa código arbitrário de outras linguagens como atalho.
-5. O que estiver planejado será marcado como planejado até estar implementado e testado.
+1. Código de aplicação e ferramentas de alto nível são Nyson.
+2. Não transpilar programas para Python ou JavaScript.
+3. Intrinsics nativos são poucos, documentados e testáveis.
+4. Recursos planejados não são anunciados como prontos.
 
 Licença MIT. Consulte [LICENSE](LICENSE).

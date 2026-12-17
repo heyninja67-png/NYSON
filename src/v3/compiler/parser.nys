@@ -1,0 +1,243 @@
+// Nyson 0.3 compiler source — recursive descent parser
+// Produces typed syntax records; no 0.2 parser nodes are reused.
+
+module nyson.compiler.v3.parser
+
+use nyson.compiler.v3.host as host
+
+record Parser {
+    tokens: List<Token>
+    cursor: Count
+}
+
+proc current(p: Parser) -> Token {
+    return p.tokens[p.cursor]
+}
+
+proc previous(p: Parser) -> Token {
+    return p.tokens[p.cursor - 1]
+}
+
+proc at(p: Parser, kind: Text) -> Bool {
+    return current(p).kind == kind
+}
+
+proc take(p: Parser) -> Token {
+    let result = current(p)
+    when result.kind != "END" { p.cursor += 1 }
+    return result
+}
+
+proc accept(p: Parser, kind: Text) -> Bool {
+    when at(p, kind) {
+        take(p)
+        return true
+    }
+    return false
+}
+
+proc require(p: Parser, kind: Text, message: Text) -> Token {
+    when at(p, kind) { return take(p) }
+    host.fail(message + " na linha " + host.number_to_text(current(p).line))
+}
+
+proc node(kind: Text, name: Text, data: Any, children: List<Node>) -> Node {
+    return Node { kind: kind, name: name, data: data, children: children }
+}
+
+proc parse_type(p: Parser) -> Node {
+    let base = require(p, "IDENT", "Esperado tipo").value
+    var parts: List<Node> = []
+    when accept(p, "<") {
+        parts.push(parse_type(p))
+        while accept(p, ",") { parts.push(parse_type(p)) }
+        require(p, ">", "Esperado '>' no tipo genérico")
+    }
+    return node("TYPE", base, none, parts)
+}
+
+proc parse_parameters(p: Parser) -> List<Node> {
+    var args: List<Node> = []
+    require(p, "(", "Esperado '('")
+    when not at(p, ")") {
+        var name = require(p, "IDENT", "Esperado nome do parâmetro").value
+        require(p, ":", "Esperado ':' após parâmetro")
+        args.push(node("PARAM", name, parse_type(p), []))
+        while accept(p, ",") {
+            name = require(p, "IDENT", "Esperado nome do parâmetro").value
+            require(p, ":", "Esperado ':' após parâmetro")
+            args.push(node("PARAM", name, parse_type(p), []))
+        }
+    }
+    require(p, ")", "Esperado ')'")
+    return args
+}
+
+proc parse_block(p: Parser) -> Node {
+    require(p, "{", "Esperado bloco '{'")
+    var body: List<Node> = []
+    while not at(p, "}") and not at(p, "END") {
+        body.push(parse_member(p))
+    }
+    require(p, "}", "Esperado '}' para fechar bloco")
+    return node("BLOCK", "", none, body)
+}
+
+proc parse_event(p: Parser) -> Node {
+    let name = require(p, "IDENT", "Esperado nome do evento").value
+    require(p, "{", "Esperado '{' na declaração do evento")
+    var fields: List<Node> = []
+    while not at(p, "}") and not at(p, "END") {
+        let field = require(p, "IDENT", "Esperado campo do evento").value
+        require(p, ":", "Esperado ':' no campo")
+        fields.push(node("FIELD", field, parse_type(p), []))
+        accept(p, ",")
+        accept(p, ";")
+    }
+    require(p, "}", "Esperado '}' no evento")
+    return node("EVENT", name, none, fields)
+}
+
+proc parse_flow(p: Parser) -> Node {
+    let name = require(p, "IDENT", "Esperado nome do fluxo").value
+    let parameters = parse_parameters(p)
+    var resultType = node("TYPE", "Unit", none, [])
+    when accept(p, "->") { resultType = parse_type(p) }
+    var data = { parameters: parameters, result: resultType }
+    return node("FLOW", name, data, [parse_block(p)])
+}
+
+proc parse_listener(p: Parser) -> Node {
+    let eventName = require(p, "IDENT", "Esperado evento para listen").value
+    var binding = ""
+    when accept(p, "AS") { binding = require(p, "IDENT", "Esperado alias do evento").value }
+    return node("LISTENER", eventName, { binding: binding }, [parse_block(p)])
+}
+
+proc parse_member(p: Parser) -> Node {
+    when accept(p, "VALUE") {
+        let name = require(p, "IDENT", "Esperado nome após value").value
+        require(p, "=", "Esperado '=' em value")
+        return node("VALUE", name, none, [parse_expression(p, 0)])
+    }
+    when accept(p, "STATE") {
+        let name = require(p, "IDENT", "Esperado nome após state").value
+        require(p, ":", "Esperado tipo de state")
+        let type = parse_type(p)
+        require(p, "=", "Esperado valor inicial de state")
+        return node("STATE", name, type, [parse_expression(p, 0)])
+    }
+    when accept(p, "DERIVE") {
+        let name = require(p, "IDENT", "Esperado nome após derive").value
+        require(p, ":", "Esperado tipo de derive")
+        let type = parse_type(p)
+        require(p, "<-", "Esperado '<-' em derive")
+        return node("DERIVE", name, type, [parse_expression(p, 0)])
+    }
+    when accept(p, "FLOW") { return parse_flow(p) }
+    when accept(p, "LISTEN") { return parse_listener(p) }
+    when accept(p, "EVENT") { return parse_event(p) }
+    when accept(p, "GRANT") {
+        let capability = require(p, "IDENT", "Esperado nome de capacidade").value
+        while accept(p, ".") { capability = capability + "." + require(p, "IDENT", "Esperado segmento de capacidade").value }
+        return node("GRANT", capability, none, [])
+    }
+    return parse_statement(p)
+}
+
+proc parse_statement(p: Parser) -> Node {
+    when accept(p, "EMIT") {
+        let eventName = require(p, "IDENT", "Esperado evento após emit").value
+        require(p, "(", "Esperado '(' após evento")
+        var args: List<Node> = []
+        when not at(p, ")") {
+            args.push(parse_expression(p, 0))
+            while accept(p, ",") { args.push(parse_expression(p, 0)) }
+        }
+        require(p, ")", "Esperado ')' após payload")
+        return node("EMIT", eventName, none, args)
+    }
+    when accept(p, "YIELD") { return node("YIELD", "", none, [parse_expression(p, 0)]) }
+    when accept(p, "AWAIT") { return node("AWAIT", "", none, [parse_expression(p, 7)]) }
+    when accept(p, "SPAWN") { return node("SPAWN", "", none, [parse_expression(p, 7)]) }
+    when accept(p, "WHEN") {
+        let condition = parse_expression(p, 0)
+        let yes = parse_block(p)
+        var no = node("BLOCK", "", none, [])
+        when accept(p, "OTHERWISE") { no = parse_block(p) }
+        return node("WHEN", "", none, [condition, yes, no])
+    }
+    when accept(p, "VAR") {
+        let name = require(p, "IDENT", "Esperado nome de variável").value
+        require(p, ":", "Esperado tipo da variável local")
+        let type = parse_type(p)
+        require(p, "=", "Esperado inicializador")
+        return node("LOCAL", name, type, [parse_expression(p, 0)])
+    }
+    when accept(p, "RETURN") {
+        var value = node("NONE", "", none, [])
+        when not at(p, "}") and not at(p, "END") { value = parse_expression(p, 0) }
+        return node("RETURN", "", none, [value])
+    }
+    return node("EXPR_STMT", "", none, [parse_expression(p, 0)])
+}
+
+proc precedence(kind: Text) -> Count {
+    when kind == "OR" or kind == "||" { return 1 }
+    when kind == "AND" or kind == "&&" { return 2 }
+    when kind == "==" or kind == "!=" { return 3 }
+    when kind == "<" or kind == ">" or kind == "<=" or kind == ">=" { return 4 }
+    when kind == "+" or kind == "-" { return 5 }
+    when kind == "*" or kind == "/" or kind == "%" { return 6 }
+    return 0
+}
+
+proc parse_primary(p: Parser) -> Node {
+    let t = take(p)
+    when t.kind == "TEXT" { return node("TEXT", "", t.value, []) }
+    when t.kind == "NUMBER" { return node("NUMBER", "", t.value, []) }
+    when t.kind == "TRUE" { return node("BOOL", "", true, []) }
+    when t.kind == "FALSE" { return node("BOOL", "", false, []) }
+    when t.kind == "NONE" { return node("NONE", "", none, []) }
+    when t.kind == "IDENT" { return node("NAME", t.value, none, []) }
+    when t.kind == "NOT" or t.kind == "!" or t.kind == "-" {
+        return node("UNARY", t.kind, none, [parse_expression(p, 7)])
+    }
+    when t.kind == "(" {
+        let expression = parse_expression(p, 0)
+        require(p, ")", "Esperado ')'")
+        return expression
+    }
+    host.fail("Expressão inválida na linha " + host.number_to_text(t.line))
+}
+
+proc parse_expression(p: Parser, minimum: Count) -> Node {
+    var left = parse_primary(p)
+    var scanning = true
+    while scanning {
+        let kind = current(p).kind
+        let rank = precedence(kind)
+        when rank < minimum or rank == 0 {
+            scanning = false
+        } otherwise {
+            take(p)
+            let right = parse_expression(p, rank + 1)
+            left = node("BINARY", kind, none, [left, right])
+        }
+    }
+    return left
+}
+
+proc parse(sourceTokens: List<Token>) -> Node {
+    var p = Parser { tokens: sourceTokens, cursor: 0 }
+    let worldKeyword = require(p, "WORLD", "Um módulo 0.3 deve começar com world")
+    let worldName = require(p, "IDENT", "Esperado nome do mundo").value
+    var members: List<Node> = []
+    require(p, "{", "Esperado '{' após nome do mundo")
+    while not at(p, "}") and not at(p, "END") {
+        members.push(parse_member(p))
+    }
+    require(p, "}", "Esperado '}' ao final do mundo")
+    require(p, "END", "Conteúdo extra após o mundo")
+    return node("WORLD", worldName, { line: worldKeyword.line }, members)
+}

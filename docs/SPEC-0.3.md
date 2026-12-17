@@ -1,21 +1,21 @@
 # Nyson 0.3 — Especificação de linguagem
 
-**Estado:** proposta normativa inicial. Ainda não é suportada pelo compilador atual.
+**Estado:** proposta normativa e implementação inicial do frontend. O frontend ainda não está integrado ao runtime/CI Stage 0.
 
-Nyson 0.3 abandona o modelo procedural convencional como centro da linguagem. Seu modelo principal é reativo: mundos possuem estado, fluxos executam trabalho suspensível e ouvintes recebem eventos tipados.
+Nyson 0.3 é reativa: mundos possuem estado, fluxos executam trabalho suspensível e ouvintes recebem eventos tipados.
 
-## 1. Princípios
+## Princípios
 
-1. Estado mutável é sempre explícito.
+1. Estado mutável é explícito.
 2. Fluxos são suspensíveis e usam concorrência estruturada.
 3. Eventos são valores tipados publicados e recebidos pelo runtime.
 4. Efeitos externos exigem capacidades declaradas.
 5. Falhas revertem a transação de estado ativa.
 6. Programas Nyson são compilados para bytecode Nyson, não transpilados para Python ou JavaScript.
 
-## 2. Mundos
+## Modelo de execução
 
-Um mundo é a unidade de composição e execução. Ele contém valores, estados, fluxos e ouvintes.
+Um `world` é a unidade de composição e execução. Contém valores, estados, fluxos e ouvintes.
 
     world Contador {
         state total: Count = 0
@@ -30,99 +30,86 @@ Um mundo é a unidade de composição e execução. Ele contém valores, estados
         }
     }
 
-Mundo não é classe: é uma instância isolada de estado e processamento de eventos.
+Um mundo não é uma classe: é uma instância isolada de estado e processamento de eventos.
 
-## 3. Declarações fundamentais
+## Declarações de aplicação
 
-- value: valor imutável.
-- state: célula mutável pertencente ao mundo.
-- derive: valor recalculado a partir de dependências.
-- flow: operação suspensível.
-- listen: inscrição em evento.
-- emit: publicação de evento tipado.
-- yield: entrega de resultado de um fluxo.
-- await: suspensão até outro fluxo concluir.
-- spawn: inicia tarefa filha vinculada ao escopo atual.
-- when / otherwise: seleção condicional.
-- grant: declara uma capacidade exigida pelo módulo.
+- `value nome = expressão`: valor imutável.
+- `state nome: Tipo = expressão`: estado mutável do mundo.
+- `derive nome: Tipo <- expressão`: valor derivado.
+- `flow nome(parâmetros) -> Tipo { ... }`: operação suspensível.
+- `listen Evento as nome { ... }`: inscrição em evento tipado.
+- `event Nome { campo: Tipo }`: declaração de payload.
+- `emit Nome(argumentos)`: publicação de evento.
+- `yield expressão`: conclusão de um fluxo.
+- `await expressão`: suspensão até outro fluxo concluir.
+- `spawn expressão`: inicia tarefa filha estruturada.
+- `when condição { ... } otherwise { ... }`: seleção condicional.
+- `grant capacidade`: declara efeito externo exigido.
 
-Essas construções são parte da gramática própria 0.3, não aliases traduzidos de palavras-chave antigas.
+## Linguagem de implementação do compilador
 
-## 4. Tipos fundamentais
+O compilador também é escrito em Nyson. Para permitir ferramentas determinísticas sem transformar tudo em tarefas assíncronas, a linguagem define:
 
-Bool, Count, Number, Text, Bytes, List<T>, Map<K,V>, Option<T>, Result<T,E> e Flow<T>. Count é inteiro não negativo. Conversões potencialmente destrutivas são explícitas. Eventos possuem tipos declarados.
+- `proc nome(args) -> Tipo { ... }`: procedimento puro e síncrono.
+- `record Nome { campo: Tipo }`: tipo composto imutável por padrão.
+- `intrinsic nome(args) -> Tipo`: contrato de operação fornecida pelo pequeno host nativo.
+- `var nome: Tipo = expressão`: variável local mutável em um bloco.
+- `return expressão`: retorno de procedimento.
+- `while condição { ... }` e `break`: controle interno do compilador.
+- `if condição { ... } else { ... }`: seleção em procedimentos.
+- Listas com `[]`, chamadas `f(a)`, acesso `valor.campo` e indexação `lista[n]`.
 
-## 5. Estado transacional
+Essas construções são parte da linguagem Nyson, não uma linguagem externa. Intrinsics são a fronteira pequena e explícita entre o bytecode e o host Stage 0.
 
-Cada execução de ouvinte lê um snapshot consistente e acumula alterações em uma transação local. Ao terminar sem erro, o runtime confirma as alterações atomicamente. Se houver falha, descarta as alterações daquele evento.
+## Tipos
 
-Um fluxo não pode manter uma transação aberta enquanto aguarda I/O. O compilador deverá rejeitar esse caso ou exigir uma divisão explícita em etapas.
+`Bool`, `Count`, `Number`, `Text`, `Bytes`, `Unit`, `Never`, `List<T>`, `Map<K,V>`, `Option<T>`, `Result<T,E>) e `Flow<T>`. Count é inteiro não negativo.
 
-## 6. Eventos
+## Estado transacional
 
-Eventos têm nome e payload tipado. listen registra um handler; não é uma chamada de função comum.
+Cada execução de ouvinte lê um snapshot e acumula alterações em uma transação local. Ao terminar sem erro, o runtime confirma as alterações atomicamente. Falhas descartam as alterações daquele evento. Um fluxo não pode manter uma transação aberta enquanto aguarda I/O.
 
-    event UserJoined {
-        id: Text
-        display: Text
-    }
+## Eventos e capacidades
 
-    world Chat {
-        state members: Count = 0
-
-        listen UserJoined as person {
-            members += 1
-            emit Welcome(person.display)
-        }
-    }
-
-## 7. Capacidades
-
-Um módulo declara operações externas necessárias, por exemplo:
+Eventos possuem payload tipado. `listen` registra um handler, não chama uma função comum. Operações externas exigem capacidades, por exemplo:
 
     grant network.http
     grant storage.read("data/")
 
-O runtime concede apenas capacidades permitidas pela política do processo. Ausência de permissão resulta em erro explícito.
+A política do processo pode negar uma capacidade declarada.
 
-## 8. Erros
+## Gramática de alto nível
 
-Operações que podem falhar retornam Result<T,E>. Erros não tratados encerram o fluxo atual e revertem a transação ativa. Diagnósticos preservam fluxo, origem e contexto.
+    world      := "world" Identifier "{" member* "}"
+    member     := value | state | derive | flow | listener | event | grant | proc | record | intrinsic
+    value      := "value" Identifier "=" expression
+    state      := "state" Identifier ":" Type "=" expression
+    derive     := "derive" Identifier ":" Type "<-" expression
+    flow       := "flow" Identifier "(" parameters? ")" returnType block
+    listener   := "listen" Identifier ("as" Identifier)? block
+    event      := "event" Identifier "{" field* "}"
+    proc       := "proc" Identifier "(" parameters? ")" returnType block
+    record     := "record" Identifier "{" field* "}"
+    intrinsic  := "intrinsic" Identifier "(" parameters? ")" returnType
+    statement  := emit | yield | await | spawn | when | declaration | assignment | expression
 
-## 9. Gramática resumida
+A gramática completa será fechada junto com o parser. O frontend em `src/v3/compiler` é uma implementação inicial, ainda não integrada ao Stage 0.
 
-    module       := "world" Identifier "{" member* "}"
-    member       := value | state | derive | flow | listener | grant | event
-    value        := "value" Identifier "=" expression
-    state        := "state" Identifier ":" Type "=" expression
-    derive       := "derive" Identifier ":" Type "<-" expression
-    flow         := "flow" Identifier "(" parameters? ")" returnType block
-    listener     := "listen" Identifier ("as" Identifier)? block
-    grant        := "grant" capability
-    event        := "event" Identifier "{" field* "}"
-    statement    := assignment | emit | yield | await | spawn | when | expression
-    assignment   := Identifier ("=" | "+=" | "-=") expression
-    emit         := "emit" Identifier "(" arguments? ")"
-    yield        := "yield" expression
-    await        := "await" expression
-    spawn        := "spawn" expression
-    when         := "when" expression block ("otherwise" block)?
+## Compatibilidade
 
-A gramática completa, precedência e detalhes léxicos serão fechados junto com a implementação do parser.
+Nyson 0.3 é uma ruptura de linguagem. A sintaxe 0.2 não será reinterpretada silenciosamente. Os diretórios `src/compiler` e `src/v3/compiler` são mantidos separados durante a migração.
 
-## 10. Compatibilidade
+## Estado
 
-Nyson 0.3 é uma ruptura de linguagem. A sintaxe 0.2 não será reinterpretada silenciosamente. O compilador deverá identificar a versão do módulo e emitir orientação de migração.
-
-## 11. Implementação
-
-- [x] Modelo conceitual e gramática resumida documentados.
-- [ ] Lexer 0.3.
-- [ ] Parser e AST 0.3.
+- [x] Modelo conceitual e gramática inicial.
+- [x] Primeiro lexer 0.3 em Nyson.
+- [x] Primeiro parser 0.3 em Nyson.
+- [ ] Testes executáveis do frontend.
 - [ ] Verificador de tipos e efeitos.
 - [ ] Runtime de mundos, estados e eventos.
 - [ ] Bytecode 0.3 e verificador.
-- [ ] Testes executáveis de conformidade.
-- [ ] Compilador self-hosted.
+- [ ] Integração com Stage 0 e CI.
+- [ ] Bootstrap self-hosted comprovado.
 
-Nenhum item pendente deve ser anunciado como funcionalidade pronta.
+Não anuncie itens pendentes como recursos prontos.

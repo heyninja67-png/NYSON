@@ -1,0 +1,26 @@
+// NYSON 0.3 — contrato de teste do frontend.
+// Este arquivo descreve casos de parser; ainda não é executável no Stage 0 atual.
+
+world FrontendContract {
+    value title = "Nyson 0.3"
+    state scanned: Count = 0
+
+    event TokenFound {
+        kind: Text
+        lexeme: Text
+    }
+
+    flow inspect(source: Text) -> Count {
+        scanned += 1
+        emit TokenFound("WORLD", source)
+        yield scanned
+    }
+
+    listen TokenFound as token {
+        when token.kind == "WORLD" {
+            scanned += 1
+        } otherwise {
+            scanned += 0
+        }
+    }
+}

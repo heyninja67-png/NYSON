@@ -1,0 +1,141 @@
+// Nyson 0.3 compiler source — lexer
+// Depends only on the Nyson 0.3 host primitives declared in host.nys.
+
+module nyson.compiler.v3.lexer
+
+use nyson.compiler.v3.host as host
+
+value keywords = [
+    "world", "event", "value", "state", "derive", "flow", "listen",
+    "as", "grant", "emit", "yield", "await", "spawn", "when",
+    "otherwise", "true", "false", "none", "and", "or", "not",
+    "proc", "var", "return", "while", "if", "else"
+]
+
+proc is_start(ch: Text) -> Bool {
+    return host.text_is_letter(ch) or ch == "_"
+}
+
+proc is_part(ch: Text) -> Bool {
+    return host.text_is_letter(ch) or host.text_is_digit(ch) or ch == "_"
+}
+
+proc token(kind: Text, value: Text, line: Count, column: Count) -> Token {
+    return Token { kind: kind, value: value, line: line, column: column }
+}
+
+proc scan(source: Text) -> List<Token> {
+    var out: List<Token> = []
+    var cursor: Count = 0
+    var line: Count = 1
+    var column: Count = 1
+    let size = host.text_length(source)
+
+    while cursor < size {
+        let ch = host.text_at(source, cursor)
+
+        when ch == " " or ch == "\t" or ch == "\r" {
+            cursor += 1
+            column += 1
+        } otherwise when ch == "\n" {
+            cursor += 1
+            line += 1
+            column = 1
+        } otherwise when ch == "/" and host.text_at(source, cursor + 1) == "/" {
+            while cursor < size and host.text_at(source, cursor) != "\n" {
+                cursor += 1
+                column += 1
+            }
+        } otherwise when ch == "#" {
+            while cursor < size and host.text_at(source, cursor) != "\n" {
+                cursor += 1
+                column += 1
+            }
+        } otherwise when ch == "\"" or ch == "'" {
+            let startLine = line
+            let startColumn = column
+            let quote = ch
+            var value = ""
+            cursor += 1
+            column += 1
+            var closed = false
+
+            while cursor < size and not closed {
+                let current = host.text_at(source, cursor)
+                when current == quote {
+                    closed = true
+                    cursor += 1
+                    column += 1
+                } otherwise when current == "\\" {
+                    cursor += 1
+                    column += 1
+                    let escaped = host.text_at(source, cursor)
+                    when escaped == "n" { value = value + "\n" }
+                    otherwise when escaped == "t" { value = value + "\t" }
+                    otherwise when escaped == "r" { value = value + "\r" }
+                    otherwise { value = value + escaped }
+                    cursor += 1
+                    column += 1
+                } otherwise when current == "\n" {
+                    host.fail("Quebra de linha em texto iniciado na linha " + host.number_to_text(startLine))
+                } otherwise {
+                    value = value + current
+                    cursor += 1
+                    column += 1
+                }
+            }
+
+            when not closed {
+                host.fail("Texto sem fechamento na linha " + host.number_to_text(startLine))
+            }
+            out.push(token("TEXT", value, startLine, startColumn))
+        } otherwise when host.text_is_digit(ch) {
+            let start = cursor
+            let startColumn = column
+            var dotSeen = false
+            while cursor < size {
+                let current = host.text_at(source, cursor)
+                when host.text_is_digit(current) {
+                    cursor += 1
+                    column += 1
+                } otherwise when current == "." and not dotSeen and host.text_is_digit(host.text_at(source, cursor + 1)) {
+                    dotSeen = true
+                    cursor += 1
+                    column += 1
+                } otherwise {
+                    break
+                }
+            }
+            out.push(token("NUMBER", host.text_slice(source, start, cursor), line, startColumn))
+        } otherwise when is_start(ch) {
+            let start = cursor
+            let startColumn = column
+            while cursor < size and is_part(host.text_at(source, cursor)) {
+                cursor += 1
+                column += 1
+            }
+            let word = host.text_slice(source, start, cursor)
+            when keywords.contains(word) {
+                out.push(token(host.keyword_kind(word), word, line, startColumn))
+            } otherwise {
+                out.push(token("IDENT", word, line, startColumn))
+            }
+        } otherwise {
+            let pair = host.text_slice(source, cursor, cursor + 2)
+            when ["->", "<-", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "&&", "||"].contains(pair) {
+                out.push(token(pair, pair, line, column))
+                cursor += 2
+                column += 2
+            } otherwise when ["{", "}", "(", ")", "[", "]", ":", ",", ".", ";", "+", "-", "*", "/", "%", "=", "<", ">", "!"].contains(ch) {
+                out.push(token(ch, ch, line, column))
+                cursor += 1
+                column += 1
+            } otherwise {
+                host.fail("Caractere inválido '" + ch + "' na linha " + host.number_to_text(line))
+            }
+        }
+    }
+
+    out.push(token("END", "", line, column))
+    return out
+}
