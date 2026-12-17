@@ -13,15 +13,15 @@ O código-fonte que define a aplicação deve ser Nyson. A aplicação deve ser 
 | Modelo de estado/eventos do Studio | Fontes Nyson em `studio.nys`, `app.nys`, `workspace.nys`, `shell.nys`, `editor.nys`, `commands.nys` e `diagnostics.nys` |
 | Árvore declarativa de UI | `view_tree.nys` |
 | Contrato de renderização e eventos UI | `ui_runtime.nys` e intrinsics em `platform.nys` |
-| Fluxo Nyson de abrir projeto/arquivo e salvar | Modelado em `app.nys`; depende de intrinsics Android ainda não implementados |
-| Contrato de plataforma | Rascunho em `platform.nys` |
-| Lexer 0.3 | Primeiro código em Nyson |
-| Parser 0.3 | Primeiro parser, gramática incompleta |
-| AST/verificador de tipos | AST inicial existe; verificador de tipos não concluído |
-| Bytecode/runtime 0.3 | Não concluídos |
-| Renderizador UI Nyson | Não existe |
-| Runtime Android ARM64 | Não existe |
-| APK Studio nativo | Não existe |
+| Fluxo Nyson de abrir projeto/arquivo, criar e salvar | Executado pelo world Nyson; testado com callbacks de host e persistência SAF no host Android |
+| Contrato de plataforma | Intrinsics declarados em `platform.nys`; host Android implementa o subconjunto atual |
+| Lexer 0.3 | Implementação inicial em Nyson; ainda não integrada ao runtime Android |
+| Parser 0.3 | Implementação inicial; gramática e semântica incompletas |
+| AST/verificador de tipos | AST inicial; verificador de tipos completo ainda falta |
+| Bytecode/runtime 0.3 | Pipeline/VM experimental em Stage 0; runtime completo não concluído |
+| Renderizador UI nativo | Host Android cria views nativas a partir de NODE/PROP emitidos pelo runner Nyson; layout e componentes ainda são um subconjunto |
+| Runtime Android ARM64 | Executável Stage 0 ARM64 compilado; ainda não é a VM/bytecode Nyson 0.3 |
+| APK Studio | Workflow Gradle gera APK e roda smoke test no emulador; instalação e UI precisam passar para aprovar a distribuição |
 
 ## Fases e critérios de aceite
 
