@@ -49,14 +49,16 @@ fn parse_body_tokens(tokens) {
     let current_kind = ""
     let segment = []
     let token = null
+    let reading = false
 
     while cursor < length {
         start = cursor
         current_kind = statement_kind(tokens[cursor].kind)
         segment = []
         depth = 0
+        reading = true
 
-        while cursor < length {
+        while cursor < length and reading {
             token = tokens[cursor]
             if token.kind == "{" { depth += 1 }
             else if token.kind == "}" { depth -= 1 }
@@ -64,10 +66,9 @@ fn parse_body_tokens(tokens) {
             cursor += 1
 
             if depth == 0 and (token.kind == ";" or cursor == length) {
-                break
-            }
-            if depth == 0 and cursor < length and cursor > start + 1 and collections.contains(["STATE", "VALUE", "DERIVE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], tokens[cursor].kind) {
-                break
+                reading = false
+            } else if depth == 0 and cursor < length and cursor > start + 1 and collections.contains(["STATE", "VALUE", "DERIVE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], tokens[cursor].kind) {
+                reading = false
             }
         }
 
