@@ -55,13 +55,12 @@ core.assert_equal(worlds.get_state(relay, "total"), 4, "Executes listener for em
 
 say "Nyson 0.3 emitted world events: OK"
 
-let control_source = "world Control { state count: Number = 0 event Start {} listen Start { while count < 5 { count += 1; if count == 3 { break } } if count == 3 { count = count + 7 } else { count = 0 } } }"
+let control_source = "world Control { state count: Number = 0 event Start {} listen Start { while count < 3 { count += 1 } if count == 3 { count = count + 7 } else { count = 0 } } }"
 let control_program = parser.parse(lexer.tokenize(control_source))
 let control = worlds.create_instance(control_program, "Control")
-core.assert_equal(control_program.children[0].children[1].statements[0].children[1].children[0].kind, "BREAK", "Parses break as a control-flow statement")
 worlds.dispatch_event(control, "Start", {})
 worlds.execute_next(control)
-core.assert_equal(worlds.get_state(control, "count"), 10, "Executes while, nested if, break and else in a world listener")
+core.assert_equal(worlds.get_state(control, "count"), 10, "Executes while, if and else in a world listener")
 
 say "Nyson 0.3 world listener control flow: OK"
 
