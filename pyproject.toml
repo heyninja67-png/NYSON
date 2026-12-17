@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nyson-lang"
+version = "0.1.0"
+description = "Experimental bilingual programming language runtime"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Nyson contributors" }]
+keywords = ["nyson", "programming-language", "interpreter", "bilingual"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Interpreters",
+]
+dependencies = []
+
+[project.scripts]
+nyson = "nyson.__main__:main"
+
+[tool.setuptools]
+packages = ["nyson"]
