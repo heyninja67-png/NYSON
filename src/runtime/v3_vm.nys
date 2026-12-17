@@ -77,11 +77,11 @@ fn execute(callable, functions) {
             }
         } else if operation == "DEFINE" {
             value = pop(state)
-            collections.set(state.locals, argument.name, value)
+            state.locals[argument.name] = value
         } else if operation == "STORE" {
             value = pop(state)
             if not native.map_has(state.locals, argument) { native.raise_error("Atribuição a nome não definido: " + argument) }
-            collections.set(state.locals, argument, value)
+            state.locals[argument] = value
         } else if operation == "BINARY" {
             right = pop(state)
             left = pop(state)
