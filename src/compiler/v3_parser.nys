@@ -360,7 +360,7 @@ fn parse_body_tokens(tokens) {
 
             if depth == 0 and (token.kind == ";" or cursor == length or (token.kind == "}" and collections.contains(["WHILE", "IF", "ELSE", "WHEN", "OTHERWISE", "LISTEN"], current_kind))) {
                 reading = false
-            } else if depth == 0 and cursor < length and cursor > start + 1 and tokens[cursor].line > token.line and not collections.contains([",", ".", ":", "=", "+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "+=", "-=", "*=", "/=", "->", "<-", "and", "or", "&&", "||", "(", "[", "{"], token.kind) and not collections.contains([",", ".", "(", "[", "+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "=", "->", "<-", "&&", "||"], tokens[cursor].kind) {
+            } else if depth == 0 and cursor < length and cursor > start + 1 and tokens[cursor].line > token.line and not collections.contains([",", ".", ":", "=", "+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "+=", "-=", "*=", "/=", "->", "<-", "and", "or", "&&", "||", "(", "[", "{"], token.kind) and not collections.contains([",", ".", "(", "[", ")", "]", "}", "+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "=", "->", "<-", "&&", "||"], tokens[cursor].kind) {
                 reading = false
             } else if depth == 0 and cursor < length and cursor > start + 1 and tokens[cursor - 1].kind != "." and collections.contains(["STATE", "VALUE", "DERIVE", "EVENT", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], tokens[cursor].kind) {
                 reading = false
