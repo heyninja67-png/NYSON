@@ -1,6 +1,4 @@
 // Nyson Studio diagnostics and problem list.
-// Compiler diagnostics are structured Nyson values, not strings scraped from a terminal.
-
 record StudioDiagnostic {
     severity: Text
     code: Text
@@ -19,15 +17,9 @@ world NysonStudioDiagnostics {
     state activeDiagnostic: Count = 0
     state summary: Text = "Nenhum diagnóstico"
 
-    event DiagnosticsReplaced {
-        values: List<StudioDiagnostic>
-    }
-
-    event DiagnosticSelected {
-        index: Count
-    }
-
-    event DiagnosticsCleared
+    event DiagnosticsReplaced { values: List<StudioDiagnostic> }
+    event DiagnosticSelected { index: Count }
+    event DiagnosticsCleared {}
 
     listen DiagnosticsReplaced as replacement {
         items = replacement.values
@@ -35,18 +27,19 @@ world NysonStudioDiagnostics {
         warningCount = 0
         infoCount = 0
         activeDiagnostic = 0
-        for item in items {
+        var index: Count = 0
+        while index < items.length {
+            let item = items[index]
             when item.severity == "error" { errorCount += 1 }
             otherwise when item.severity == "warning" { warningCount += 1 }
             otherwise { infoCount += 1 }
+            index += 1
         }
-        summary = text_number(errorCount) + " erros · " + text_number(warningCount) + " avisos"
+        summary = number_to_text(errorCount) + " erros · " + number_to_text(warningCount) + " avisos"
     }
 
     listen DiagnosticSelected as selected {
-        when selected.index < items.length {
-            activeDiagnostic = selected.index
-        }
+        when selected.index < items.length { activeDiagnostic = selected.index }
     }
 
     listen DiagnosticsCleared {
