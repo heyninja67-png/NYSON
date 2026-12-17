@@ -156,11 +156,10 @@ fn analyze(program) {
             }
         }
         if declaration.kind == "IMPORT" {
-            let alias = declaration.alias
-            if collections.contains(import_aliases, alias) {
-                fail(state, "Alias de import duplicado: " + alias)
+            if collections.contains(import_aliases, declaration.alias) {
+                fail(state, "Alias de import duplicado: " + declaration.alias)
             } else {
-                collections.push(import_aliases, alias)
+                collections.push(import_aliases, declaration.alias)
             }
         }
         if declaration.kind != "MODULE" and declaration.kind != "IMPORT" and declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
