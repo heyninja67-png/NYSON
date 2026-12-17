@@ -208,24 +208,20 @@ worlds.execute_next(clipboard_instance)
 worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "COPY", text: "", shift: false, ctrl: true})
 worlds.execute_next(clipboard_instance)
 var copy_effect = null
-var effect_index = 0
-while effect_index < collections.length(clipboard_instance.effects) {
-    if clipboard_instance.effects[effect_index].name == "clipboard_write_text" {
-        copy_effect = clipboard_instance.effects[effect_index]
+for each effect in clipboard_instance.effects {
+    if effect.name == "clipboard_write_text" {
+        copy_effect = effect
     }
-    effect_index += 1
 }
 core.assert_equal(copy_effect.name, "clipboard_write_text", "Copy requests the platform clipboard primitive")
 core.assert_equal(copy_effect.args[0], "ab", "Copy extracts the selected Nyson text")
 worlds.dispatch_event(clipboard_instance, "EditorKeyPressed", {key: "PASTE", text: "", shift: false, ctrl: true})
 worlds.execute_next(clipboard_instance)
 var paste_effect = null
-effect_index = 0
-while effect_index < collections.length(clipboard_instance.effects) {
-    if clipboard_instance.effects[effect_index].name == "clipboard_read_text" {
-        paste_effect = clipboard_instance.effects[effect_index]
+for each effect in clipboard_instance.effects {
+    if effect.name == "clipboard_read_text" {
+        paste_effect = effect
     }
-    effect_index += 1
 }
 core.assert_equal(paste_effect.name, "clipboard_read_text", "Paste requests clipboard text from Android")
 core.assert_equal(paste_effect.args[0], "EditorClipboardLoaded", "Paste registers a Nyson completion event")
