@@ -46,6 +46,8 @@ world NysonStudioApplication {
         platform.ui_set_binding("projectName", projectName)
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("projectFiles", projectFiles)
+        platform.ui_set_binding("activeFile", activeFile)
+        platform.ui_set_binding("dirty", dirty)
     }
 
     listen ApplicationResumed {
@@ -56,6 +58,7 @@ world NysonStudioApplication {
             platform.ui_set_binding("projectName", projectName)
             platform.ui_set_binding("projectFiles", projectFiles)
             platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("activeFile", activeFile)
             platform.ui_set_binding("dirty", dirty)
         }
     }
@@ -81,6 +84,9 @@ world NysonStudioApplication {
             status = "Projeto aberto: " + projectName
             platform.ui_set_binding("projectName", projectName)
             platform.ui_set_binding("projectFiles", projectFiles)
+            platform.ui_set_binding("activeFile", activeFile)
+            platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("dirty", dirty)
             platform.ui_set_binding("status", status)
         }
     }
@@ -96,6 +102,8 @@ world NysonStudioApplication {
         savedBuffer = contents
         status = "Arquivo aberto: " + platform.path_basename(request.path)
         platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("activeFile", activeFile)
+        platform.ui_set_binding("dirty", dirty)
         platform.ui_set_binding("status", status)
     }
 
@@ -103,6 +111,7 @@ world NysonStudioApplication {
         editorBuffer = changed.contents
         status = "Alterações não salvas"
         platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("dirty", dirty)
         platform.ui_set_binding("status", status)
     }
 
@@ -112,6 +121,8 @@ world NysonStudioApplication {
         savedBuffer = ""
         status = "Novo arquivo Nyson"
         platform.ui_set_binding("editorBuffer", editorBuffer)
+        platform.ui_set_binding("activeFile", activeFile)
+        platform.ui_set_binding("dirty", dirty)
         platform.ui_set_binding("status", status)
     }
 
@@ -124,6 +135,7 @@ world NysonStudioApplication {
             when saved {
                 savedBuffer = editorBuffer
                 status = "Arquivo salvo"
+                platform.ui_set_binding("dirty", dirty)
                 platform.ui_set_binding("status", status)
             } otherwise {
                 status = "Falha ao salvar arquivo"
@@ -149,6 +161,17 @@ world NysonStudioApplication {
         } otherwise when action.action == "app.settings" {
             settingsVisible = not settingsVisible
             platform.ui_set_visibility("settings-modal", settingsVisible)
+        } otherwise when action.action == "panel-explorer" {
+            platform.ui_set_visibility("project-explorer", true)
+            platform.ui_set_visibility("search-panel", false)
+            searchVisible = false
+        } otherwise when action.action == "panel-search" {
+            searchVisible = true
+            platform.ui_set_visibility("project-explorer", false)
+            platform.ui_set_visibility("search-panel", true)
+        } otherwise when action.action == "panel-extensions" {
+            status = "Extensões ainda não disponíveis"
+            platform.ui_set_binding("status", status)
         } otherwise when action.action == "editor.find" {
             searchVisible = true
             platform.ui_set_visibility("search-panel", true)
@@ -183,10 +206,13 @@ world NysonStudioApplication {
             emit SaveRequested()
         } otherwise when action.id == "view.console" {
             consoleVisible = not consoleVisible
+            platform.ui_set_visibility("bottom-console", consoleVisible)
         } otherwise when action.id == "app.settings" {
             settingsVisible = not settingsVisible
+            platform.ui_set_visibility("settings-modal", settingsVisible)
         } otherwise when action.id == "editor.find" {
             searchVisible = true
+            platform.ui_set_visibility("search-panel", true)
         } otherwise when action.id == "compiler.check" or action.id == "compiler.run" or action.id == "compiler.build" {
             status = "Compilador Nyson 0.3 ainda não está integrado ao runtime"
             platform.ui_set_binding("status", status)
