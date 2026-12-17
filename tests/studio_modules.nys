@@ -158,7 +158,13 @@ worlds.dispatch_event(new_file_instance, "ProjectDirectorySelected", {path: "/pr
 worlds.execute_next(new_file_instance)
 worlds.dispatch_event(new_file_instance, "NewFileRequested", {})
 worlds.execute_next(new_file_instance)
-core.assert_equal(worlds.get_state(new_file_instance, "activeFile"), "/projects/new/untitled.nys", "Creates a new Nyson file inside the selected project")
+let create_file_effect = new_file_instance.effects[new_file_instance.effects.length - 1]
+core.assert_equal(create_file_effect.name, "fs_create_file", "Requests file creation through the SAF URI primitive")
+core.assert_equal(create_file_effect.args[0], "/projects/new", "Creates the file under the selected project URI")
+core.assert_equal(create_file_effect.args[1], "untitled.nys", "Uses the Nyson workspace filename")
+worlds.dispatch_event(new_file_instance, "FileCreated", {path: "content://project/untitled.nys", success: true})
+worlds.execute_next(new_file_instance)
+core.assert_equal(worlds.get_state(new_file_instance, "activeFile"), "content://project/untitled.nys", "Stores the provider URI returned by SAF")
 core.assert_equal(worlds.get_state(new_file_instance, "editorBuffer"), "", "Starts a new file with an empty editor buffer")
 core.assert_equal(worlds.get_state(new_file_instance, "dirty"), false, "Starts a new file with a clean save state")
 
