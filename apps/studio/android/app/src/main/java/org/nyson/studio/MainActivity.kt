@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private val pendingHighlights = mutableListOf<StudioHighlight>()
     private val projectTrees = mutableMapOf<String, DocumentFile>()
     private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val startupExecutor = Executors.newSingleThreadExecutor()
     private var rootId: String? = null
     private var runner: Process? = null
     private var runnerWriter: BufferedWriter? = null
@@ -87,8 +88,25 @@ class MainActivity : ComponentActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         window.statusBarColor = Color.rgb(9, 13, 22)
         window.navigationBarColor = Color.rgb(9, 13, 22)
-        copyBundledRuntime()
-        startNysonRunner()
+        // Asset extraction and compiler startup can take several seconds on
+        // low-memory devices. Never block Android's main thread during launch.
+        startupExecutor.execute {
+            try {
+                copyBundledRuntime()
+                startNysonRunner()
+            } catch (error: Exception) {
+                android.util.Log.e("NysonStudio", "Falha ao preparar o runtime Nyson", error)
+                runOnUiThread {
+                    val message = TextView(this).apply {
+                        text = "Não foi possível preparar o runtime Nyson.\n${error.message}"
+                        setTextColor(Color.WHITE)
+                        textSize = 16f
+                        setPadding(24, 24, 24, 24)
+                    }
+                    setContentView(message)
+                }
+            }
+        }
     }
 
     private fun copyBundledRuntime() {
