@@ -46,6 +46,8 @@ world NysonStudioApplication {
     state viewLayout: List<Any> = []
     state editorRect: List<Any> = [0, 0, 0, 0]
     state editorFocused: Bool = false
+    state verticalColumn: Count = 0
+    state verticalColumnActive: Bool = false
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -285,6 +287,11 @@ world NysonStudioApplication {
                 lineStart -= 1
             }
             column = cursorOffset - lineStart
+            when not verticalColumnActive {
+                verticalColumn = column
+                verticalColumnActive = true
+            }
+            column = verticalColumn
             if key.key == "UP" and lineStart > 0 {
                 lineEnd = lineStart - 1
                 nextOffset = lineEnd
@@ -318,6 +325,7 @@ world NysonStudioApplication {
             }
             cursorOffset = nextOffset
         } otherwise when key.key == "HOME" or key.key == "END" {
+            verticalColumnActive = false
             nextOffset = cursorOffset
             when key.key == "HOME" {
                 while nextOffset > 0 and platform.text_slice(editorBuffer, nextOffset - 1, nextOffset) != "\n" {
@@ -338,6 +346,7 @@ world NysonStudioApplication {
             }
             cursorOffset = nextOffset
         } otherwise when key.key == "LEFT" or key.key == "RIGHT" {
+            verticalColumnActive = false
             nextOffset = cursorOffset
             when key.ctrl {
                 when key.key == "LEFT" {
@@ -364,6 +373,7 @@ world NysonStudioApplication {
             }
             cursorOffset = nextOffset
         } otherwise when key.text != "" {
+            verticalColumnActive = false
             first = selectionStart
             last = selectionEnd
             when first > last {
@@ -399,6 +409,7 @@ world NysonStudioApplication {
     }
 
     listen EditorCursorMoved as moved {
+        verticalColumnActive = false
         cursorOffset = moved.offset
         selectionAnchor = moved.offset
         selectionStart = moved.offset
@@ -413,6 +424,7 @@ world NysonStudioApplication {
     listen PointerPressed as pointer {
         var target = renderer.hit_test_visible(view.NysonStudioViewTree.root, viewLayout, pointer.x, pointer.y, commandPaletteVisible, settingsVisible, searchVisible)
         when target == "source-editor" {
+            verticalColumnActive = false
             var row = pointer.y - editorRect[1] - 12
             var column = pointer.x - editorRect[0] - 12
             var targetRow = 0
