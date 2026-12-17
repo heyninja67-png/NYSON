@@ -127,9 +127,10 @@ fn build(program) {
         native.raise_error("IR exige raiz PROGRAM")
     }
     let result = create_program()
+    let function_code = []
     for each declaration in program.children {
         if declaration.kind == "FLOW" or declaration.kind == "PROC" {
-            let function_code = []
+            function_code = []
             if collections.length(declaration.children) > 1 {
                 for each statement in declaration.children[1].statements {
                     compile_statement(statement, function_code)
