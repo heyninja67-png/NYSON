@@ -73,11 +73,11 @@ fn execute(callable, functions, arguments) {
 
     while state.pc < collections.length(state.code) and state.running {
         state.instruction_count += 1
-        if state.instruction_count > 1000000 { native.raise_error("Limite de instruções Nyson 0.3 excedido: pc=" + text.to_string(state.pc) + ", op=" + operation + ", code=" + text.to_string(collections.length(state.code))) }
         instruction = state.code[state.pc]
         state.pc += 1
         operation = instruction.op
         argument = instruction.arg
+        if state.instruction_count > 1000000 { native.raise_error("Limite de instruções Nyson 0.3 excedido: pc=" + text.to_string(state.pc - 1) + ", op=" + operation + ", arg=" + text.to_string(argument) + ", code=" + text.to_string(collections.length(state.code))) }
 
         if operation == "CONST" {
             push(state, argument.value)
