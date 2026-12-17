@@ -5,7 +5,7 @@ use std.collections as collections
 
 const KEYWORDS = {
     "module": "MODULE", "use": "USE", "record": "RECORD",
-    "intrinsic": "INTRINSIC", "proc": "PROC", "var": "VAR",
+    "intrinsic": "INTRINSIC", "proc": "PROC", "fn": "PROC", "var": "VAR",
     "let": "LET", "return": "RETURN", "while": "WHILE",
     "if": "IF", "else": "ELSE", "break": "BREAK",
     "world": "WORLD", "event": "EVENT", "value": "VALUE",
