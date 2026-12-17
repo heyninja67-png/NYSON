@@ -1,0 +1,137 @@
+// Nyson 0.3 reference VM for the structured instruction IR.
+module runtime.v3_vm
+
+use std.collections as collections
+
+fn create_state(code) {
+    return {code: code, pc: 0, stack: [], top: 0, locals: {}, result: null, running: true}
+}
+
+fn push(state, value) {
+    collections.push(state.stack, value)
+    state.top += 1
+}
+
+fn pop(state) {
+    if state.top == 0 { native.raise_error("Pilha Nyson 0.3 vazia") }
+    state.top -= 1
+    return state.stack[state.top]
+}
+
+fn binary(operator, left, right) {
+    if operator == "+" { return left + right }
+    if operator == "-" { return left - right }
+    if operator == "*" { return left * right }
+    if operator == "/" { return left / right }
+    if operator == "%" { return left % right }
+    if operator == "==" { return left == right }
+    if operator == "!=" { return left != right }
+    if operator == "<" { return left < right }
+    if operator == ">" { return left > right }
+    if operator == "<=" { return left <= right }
+    if operator == ">=" { return left >= right }
+    if operator == "AND" or operator == "&&" { return left and right }
+    if operator == "OR" or operator == "||" { return left or right }
+    native.raise_error("Operador binário não suportado: " + operator)
+}
+
+fn unary(operator, value) {
+    if operator == "-" { return 0 - value }
+    if operator == "NOT" or operator == "!" { return not value }
+    native.raise_error("Operador unário não suportado: " + operator)
+}
+
+fn execute(function) {
+    let state = create_state(function.code)
+    let instruction = null
+    let operation = ""
+    let argument = null
+    let left = null
+    let right = null
+    let target = null
+    let key = null
+    let value = null
+    let result = null
+    let items = []
+    let index = 0
+    let count = 0
+    let keys = []
+
+    while state.pc < collections.length(state.code) and state.running {
+        instruction = state.code[state.pc]
+        state.pc += 1
+        operation = instruction.op
+        argument = instruction.arg
+
+        if operation == "CONST" {
+            push(state, argument.value)
+        } else if operation == "CONST_NONE" {
+            push(state, null)
+        } else if operation == "LOAD" {
+            if not native.map_has(state.locals, argument) { native.raise_error("Nome não definido: " + argument) }
+            push(state, collections.get(state.locals, argument, null))
+        } else if operation == "DEFINE" {
+            value = pop(state)
+            collections.set(state.locals, argument.name, value)
+        } else if operation == "STORE" {
+            value = pop(state)
+            if not native.map_has(state.locals, argument) { native.raise_error("Atribuição a nome não definido: " + argument) }
+            collections.set(state.locals, argument, value)
+        } else if operation == "BINARY" {
+            right = pop(state)
+            left = pop(state)
+            push(state, binary(argument, left, right))
+        } else if operation == "UNARY" {
+            push(state, unary(argument, pop(state)))
+        } else if operation == "POP" {
+            pop(state)
+        } else if operation == "YIELD" or operation == "RETURN" {
+            state.result = pop(state)
+            state.running = false
+        } else if operation == "MAKE_LIST" {
+            count = argument
+            items = []
+            index = count - 1
+            while index >= 0 {
+                items[index] = pop(state)
+                index -= 1
+            }
+            push(state, items)
+        } else if operation == "MAKE_OBJECT" {
+            keys = argument
+            count = collections.length(keys)
+            result = {}
+            index = count - 1
+            while index >= 0 {
+                value = pop(state)
+                collections.set(result, keys[index], value)
+                index -= 1
+            }
+            push(state, result)
+        } else if operation == "GET_PROPERTY" {
+            target = pop(state)
+            if not native.map_has(target, argument) { native.raise_error("Propriedade não encontrada: " + argument) }
+            push(state, collections.get(target, argument, null))
+        } else if operation == "SET_PROPERTY" {
+            value = pop(state)
+            target = pop(state)
+            collections.set(target, argument, value)
+            push(state, value)
+        } else if operation == "GET_INDEX" {
+            key = pop(state)
+            target = pop(state)
+            push(state, target[key])
+        } else if operation == "SET_INDEX" {
+            value = pop(state)
+            key = pop(state)
+            target = pop(state)
+            target[key] = value
+            push(state, value)
+        } else if operation == "CALL" {
+            native.raise_error("CALL ainda exige tabela de funções no runtime 0.3")
+        } else {
+            native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
+        }
+    }
+    return {value: state.result, locals: state.locals, stack_size: state.top}
+}
