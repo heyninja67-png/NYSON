@@ -107,9 +107,11 @@ fn compile_statement(statement, code) {
         compile_expression(statement.condition, code)
         let exit_branch = collections.length(code)
         emit(code, "JUMP_IF_FALSE", -1)
+        emit(code, "ENTER_SCOPE", null)
         for each nested_statement in statement.children {
             compile_statement(nested_statement, code)
         }
+        emit(code, "EXIT_SCOPE", null)
         emit(code, "JUMP", loop_start)
         code[exit_branch].arg = collections.length(code)
         return
@@ -118,16 +120,20 @@ fn compile_statement(statement, code) {
         compile_expression(statement.condition, code)
         let branch_index = collections.length(code)
         emit(code, "JUMP_IF_FALSE", -1)
+        emit(code, "ENTER_SCOPE", null)
         for each nested_statement in statement.children {
             compile_statement(nested_statement, code)
         }
+        emit(code, "EXIT_SCOPE", null)
         if statement.has_else {
             let end_branch = collections.length(code)
             emit(code, "JUMP", -1)
             code[branch_index].arg = collections.length(code)
+            emit(code, "ENTER_SCOPE", null)
             for each else_statement in statement.else_children {
                 compile_statement(else_statement, code)
             }
+            emit(code, "EXIT_SCOPE", null)
             code[end_branch].arg = collections.length(code)
         } else {
             code[branch_index].arg = collections.length(code)
