@@ -44,8 +44,7 @@ intrinsic text_slice(value: Text, start: Count, finish: Count) -> Text
 intrinsic number_to_text(value: Count) -> Text
 
 // UI tree renderer boundary. Layout and behavior remain in Nyson.
-// Receives a validated NYSON_RENDER_PLAN; Android host maps commands to native widgets.
-intrinsic ui_render_tree(plan: Any)
+intrinsic ui_render_tree(root: Any)
 intrinsic ui_set_binding(name: Text, value: Any)
 intrinsic ui_set_visibility(nodeId: Text, visible: Bool)
 intrinsic ui_clear_window()
