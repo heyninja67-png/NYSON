@@ -20,6 +20,7 @@ core.assert_equal(instance.queue.length, 1, "Stores pending event delivery")
 let delivery = worlds.take_next(instance)
 core.assert_equal(delivery.event, "Changed", "Keeps delivered event name")
 core.assert_equal(delivery.binding, "change", "Keeps listener event binding")
+core.assert_equal(delivery.body[0].kind, "YIELD", "Carries listener AST to event executor")
 core.assert_equal(delivery.payload.value, 3, "Keeps event payload")
 core.assert_equal(worlds.take_next(instance), null, "Drains event delivery queue")
 
