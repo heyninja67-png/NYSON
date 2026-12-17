@@ -211,6 +211,8 @@ world NysonStudioApplication {
 
     listen EditorContentChanged as changed {
         editorBuffer = changed.contents
+        editHistory[historyIndex] = changed.contents
+        historyLength = historyIndex + 1
         status = "Alterações não salvas"
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("dirty", dirty)
