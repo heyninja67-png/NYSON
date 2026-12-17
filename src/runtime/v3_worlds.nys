@@ -157,10 +157,12 @@ fn program_module_name(program) {
 
 fn build_module_export(program) {
     let module_fields = []
+    var world_instance = null
+    var world_fields = []
     for each declaration in program.children {
         if declaration.kind == "WORLD" {
-            let world_instance = create_instance(program, declaration.name)
-            let world_fields = []
+            world_instance = create_instance(program, declaration.name)
+            world_fields = []
             for each value in world_instance.values {
                 collections.push(world_fields, {name: value.name, value: value.value})
             }
@@ -174,20 +176,21 @@ fn build_module_export(program) {
 }
 
 fn link_imports(graph, entry_module) {
-    let entry_program = null
+    var entry_program = null
+    var resolved_source_program = null
+    var module_value = null
+    let imports = []
     for each program in graph.programs {
         if program_module_name(program) == entry_module { entry_program = program }
     }
     if entry_program == null { native.raise_error("Módulo de entrada não encontrado no grafo: " + entry_module) }
-    let imports = []
     for each declaration in entry_program.children {
         if declaration.kind == "IMPORT" {
-            let resolved_source_program = null
+            resolved_source_program = null
             for each program in graph.programs {
                 if program_module_name(program) == declaration.name { resolved_source_program = program }
             }
             if resolved_source_program == null { native.raise_error("Import sem programa vinculado: " + declaration.name) }
-            let module_value = null
             if declaration.name == "nyson.studio.platform" {
                 module_value = {kind: "INTRINSIC_MODULE", fields: []}
             } else {
