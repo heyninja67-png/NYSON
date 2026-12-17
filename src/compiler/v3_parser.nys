@@ -128,9 +128,6 @@ fn expression_from_tokens(tokens) {
     collections.push(expression_tokens, {kind: "EOF", value: "", line: last.line, column: last.column})
     let parser = create_parser(expression_tokens)
     let result = parse_expression(parser, 0)
-    if current(parser).kind != "EOF" {
-        native.raise_error("Tokens restantes após expressão na linha " + text.to_string(current(parser).line))
-    }
     return result
 }
 
