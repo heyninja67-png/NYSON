@@ -1,0 +1,32 @@
+module nyson.cli
+
+use compiler.compiler as compiler
+
+fn main(arguments) {
+    if collections.length(arguments) < 2 {
+        io.write_line("Nyson — compilador self-hosted")
+        io.write_line("Uso: nyson build arquivo.nys [-o programa.nyc]")
+        return 0
+    }
+
+    let command = arguments[0]
+    if command == "build" {
+        let input_path = arguments[1]
+        let output_path = paths.replace_extension(input_path, ".nyc")
+        if collections.length(arguments) >= 4 and arguments[2] == "-o" {
+            output_path = arguments[3]
+        }
+        let result = compiler.compile_file(input_path, output_path)
+        io.write_line("Build concluído: " + result.output)
+        return 0
+    }
+
+    if command == "check" {
+        let source = io.read_text(arguments[1])
+        compiler.compile(source)
+        io.write_line("Sintaxe válida.")
+        return 0
+    }
+
+    fail("Comando desconhecido: " + command)
+}
