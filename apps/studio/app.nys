@@ -63,7 +63,7 @@ world NysonStudioApplication {
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
     event EditorKeyPressed { key: Text, text: Text, shift: Bool, ctrl: Bool }
-    event EditorPointerPressed { x: Count, y: Count }
+    event PointerPressed { x: Count, y: Count }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
     event NewFileRequested {}
@@ -349,7 +349,11 @@ world NysonStudioApplication {
         platform.ui_set_binding("editorSelectionEnd", selectionEnd)
     }
 
-    listen EditorPointerPressed as pointer {
+    // Hit testing and control routing are performed in Nyson. The Android
+    // host forwards only the raw pointer coordinates.
+    listen PointerPressed as pointer {
+        var target = renderer.hit_test(viewLayout, pointer.x, pointer.y)
+        when target == "source-editor" {
             var row = pointer.y - editorRect[1] - 12
             var column = pointer.x - editorRect[0] - 12
             var targetRow = 0
@@ -362,12 +366,12 @@ world NysonStudioApplication {
                 targetRow += 1
             }
             while offset < sourceLength and targetRow > 0 {
-                if platform.text_slice(editorBuffer, offset, offset + 1) == "\n" {
+                if platform.text_slice(editorBuffer, offset, offset + 1) == "\\n" {
                     targetRow -= 1
                 }
                 offset += 1
             }
-            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\n" {
+            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\\n" {
                 column -= 12
                 offset += 1
             }
@@ -378,7 +382,17 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorCursor", cursorOffset)
             platform.ui_set_binding("editorSelectionStart", selectionStart)
             platform.ui_set_binding("editorSelectionEnd", selectionEnd)
-        platform.ui_focus_node("source-editor")
+            platform.ui_focus_node("source-editor")
+        } otherwise {
+            when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
+            otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
+            otherwise when target == "run-project" { emit StudioUiAction("compiler.run", "", 0) }
+            otherwise when target == "explorer" { emit StudioUiAction("panel-explorer", "", 0) }
+            otherwise when target == "search" { emit StudioUiAction("panel-search", "", 0) }
+            otherwise when target == "extensions" { emit StudioUiAction("panel-extensions", "", 0) }
+            otherwise when target == "open-project" { emit StudioUiAction("project.open", "", 0) }
+            otherwise when target == "new-file" { emit StudioUiAction("file.new", "", 0) }
+        }
     }
 
     listen EditorSelectionChanged as selected {
