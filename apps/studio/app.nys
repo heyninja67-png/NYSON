@@ -54,9 +54,6 @@ world NysonStudioApplication {
     event FileWriteCompleted { path: Text, contents: Text, success: Bool }
     event FileSelected { path: Text }
     event EditorContentChanged { contents: Text }
-    event EditorTextInput { contents: Text }
-    event EditorDeleteBackward {}
-    event EditorMoveRequested { delta: Count, extend: Bool }
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
     event NewFileRequested {}
@@ -172,67 +169,6 @@ world NysonStudioApplication {
         platform.ui_set_binding("editorBuffer", editorBuffer)
         platform.ui_set_binding("dirty", dirty)
         platform.ui_set_binding("status", status)
-    }
-
-    listen EditorTextInput as typed {
-        let before = native.text_slice(editorBuffer, 0, selectionStart)
-        let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
-        editorBuffer = before + typed.contents + after
-        cursorOffset = selectionStart + native.text_length(typed.contents)
-        selectionAnchor = cursorOffset
-        selectionStart = cursorOffset
-        selectionEnd = cursorOffset
-        status = "Alterações não salvas"
-        platform.ui_set_binding("editorBuffer", editorBuffer)
-        platform.ui_set_binding("editorCursor", cursorOffset)
-        platform.ui_set_binding("editorSelectionStart", selectionStart)
-        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
-        platform.ui_set_binding("dirty", dirty)
-        platform.ui_set_binding("status", status)
-    }
-
-    listen EditorDeleteBackward {
-        when selectionStart == selectionEnd and cursorOffset > 0 {
-            selectionStart = cursorOffset - 1
-        }
-        when selectionStart != selectionEnd {
-            let before = native.text_slice(editorBuffer, 0, selectionStart)
-            let after = native.text_slice(editorBuffer, selectionEnd, native.text_length(editorBuffer))
-            editorBuffer = before + after
-            cursorOffset = selectionStart
-            selectionAnchor = cursorOffset
-            selectionEnd = cursorOffset
-            status = "Alterações não salvas"
-            platform.ui_set_binding("editorBuffer", editorBuffer)
-            platform.ui_set_binding("editorCursor", cursorOffset)
-            platform.ui_set_binding("editorSelectionStart", selectionStart)
-            platform.ui_set_binding("editorSelectionEnd", selectionEnd)
-            platform.ui_set_binding("dirty", dirty)
-            platform.ui_set_binding("status", status)
-        }
-    }
-
-    listen EditorMoveRequested as movement {
-        let next = cursorOffset + movement.delta
-        when next < 0 { next = 0 }
-        when next > native.text_length(editorBuffer) { next = native.text_length(editorBuffer) }
-        cursorOffset = next
-        when movement.extend {
-            selectionStart = selectionAnchor
-            selectionEnd = cursorOffset
-            when selectionStart > selectionEnd {
-                let swap = selectionStart
-                selectionStart = selectionEnd
-                selectionEnd = swap
-            }
-        } otherwise {
-            selectionAnchor = cursorOffset
-            selectionStart = cursorOffset
-            selectionEnd = cursorOffset
-        }
-        platform.ui_set_binding("editorCursor", cursorOffset)
-        platform.ui_set_binding("editorSelectionStart", selectionStart)
-        platform.ui_set_binding("editorSelectionEnd", selectionEnd)
     }
 
     listen EditorCursorMoved as moved {
