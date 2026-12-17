@@ -1,16 +1,20 @@
-// Nyson Studio — application model
-// Product source in Nyson. Android drawing and lifecycle are host intrinsics.
+// Nyson Studio — product state and event model.
+// This file is the source of truth for Studio behavior.
+// It deliberately contains no Kotlin, Java, Python, JavaScript or fake runtime actions.
 
 world NysonStudio {
     value productName = "Nyson Studio"
     value sourceExtension = ".nys"
+    value productVersion = "0.1.0-dev"
 
     state activeProject: Text = ""
     state activeFile: Text = ""
     state editorBuffer: Text = ""
-    state consoleOutput: Text = ""
-    state currentTool: Text = "editor"
+    state activePanel: Text = "explorer"
+    state statusMessage: Text = "Pronto"
     state dirty: Bool = false
+    state cursorLine: Count = 1
+    state cursorColumn: Count = 1
 
     event ProjectOpened {
         path: Text
@@ -25,59 +29,100 @@ world NysonStudio {
         contents: Text
     }
 
-    event RunRequested {
-        file: Text
+    event NewFileRequested {
+        path: Text
     }
 
-    event CheckRequested {
-        file: Text
+    event SaveRequested {
+        path: Text
+        contents: Text
     }
 
-    event BuildRequested {
-        file: Text
-        output: Text
+    event SaveSucceeded {
+        path: Text
     }
 
-    event ConsoleWritten {
+    event SaveFailed {
         message: Text
+    }
+
+    event NavigationRequested {
+        panel: Text
+    }
+
+    event CursorMoved {
+        line: Count
+        column: Count
+    }
+
+    // Platform requests are explicit messages. The Nyson runtime must
+    // dispatch them to real platform intrinsics before they can do I/O.
+    event PlatformReadRequested {
+        path: Text
+    }
+
+    event PlatformWriteRequested {
+        path: Text
+        contents: Text
     }
 
     listen ProjectOpened as project {
         activeProject = project.path
         activeFile = ""
         editorBuffer = ""
+        activePanel = "explorer"
+        statusMessage = "Projeto aberto"
         dirty = false
-        currentTool = "explorer"
+        cursorLine = 1
+        cursorColumn = 1
     }
 
     listen FileOpened as file {
         activeFile = file.path
         editorBuffer = file.contents
+        activePanel = "editor"
+        statusMessage = "Arquivo aberto"
         dirty = false
-        currentTool = "editor"
+        cursorLine = 1
+        cursorColumn = 1
     }
 
     listen EditorChanged as edit {
         editorBuffer = edit.contents
         dirty = true
+        statusMessage = "Alterações não salvas"
     }
 
-    listen RunRequested as request {
-        currentTool = "console"
-        emit ConsoleWritten("Executar: " + request.file)
+    listen NewFileRequested as request {
+        activeFile = request.path
+        editorBuffer = ""
+        activePanel = "editor"
+        statusMessage = "Novo arquivo"
+        dirty = true
+        cursorLine = 1
+        cursorColumn = 1
     }
 
-    listen CheckRequested as request {
-        currentTool = "diagnostics"
-        emit ConsoleWritten("Verificar: " + request.file)
+    listen SaveRequested as request {
+        emit PlatformWriteRequested(request.path, request.contents)
     }
 
-    listen BuildRequested as request {
-        currentTool = "console"
-        emit ConsoleWritten("Compilar: " + request.file + " -> " + request.output)
+    listen SaveSucceeded as saved {
+        activeFile = saved.path
+        dirty = false
+        statusMessage = "Salvo: " + saved.path
     }
 
-    listen ConsoleWritten as line {
-        consoleOutput = consoleOutput + line.message + "\n"
+    listen SaveFailed as failure {
+        statusMessage = "Falha ao salvar: " + failure.message
+    }
+
+    listen NavigationRequested as navigation {
+        activePanel = navigation.panel
+    }
+
+    listen CursorMoved as cursor {
+        cursorLine = cursor.line
+        cursorColumn = cursor.column
     }
 }
