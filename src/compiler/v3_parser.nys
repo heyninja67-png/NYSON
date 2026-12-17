@@ -426,8 +426,8 @@ fn parse_declaration(parser) {
     }
     let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body, statements: body_statements}
     let declaration = make_node(start.kind, name, [header_node, body_node])
-    declaration.line = start.line
-    declaration.column = start.column
+    collections.set(declaration, "line", start.line)
+    collections.set(declaration, "column", start.column)
     return declaration
 }
 
