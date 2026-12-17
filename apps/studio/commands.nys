@@ -8,17 +8,17 @@ record StudioCommand {
 }
 
 world NysonStudioCommands {
-    value registry: List<StudioCommand> = [
-        { id: "project.open", title: "Abrir projeto", category: "Projeto", shortcut: "Ctrl+O", enabled: true },
-        { id: "file.new", title: "Novo arquivo Nyson", category: "Arquivo", shortcut: "Ctrl+N", enabled: true },
-        { id: "file.save", title: "Salvar arquivo", category: "Arquivo", shortcut: "Ctrl+S", enabled: true },
-        { id: "file.save_all", title: "Salvar tudo", category: "Arquivo", shortcut: "Ctrl+Shift+S", enabled: true },
-        { id: "editor.find", title: "Localizar", category: "Editor", shortcut: "Ctrl+F", enabled: true },
-        { id: "compiler.check", title: "Verificar projeto", category: "Compilador", shortcut: "F7", enabled: false },
-        { id: "compiler.run", title: "Executar projeto", category: "Compilador", shortcut: "F5", enabled: false },
-        { id: "compiler.build", title: "Compilar projeto", category: "Compilador", shortcut: "Ctrl+B", enabled: false },
-        { id: "view.console", title: "Alternar console", category: "Exibir", shortcut: "Ctrl+J", enabled: true },
-        { id: "app.settings", title: "Configurações", category: "Aplicativo", shortcut: "Ctrl+,", enabled: true }
+    value registry: List<Text> = [
+        "project.open",
+        "file.new",
+        "file.save",
+        "file.save_all",
+        "editor.find",
+        "compiler.check",
+        "compiler.run",
+        "compiler.build",
+        "view.console",
+        "app.settings"
     ]
 
     state query: Text = ""
