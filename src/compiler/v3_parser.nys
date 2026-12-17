@@ -1,5 +1,5 @@
 // Stage 0 executable structural parser for Nyson 0.3 declarations.
-// Kept in Stage 0-compatible Nyson so the parser itself is exercised by CI.
+// Keeps declaration headers and balanced block tokens for later AST lowering.
 module compiler.v3_parser
 
 use std.collections as collections
@@ -36,36 +36,46 @@ fn require(parser, kind, message) {
     native.raise_error(message + " na linha " + text.to_string(current(parser).line))
 }
 
-fn skip_until_body(parser) {
+fn read_declaration_parts(parser) {
+    let header = []
+    let body = []
     let depth = 0
     let found = false
+    let token = null
+
     while current(parser).kind != "EOF" and not found {
         if current(parser).kind == "{" {
-            depth = 1
             take(parser)
+            depth = 1
             found = true
         } else if current(parser).kind == ";" {
             take(parser)
-            return false
+            return {header: header, body: body, has_body: false}
         } else {
-            take(parser)
+            collections.push(header, take(parser))
         }
     }
+
     if not found { native.raise_error("Esperado bloco da declaração") }
+
     while depth > 0 and current(parser).kind != "EOF" {
-        if current(parser).kind == "{" { depth += 1 }
-        else if current(parser).kind == "}" { depth -= 1 }
-        take(parser)
+        token = take(parser)
+        if token.kind == "{" { depth += 1 }
+        else if token.kind == "}" { depth -= 1 }
+        if depth > 0 { collections.push(body, token) }
     }
+
     if depth != 0 { native.raise_error("Bloco não foi fechado") }
-    return true
+    return {header: header, body: body, has_body: true}
 }
 
 fn parse_declaration(parser) {
     let start = take(parser)
     let name = require(parser, "IDENTIFIER", "Esperado nome da declaração").value
-    let has_body = skip_until_body(parser)
-    return make_node(start.kind, name, [{kind: "BODY_PRESENT", value: has_body}])
+    let parts = read_declaration_parts(parser)
+    let header_node = {kind: "HEADER", tokens: parts.header}
+    let body_node = {kind: "BODY", tokens: parts.body, present: parts.has_body}
+    return make_node(start.kind, name, [header_node, body_node])
 }
 
 fn parse(tokens) {
