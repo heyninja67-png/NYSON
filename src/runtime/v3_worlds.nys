@@ -61,11 +61,14 @@ fn evaluate_initializer(expression, values, states) {
         return result
     }
     if expression.kind == "OBJECT" or expression.kind == "RECORD_INIT" {
-        let result = {}
+        let result_fields = []
         for each field in expression.fields {
-            collections.set(result, field.key, evaluate_initializer(field.value, values, states))
+            collections.push(result_fields, {name: field.key, value: evaluate_initializer(field.value, values, states)})
         }
-        return result
+        if expression.kind == "RECORD_INIT" {
+            return {kind: "RECORD", type: expression.constructor.value, fields: result_fields}
+        }
+        return {kind: "OBJECT", fields: result_fields}
     }
     native.raise_error("Inicializador de world não suportado: " + expression.kind)
 }
