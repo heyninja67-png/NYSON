@@ -63,6 +63,7 @@ fn drain_platform_effects(studio) {
         effect = worlds.take_effect(studio)
         if effect.name == "ui_render_tree" {
             emit_tree_node(effect.args[0], "")
+            emit_layout_node(renderer.layout(effect.args[0], 1280, 720))
         } else if effect.name == "ui_set_binding" {
             if effect.args[0] == "projectFiles" {
                 io.write_line("FILES_BEGIN")
@@ -258,7 +259,8 @@ let sources = [
     {source: io.read_text("apps/studio/theme.nys")},
     {source: io.read_text("apps/studio/ui_runtime.nys")},
     {source: io.read_text("apps/studio/workspace.nys")},
-    {source: io.read_text("apps/studio/termux.nys")}
+    {source: io.read_text("apps/studio/termux.nys")},
+    {source: io.read_text("apps/studio/renderer.nys")}
 ]
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
 let app_program = graph.programs[graph.programs.length - 1]
