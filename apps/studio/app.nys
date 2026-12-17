@@ -203,11 +203,19 @@ world NysonStudioApplication {
     // key identity/modifiers/text and mirrors the resulting Nyson state.
     listen EditorKeyPressed as key {
         when key.key == "BACKSPACE" {
-            when selectionStart == selectionEnd and cursorOffset > 0 {
-                selectionStart = cursorOffset - 1
+            var first = selectionStart
+            var last = selectionEnd
+            when first == last and cursorOffset > 0 {
+                first = cursorOffset - 1
+                last = cursorOffset
             }
-            editorBuffer = platform.text_slice(editorBuffer, 0, selectionStart) + platform.text_slice(editorBuffer, selectionEnd, platform.text_length(editorBuffer))
-            cursorOffset = selectionStart
+            when first > last {
+                first = selectionEnd
+                last = selectionStart
+            }
+            editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
+            cursorOffset = first
+            selectionAnchor = cursorOffset
             selectionEnd = cursorOffset
             selectionStart = cursorOffset
         } otherwise when key.key == "LEFT" or key.key == "RIGHT" {
