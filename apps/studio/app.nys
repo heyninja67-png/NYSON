@@ -5,7 +5,6 @@
 module nyson.studio.app
 
 use nyson.studio.platform as platform
-use std.text as text
 use nyson.studio.view_tree as view
 use nyson.studio.studio as studio
 use nyson.studio.commands as commands
@@ -207,7 +206,7 @@ world NysonStudioApplication {
             when selectionStart == selectionEnd and cursorOffset > 0 {
                 selectionStart = cursorOffset - 1
             }
-            editorBuffer = text.slice(editorBuffer, 0, selectionStart) + text.slice(editorBuffer, selectionEnd, text.length(editorBuffer))
+            editorBuffer = platform.text_slice(editorBuffer, 0, selectionStart) + platform.text_slice(editorBuffer, selectionEnd, platform.text_length(editorBuffer))
             cursorOffset = selectionStart
             selectionEnd = cursorOffset
             selectionStart = cursorOffset
@@ -216,7 +215,7 @@ world NysonStudioApplication {
             when key.key == "LEFT" {
                 when nextOffset > 0 { nextOffset -= 1 }
             } otherwise {
-                when nextOffset < text.length(editorBuffer) { nextOffset += 1 }
+                when nextOffset < platform.text_length(editorBuffer) { nextOffset += 1 }
             }
             when key.shift {
                 selectionStart = selectionAnchor
@@ -234,8 +233,8 @@ world NysonStudioApplication {
                 first = selectionEnd
                 last = selectionStart
             }
-            editorBuffer = text.slice(editorBuffer, 0, first) + key.text + text.slice(editorBuffer, last, text.length(editorBuffer))
-            cursorOffset = first + text.length(key.text)
+            editorBuffer = platform.text_slice(editorBuffer, 0, first) + key.text + platform.text_slice(editorBuffer, last, platform.text_length(editorBuffer))
+            cursorOffset = first + platform.text_length(key.text)
             selectionAnchor = cursorOffset
             selectionStart = cursorOffset
             selectionEnd = cursorOffset
