@@ -96,6 +96,26 @@ world NysonStudioViewTree {
                         ]
                     },
                     {
+                        type: "overlay",
+                        id: "command-palette-modal",
+                        visibleWhen: "commandPaletteVisible",
+                        children: [
+                            { type: "input", id: "command-query", placeholder: "Digite um comando...", onChange: "command.query-changed" },
+                            { type: "list", id: "command-results", source: "NysonStudioCommands.registry", onSelect: "command.invoke" },
+                            { type: "button", id: "close-command-palette", text: "Fechar", action: "command.close" }
+                        ]
+                    },
+                    {
+                        type: "overlay",
+                        id: "settings-modal",
+                        visibleWhen: "settingsVisible",
+                        children: [
+                            { type: "text", text: "CONFIGURAÇÕES", style: "panel-heading" },
+                            { type: "text", text: "Configurações do Nyson Studio", style: "muted" },
+                            { type: "button", text: "Fechar", action: "settings.close" }
+                        ]
+                    },
+                    {
                         type: "row",
                         id: "status-bar",
                         height: 24,
