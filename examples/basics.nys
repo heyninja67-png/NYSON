@@ -1,0 +1,27 @@
+// Variables and constants
+let nome = "Ninja"
+const versao = "0.1.0"
+
+// Function
+fn somar(a, b) {
+    return a + b
+}
+
+// Arrays and objects
+let numeros = [10, 20, 30]
+let projeto = {nome: "Nyson", versao: versao}
+
+mostrar "Olá, " + nome
+say "Versão: " + projeto.versao
+say somar(numeros[0], numeros[1])
+
+// Loop and condition
+repetir 3 {
+    say "Nyson está funcionando!"
+}
+
+se numeros[2] >= 30 {
+    mostrar "Tudo certo!"
+} senão {
+    mostrar "Verifique os valores."
+}
