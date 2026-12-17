@@ -73,3 +73,12 @@ worlds.execute_next(caller)
 core.assert_equal(worlds.get_state(caller, "result"), 5, "Executes imported Nyson function from a world listener")
 
 say "Nyson 0.3 imported function calls: OK"
+
+let break_source = "world BreakControl { state count: Number = 0 event Start {} listen Start { while count < 5 { count += 1; break } } }"
+let break_program = parser.parse(lexer.tokenize(break_source))
+let break_instance = worlds.create_instance(break_program, "BreakControl")
+worlds.dispatch_event(break_instance, "Start", {})
+worlds.execute_next(break_instance)
+core.assert_equal(worlds.get_state(break_instance, "count"), 1, "Executes break inside a world listener loop")
+
+say "Nyson 0.3 world listener break: OK"
