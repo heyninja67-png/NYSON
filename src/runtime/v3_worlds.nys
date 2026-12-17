@@ -175,8 +175,8 @@ fn build_module_export(program) {
             collections.push(module_fields, {name: declaration.name, value: {kind: "WORLD", fields: world_fields}})
         }
     }
-    for each function in compiled.functions {
-        collections.push(module_fields, {name: function.name, value: {kind: "NYSON_FUNCTION", callable: function, functions: compiled.functions}})
+    for each compiled_function in compiled.functions {
+        collections.push(module_fields, {name: compiled_function.name, value: {kind: "NYSON_FUNCTION", callable: compiled_function, functions: compiled.functions}})
     }
     return {kind: "MODULE", fields: module_fields}
 }
