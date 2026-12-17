@@ -19,6 +19,7 @@ diagnostics="$root/apps/studio/diagnostics.nys"
 commands="$root/apps/studio/commands.nys"
 uiruntime="$root/apps/studio/ui_runtime.nys"
 app="$root/apps/studio/app.nys"
+highlighter="$root/apps/studio/syntax_highlighting.nys"
 
 require_pattern() {
   local file="$1"
@@ -93,6 +94,9 @@ require_pattern "$viewtree" "action: \"compiler.run\"" "Studio run action"
 
 require_pattern "$parser" "while not at" "parser top-level declaration loop"
 require_pattern "$editor" "world NysonStudioEditor" "Studio editor state model"
+require_pattern "$highlighter" "proc highlights" "Nyson-native syntax highlighter"
+require_pattern "$highlighter" "lexer.scan" "Studio highlighter uses compiler lexer"
+require_pattern "$viewtree" "highlighter:" "Studio editor highlighter binding"
 require_pattern "$editor" "EditorInsertRequested" "Studio editor insertion event"
 require_pattern "$editor" "derive dirty" "Studio editor dirty derivation"
 require_pattern "$diagnostics" "record StudioDiagnostic" "structured Studio diagnostics"
