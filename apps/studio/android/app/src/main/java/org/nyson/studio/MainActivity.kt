@@ -360,8 +360,8 @@ class MainActivity : Activity() {
             "background" -> try { view.setBackgroundColor(Color.parseColor(value)) } catch (_: Exception) {}
             "style" -> applyTextStyle(node, value)
             "height", "width", "grow" -> updateLayoutParams(node)
-            "action", "onChange", "onSelect", "textBinding", "source", "visibleWhen",
             "visibleWhen" -> view.visibility = View.GONE
+            "action", "onChange", "onSelect", "textBinding", "source",
             "lineNumbers", "minimap", "language", "highlighter", "onCursorChange" -> {}
         }
         if (node.type == "button" && key == "enabled" && node.id == "save-file") saveButton = view as? Button
