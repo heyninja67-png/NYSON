@@ -449,13 +449,10 @@ world NysonStudioApplication {
             when target == "project-files" {
                 let files_y = renderer.rect_component(viewLayout, "project-files", 2)
                 var row = (pointer.y - files_y - 8) / 20
-                var index = 0
                 when row >= 0 {
-                    for each file in projectFiles {
-                        when index == row {
-                            emit StudioUiAction("project.file-selected", file.path, 0)
-                        }
-                        index += 1
+                    let selected_path = workspace.file_path_at(projectFiles, row)
+                    when selected_path != "" {
+                        emit StudioUiAction("project.file-selected", selected_path, 0)
                     }
                 }
             } otherwise when target == "command-palette" {
