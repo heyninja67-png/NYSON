@@ -42,7 +42,7 @@ proc scan(source: Text) -> List<Token> {
             cursor += 1
             line += 1
             column = 1
-        } otherwise when ch == "/" and host.text_at(source, cursor + 1) == "/" {
+        } otherwise when ch == "/" and cursor + 1 < size and host.text_at(source, cursor + 1) == "/" {
             while cursor < size and host.text_at(source, cursor) != "\n" {
                 cursor += 1
                 column += 1
@@ -70,6 +70,7 @@ proc scan(source: Text) -> List<Token> {
                 } otherwise when current == "\\" {
                     cursor += 1
                     column += 1
+                    when cursor >= size { host.fail("Escape incompleto na linha " + host.number_to_text(line)) }
                     let escaped = host.text_at(source, cursor)
                     when escaped == "n" { value = value + "\n" }
                     otherwise when escaped == "t" { value = value + "\t" }
@@ -99,7 +100,7 @@ proc scan(source: Text) -> List<Token> {
                 when host.text_is_digit(current) {
                     cursor += 1
                     column += 1
-                } otherwise when current == "." and not dotSeen and host.text_is_digit(host.text_at(source, cursor + 1)) {
+                } otherwise when current == "." and not dotSeen and cursor + 1 < size and host.text_is_digit(host.text_at(source, cursor + 1)) {
                     dotSeen = true
                     cursor += 1
                     column += 1
@@ -122,7 +123,7 @@ proc scan(source: Text) -> List<Token> {
                 out.push(token("IDENT", word, line, startColumn))
             }
         } otherwise {
-            let pair = host.text_slice(source, cursor, cursor + 2)
+            let pair = when cursor + 1 < size { host.text_slice(source, cursor, cursor + 2) } otherwise { "" }
             when ["->", "<-", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "&&", "||"].contains(pair) {
                 out.push(token(pair, pair, line, column))
                 cursor += 2
