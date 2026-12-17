@@ -21,7 +21,7 @@ fn infer_expression_type(expression, state) {
     if expression.kind == "BOOLEAN" { return "Bool" }
     if expression.kind == "NONE" { return "None" }
     if expression.kind == "LIST" { return "List" }
-    if expression.kind == "OBJECT" { return "Record" }
+    if expression.kind == "OBJECT" or expression.kind == "RECORD_INIT" { return "Record" }
     if expression.kind == "DECLARE" { return infer_expression_type(expression.value, state) }
     if expression.kind == "ASSIGN" { return infer_expression_type(expression.children[1], state) }
     if expression.kind == "UNARY" {
@@ -103,6 +103,13 @@ fn visit_expression(expression, state) {
         return
     }
     if expression.kind == "OBJECT" {
+        for each field in expression.fields {
+            visit_expression(field.value, state)
+        }
+        return
+    }
+    if expression.kind == "RECORD_INIT" {
+        visit_expression(expression.children[0], state)
         for each field in expression.fields {
             visit_expression(field.value, state)
         }
