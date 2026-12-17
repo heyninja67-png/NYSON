@@ -241,8 +241,9 @@ fn emit_editor_view(studio) {
         selection_last = selection_start
     }
     let source_length = text.length(source)
-    let x = 288
-    let y = 210
+    let editor_rect = worlds.get_state(studio, "editorRect")
+    let x = editor_rect[0] + 12
+    let y = editor_rect[1] + 14
     let offset = 0
     let character = ""
     let selection_width = 12
@@ -258,7 +259,7 @@ fn emit_editor_view(studio) {
             io.write_line("EDITOR_SELECTION\t" + text.to_string(x) + "\t" + text.to_string(y - 2) + "\t" + text.to_string(selection_width) + "\t18")
         }
         if character == "\n" {
-            x = 288
+            x = editor_rect[0] + 12
             y += 18
         } else {
             io.write_line("EDITOR_GLYPH\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + json_quote(character))
