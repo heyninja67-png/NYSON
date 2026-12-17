@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p build
           gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          gzip -dc bootstrap/native/array-sharing.patch.gz | patch -p1
 
       - name: Compile Stage 0
         run: |
