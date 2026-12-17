@@ -13,3 +13,14 @@ core.assert_equal(positioned[1].column, 5, "Coluna após identificador")
 core.assert_equal(positioned[3].column, 12, "Coluna após número")
 core.assert_equal(positioned[5].line, 2, "Linha após quebra")
 core.assert_equal(positioned[5].column, 5, "Coluna na segunda linha")
+
+let trailing_decimal = lexer.tokenize("42.")
+core.assert_equal(trailing_decimal[0].kind, "NUMBER", "Número no fim antes de ponto")
+core.assert_equal(trailing_decimal[0].value, "42", "Não consome ponto sem dígito")
+core.assert_equal(trailing_decimal[1].kind, ".", "Mantém ponto como token separado")
+
+let trailing_slash = lexer.tokenize("/")
+core.assert_equal(trailing_slash[0].kind, "/", "Barra isolada no fim é operador")
+
+let trailing_comment_marker = lexer.tokenize("x/")
+core.assert_equal(trailing_comment_marker[1].kind, "/", "Barra após identificador não inicia comentário")
