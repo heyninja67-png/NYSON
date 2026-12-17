@@ -170,16 +170,18 @@ fn parse_expression(parser, minimum) {
         } else if accept(parser, "{") {
             record_fields = []
             if current(parser).kind != "}" {
-                field_name = require(parser, "IDENTIFIER", "Esperado nome do campo no record").value
+                field_name = take(parser)
+                if not is_name_token(field_name.kind) and field_name.kind != "STRING" { native.raise_error("Nome de campo inválido no record") }
                 require(parser, ":", "Esperado ':' após campo do record")
                 field_value = parse_expression(parser, 0)
-                collections.push(record_fields, {key: field_name, value: field_value})
+                collections.push(record_fields, {key: field_name.value, value: field_value})
                 while accept(parser, ",") {
                     if current(parser).kind != "}" {
-                        field_name = require(parser, "IDENTIFIER", "Esperado nome do campo no record").value
+                        field_name = take(parser)
+                        if not is_name_token(field_name.kind) and field_name.kind != "STRING" { native.raise_error("Nome de campo inválido no record") }
                         require(parser, ":", "Esperado ':' após campo do record")
                         field_value = parse_expression(parser, 0)
-                        collections.push(record_fields, {key: field_name, value: field_value})
+                        collections.push(record_fields, {key: field_name.value, value: field_value})
                     }
                 }
             }
