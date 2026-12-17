@@ -13,8 +13,8 @@ fn array_push(items, item) {
 }
 
 fn field(node, name, fallback) {
-    for each item in node.fields {
-        if item.name == name { return item.value }
+    for each field_value in node.fields {
+        if field_value.name == name { return field_value.value }
     }
     return fallback
 }
