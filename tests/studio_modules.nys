@@ -86,7 +86,9 @@ core.assert_equal(worlds.take_effect(boot_instance).name, "ui_set_binding", "Dra
 // Exercise the asynchronous Android file bridge contract using the real
 // Nyson Studio application world and a mock intrinsic module.
 let project_instance = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
-worlds.dispatch_event(project_instance, "ProjectOpenRequested", {})
+worlds.dispatch_event(project_instance, "StudioUiAction", {action: "project.open", value: "", number: 0})
+worlds.execute_next(project_instance)
+core.assert_equal(project_instance.queue[0].event, "ProjectOpenRequested", "Routes native UI action through Nyson event emission")
 worlds.execute_next(project_instance)
 let picker_effect = project_instance.effects[0]
 core.assert_equal(picker_effect.name, "app_pick_project_directory", "Requests Android directory picker")
