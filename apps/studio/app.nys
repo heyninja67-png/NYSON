@@ -16,7 +16,16 @@ use nyson.studio.ui_runtime as ui_runtime
 use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
-use std.collections as collections
+
+fn drop_last(values) {
+    var result = []
+    var index = 0
+    while index < len(values) - 1 {
+        append(result, values[index])
+        index += 1
+    }
+    return result
+}
 
 world NysonStudioApplication {
     state started: Bool = false
@@ -241,23 +250,23 @@ world NysonStudioApplication {
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
-            when key.key == "UNDO" and collections.length(undoStack) > 0 {
-                collections.push(redoStack, editorBuffer)
-                editorBuffer = undoStack[collections.length(undoStack) - 1]
-                undoStack = collections.slice(undoStack, 0, collections.length(undoStack) - 1)
-                undoAvailable = collections.length(undoStack) > 0
+            when key.key == "UNDO" and len(undoStack) > 0 {
+                append(redoStack, editorBuffer)
+                editorBuffer = undoStack[len(undoStack) - 1]
+                undoStack = drop_last(undoStack)
+                undoAvailable = len(undoStack) > 0
                 redoAvailable = true
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-            } otherwise when key.key == "REDO" and collections.length(redoStack) > 0 {
-                collections.push(undoStack, editorBuffer)
-                editorBuffer = redoStack[collections.length(redoStack) - 1]
-                redoStack = collections.slice(redoStack, 0, collections.length(redoStack) - 1)
-                undoAvailable = collections.length(undoStack) > 0
-                redoAvailable = collections.length(redoStack) > 0
+            } otherwise when key.key == "REDO" and len(redoStack) > 0 {
+                append(undoStack, editorBuffer)
+                editorBuffer = redoStack[len(redoStack) - 1]
+                redoStack = drop_last(redoStack)
+                undoAvailable = len(undoStack) > 0
+                redoAvailable = len(redoStack) > 0
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
@@ -386,7 +395,7 @@ world NysonStudioApplication {
         }
 
         when changed and key.key != "UNDO" and key.key != "REDO" {
-            collections.push(undoStack, beforeEdit)
+            append(undoStack, beforeEdit)
             redoStack = []
             undoBuffer = beforeEdit
             undoAvailable = true
