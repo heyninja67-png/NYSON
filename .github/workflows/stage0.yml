@@ -47,6 +47,17 @@ jobs:
           ./build/nyson verify build/hello.nyc
           ./build/nyson run build/hello.nyc
 
+      - name: Diagnose bytecode decoder and all fixtures
+        continue-on-error: true
+        run: |
+          echo "=== decoder implementation ==="
+          grep -n -A90 -B12 'NYC truncado' build/stage0.c || true
+          echo "=== fixture outcomes ==="
+          for file in tests/fixtures/*.nyc; do
+            echo "--- $file ---"
+            ./build/nyson run "$file" || true
+          done
+
       - name: Run Stage 0 bytecode fixtures
         run: |
           ./build/nyson run tests/fixtures/hello.nyc
