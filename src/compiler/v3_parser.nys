@@ -312,6 +312,9 @@ fn parse_statement_expression(kind, segment) {
     if kind == "EMIT" {
         return expression_from_tokens(statement_expression_tokens(segment, 1, false))
     }
+    if kind == "EMIT" {
+        return expression_from_tokens(statement_expression_tokens(segment, 1, false))
+    }
     if collections.contains(["YIELD", "RETURN", "AWAIT", "SPAWN"], kind) {
         return expression_from_tokens(statement_expression_tokens(segment, 1, false))
     }
