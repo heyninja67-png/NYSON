@@ -30,6 +30,7 @@ intrinsic ui_editor_get_text(editor: Editor) -> Text
 intrinsic ui_editor_set_cursor(editor: Editor, line: Count, column: Count) 
 intrinsic ui_editor_set_readonly(editor: Editor, readonly: Bool)
 intrinsic ui_editor_set_language(editor: Editor, language: Text)
+intrinsic ui_editor_set_highlighter(editor: Editor, provider: Text)
 intrinsic ui_editor_set_on_change(editor: Editor, action: Text)
 intrinsic ui_view_append(parent: View, child: View)
 intrinsic ui_view_set_property(view: View, property: Text, value: Text)
