@@ -48,7 +48,6 @@ fn resolve(sources, entry) {
     var name = ""
 
     for each source in sources {
-        if native.map_has(source, "label") { say "Resolving Nyson module source: " + source.label }
         program = parser.parse(lexer.tokenize(source.source))
         name = declared_module(program)
         if collections.index_of(module_names, name) >= 0 {
