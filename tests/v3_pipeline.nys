@@ -1,0 +1,12 @@
+use compiler.v3_pipeline as pipeline
+use std.core as core
+
+let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total }"
+let compiled = pipeline.compile(source)
+let result = pipeline.run(source, "calculate")
+
+core.assert_equal(compiled.version, 3, "Compiles Nyson 0.3 source to IR")
+core.assert_equal(compiled.functions.length, 1, "Keeps flow declarations in pipeline")
+core.assert_equal(result.value, 9, "Runs source through the full Nyson 0.3 pipeline")
+
+say "Nyson 0.3 pipeline: OK"
