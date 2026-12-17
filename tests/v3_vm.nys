@@ -14,6 +14,15 @@ let second = vm.run(compiled, "secondary")
 say "Executando caller"
 let called = vm.run(compiled, "caller")
 
+say "locals count"
+say first.locals.length
+say "first local"
+say first.locals[0].value
+say "second local"
+say first.locals[1].value
+say "result"
+say first.value
+
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
 core.assert_equal(first.stack_size, 0, "Leaves the stack balanced after yield")
 core.assert_equal(first.locals[1].value, 9, "Persists local variable state")
