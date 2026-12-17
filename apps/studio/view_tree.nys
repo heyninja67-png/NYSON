@@ -2,6 +2,8 @@
 // This describes the intended native layout in Nyson data.
 // A Nyson UI runtime/renderer is still required to display and interact with it.
 
+module nyson.studio.view_tree
+
 world NysonStudioViewTree {
     value root = {
         type: "window",
