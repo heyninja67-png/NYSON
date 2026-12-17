@@ -21,6 +21,7 @@ world NysonStudioApplication {
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
     state commandPaletteVisible: Bool = false
+    state commandQuery: Text = ""
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -124,6 +125,16 @@ world NysonStudioApplication {
             searchVisible = true
         } otherwise when action.action == "command.palette" {
             commandPaletteVisible = true
+            commandQuery = ""
+        } otherwise when action.action == "command.query-changed" {
+            commandQuery = action.value
+        } otherwise when action.action == "command.invoke" {
+            emit StudioActionRequested(action.value)
+            commandPaletteVisible = false
+        } otherwise when action.action == "command.close" {
+            commandPaletteVisible = false
+        } otherwise when action.action == "settings.close" {
+            settingsVisible = false
         }
     }
 
