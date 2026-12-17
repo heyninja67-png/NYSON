@@ -397,14 +397,8 @@ world NysonStudioApplication {
             platform.ui_focus_node("")
             when target == "project-files" {
                 var row = (pointer.y - 160) / 20
-                var index = 0
-                when row >= 0 {
-                    for each file in projectFiles {
-                        if index == row {
-                            emit StudioUiAction("project.file-selected", file.path, 0)
-                        }
-                        index += 1
-                    }
+                when row >= 0 and row < projectFiles.length {
+                    emit StudioUiAction("project.file-selected", projectFiles[row].path, 0)
                 }
             } otherwise when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
             } otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
