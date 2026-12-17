@@ -1,0 +1,16 @@
+// Shared syntax-tree data model for the Nyson 0.3 frontend.
+module nyson.compiler.v3.ast
+
+record Token {
+    kind: Text
+    value: Text
+    line: Count
+    column: Count
+}
+
+record Node {
+    kind: Text
+    name: Text
+    data: Any
+    children: List<Node>
+}
