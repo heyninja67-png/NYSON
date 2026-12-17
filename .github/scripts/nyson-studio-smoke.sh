@@ -36,4 +36,24 @@ grep -q "STUDIO" build/nyson-studio-window.xml
 grep -q "Abrir pasta" build/nyson-studio-window.xml
 grep -q "Salvar" build/nyson-studio-window.xml
 adb logcat -d -s NysonLayout:D | grep -q "workspace"
-echo "Nyson Studio emulator smoke test passed."
+
+# Exercise the C/NDK NativeActivity and prove it can launch the real Nyson runner.
+adb shell am force-stop org.nyson.studio
+adb logcat -c
+adb shell am start -n org.nyson.studio/android.app.NativeActivity
+native_ready=0
+for attempt in $(seq 1 90); do
+  if adb logcat -d -s NysonNative:I | grep -q "Nyson runtime READY"; then
+    native_ready=1
+    break
+  fi
+  sleep 1
+done
+adb logcat -d > build/native-emulator-logcat.txt
+if [ "$native_ready" -ne 1 ]; then
+  grep -E "NysonNative|Nyson:|FATAL EXCEPTION|AndroidRuntime" build/native-emulator-logcat.txt | tail -n 160 || true
+  echo "C NativeActivity did not start the Nyson runtime" >&2
+  exit 1
+fi
+adb logcat -d -s NysonNative:I | grep -q "Native surface"
+echo "Nyson Studio Kotlin and C/NDK host smoke tests passed."
