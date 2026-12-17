@@ -1,0 +1,17 @@
+use compiler.v3_modules as modules
+use std.core as core
+
+let sources = [
+    {source: "module app.main; use studio.workspace as workspace; flow main { yield 7 }"},
+    {source: "module studio.workspace; use studio.platform as platform; flow open { yield none }"},
+    {source: "module studio.platform; flow ready { yield true }"}
+]
+
+let graph = modules.resolve(sources, "app.main")
+core.assert_equal(graph.entry, "app.main", "Keeps entry module")
+core.assert_equal(graph.order.length, 3, "Resolves transitive module dependencies")
+core.assert_equal(graph.order[0], "studio.platform", "Orders deepest dependency first")
+core.assert_equal(graph.order[1], "studio.workspace", "Orders intermediate dependency second")
+core.assert_equal(graph.order[2], "app.main", "Orders entry module last")
+
+say "Nyson 0.3 module graph resolver: OK"
