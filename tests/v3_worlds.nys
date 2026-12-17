@@ -2,6 +2,7 @@ use compiler.v3_lexer as lexer
 use compiler.v3_parser as parser
 use nyson.runtime.v3_worlds as worlds
 use std.core as core
+use std.collections as collections
 
 let source = "world Counter { value initial = 2 state count: Number = initial event Changed { value: Number } listen Changed as change { yield change.value } }"
 let program = parser.parse(lexer.tokenize(source))
@@ -28,6 +29,6 @@ let records_source = "record StudioCommand { id: Text } world Commands { value r
 let records_program = parser.parse(lexer.tokenize(records_source))
 let commands_instance = worlds.create_instance(records_program, "Commands")
 core.assert_equal(commands_instance.values[0].name, "registry", "Keeps world record-list value")
-core.assert_equal(commands_instance.values[0].value[0].id, "project.open", "Initializes record constructor fields")
+core.assert_equal(collections.get(commands_instance.values[0].value[0], "id", ""), "project.open", "Initializes record constructor fields")
 
 say "Nyson 0.3 world instance and event queue: OK"
