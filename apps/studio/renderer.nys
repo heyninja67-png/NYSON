@@ -13,8 +13,12 @@ fn array_push(items, item) {
 }
 
 fn node_field(node, name, fallback) {
-    for each field in node.fields {
-        if field.name == name { return field.value }
+    var index = 0
+    var item = none
+    while index < array_length(node.fields) {
+        item = node.fields[index]
+        if item.name == name { return item.value }
+        index += 1
     }
     return fallback
 }
