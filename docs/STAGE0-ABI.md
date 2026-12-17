@@ -13,10 +13,12 @@ A new language cannot execute its first compiler without an already executable f
 - `native.text_at(text, index)`
 - `native.text_slice(text, start, end)`
 - `native.text_lower(text)`
+- `native.string_to_number(text)`
 - `native.unicode_is_letter(char)`
 - `native.unicode_is_digit(char)`
 - `native.unicode_is_space(char)`
 - `native.value_to_string(value)`
+- `native.type_of(value)`
 
 ### Collections
 - `native.collection_length(value)`
@@ -33,6 +35,7 @@ A new language cannot execute its first compiler without an already executable f
 - `native.file_write_bytes(path, bytes)`
 - `native.console_write(text)`
 - `native.console_read_line()`
+- `native.raise_error(message)`
 
 ### Process and path
 - `native.process_arguments()`
@@ -48,7 +51,7 @@ A new language cannot execute its first compiler without an already executable f
 
 ## Runtime requirements
 
-The VM must validate the bytecode magic/version, reject malformed operands, bound allocations and recursion, and produce source-aware errors where debug metadata is present. File operations must respect the current working directory and operating-system permissions.
+The VM must validate bytecode magic/version, reject malformed operands, bound allocations and recursion, and produce source-aware errors where debug metadata is present. File operations must respect current working directory and operating-system permissions.
 
 ## Implementation status
 
