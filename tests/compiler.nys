@@ -5,3 +5,9 @@ let program = compiler.compile("say 1 + 2")
 core.assert_equal(program.magic, "NYSC", "Magic do bytecode NYSC")
 core.assert_equal(program.code[0].op, "CONST", "Primeira instrução carrega constante")
 say "compiler: OK"
+
+let chained = compiler.compile("say 1 + 2 + 3")
+core.assert_equal(chained.magic, "NYSC", "Expressões encadeadas")
+
+let object_program = compiler.compile("let point = {x: 1, y: 2}; say point.x")
+core.assert_equal(object_program.magic, "NYSC", "Objeto com múltiplas propriedades")
