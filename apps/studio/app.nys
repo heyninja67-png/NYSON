@@ -214,8 +214,8 @@ world NysonStudioApplication {
     }
 
     listen EditorContentChanged as changed {
-        editorBuffer = changed.contents
         undoBuffer = editorBuffer
+        editorBuffer = changed.contents
         undoAvailable = true
         redoAvailable = false
         status = "Alterações não salvas"
@@ -228,10 +228,10 @@ world NysonStudioApplication {
     // history and navigation are owned by Nyson.
     listen EditorKeyPressed as key {
         var changed = false
+        var beforeEdit = editorBuffer
         var first = selectionStart
         var last = selectionEnd
         var nextOffset = cursorOffset
-        var previous = ""
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
