@@ -47,6 +47,10 @@ fn compile_function(builder, syntax) {
 }
 
 fn compile_node(builder, syntax, code) {
+    if syntax.kind == "MODULE" {
+        return
+    }
+
     if syntax.kind == "PROGRAM" or syntax.kind == "BLOCK" {
         compile_block(builder, syntax, code)
         return
