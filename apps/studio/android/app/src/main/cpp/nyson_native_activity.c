@@ -23,8 +23,6 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,TAG,__VA_ARGS__)
 #define EDITOR_CAP 8192
 
-typedef struct { int x,y; char text[8]; } EditorGlyph;
-typedef struct { int x,y,w,h; } EditorSelectionRect;
 typedef struct { int kind,x,y,w,h,scale; char color[32],text[512]; } DrawCommand;
 typedef struct {
     struct android_app *app;
@@ -33,7 +31,7 @@ typedef struct {
     pid_t runner_pid;
     char line[8192]; size_t line_len;
     DrawCommand draw_commands[512]; int draw_count;
-    EditorGlyph editor_glyphs[EDITOR_CAP]; EditorSelectionRect editor_selections[EDITOR_CAP]; int editor_glyph_count,editor_selection_count,editor_cursor_x,editor_cursor_y,editor_cursor_visible,focused;
+    int focused;
     GLuint program; GLint color_loc;
 } Host;
 static Host *g_host = NULL;
@@ -139,11 +137,6 @@ static void protocol(Host*h,char*line){
  if(!strncmp(line,"DRAW_RECT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];memset(c,0,sizeof(*c));c->kind=1;sscanf(line+10,"%d\t%d\t%d\t%d\t%31s",&c->x,&c->y,&c->w,&c->h,c->color);}return;}
  if(!strncmp(line,"DRAW_TEXT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];char raw[512]={0};memset(c,0,sizeof(*c));c->kind=2;if(sscanf(line+10,"%d\t%d\t%d\t%511[^\n]",&c->x,&c->y,&c->scale,raw)==4)json_decode(raw,c->text,sizeof(c->text));}return;}
  if(!strcmp(line,"FRAME_END"))return;
- if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_cursor_visible=0;return;}
- if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
- if(!strncmp(line,"EDITOR_SELECTION\t",17)){if(h->editor_selection_count<EDITOR_CAP){EditorSelectionRect*s=&h->editor_selections[h->editor_selection_count++];sscanf(line+17,"%d\t%d\t%d\t%d",&s->x,&s->y,&s->w,&s->h);}return;}
- if(!strncmp(line,"EDITOR_CURSOR\t",14)){sscanf(line+14,"%d\t%d",&h->editor_cursor_x,&h->editor_cursor_y);h->editor_cursor_visible=1;return;}
- if(!strcmp(line,"EDITOR_END"))return;
  if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
  if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FS_WRITE\t",9)||!strncmp(line,"FS_CREATE\t",10)){handle_fs_command(h,line);return;}
  if(!strcmp(line,"READY")){LOGI("Nyson runtime READY");send_viewport(h);return;}
@@ -180,8 +173,7 @@ static int egl_init(Host*h){const EGLint a[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2
 static void draw_rect(Host*h,int x,int y,int w,int hh,float r,float g,float b){if(w<=0||hh<=0||h->width<=0||h->height<=0)return;float l=2.0f*x/h->width-1.0f,rr=2.0f*(x+w)/h->width-1.0f,t=1.0f-2.0f*y/h->height,bb=1.0f-2.0f*(y+hh)/h->height;GLfloat v[]={l,t,rr,t,l,bb,rr,bb};glUseProgram(h->program);glUniform4f(h->color_loc,r,g,b,1);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,v);glDrawArrays(GL_TRIANGLE_STRIP,0,4);glDisableVertexAttribArray(0);}
 static const unsigned char* glyph(char c){static const unsigned char g[26][7]={{14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{14,17,16,16,16,17,14},{30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},{14,17,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},{7,2,2,2,18,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},{17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},{30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},{15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},{17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},{17,17,10,4,4,4,4},{31,1,2,4,8,16,31}};static const unsigned char q[7]={14,17,1,2,4,0,4};if(c>='a'&&c<='z')c-=32;return c>='A'&&c<='Z'?g[c-'A']:q;}
 static void draw_text(Host*h,const char*s,int x,int y,int scale){for(int i=0;s&&s[i];i++){const unsigned char*p=glyph(s[i]);for(int a=0;a<7;a++)for(int b=0;b<5;b++)if(p[a]&(1<<(4-b)))draw_rect(h,x+b*scale,y+a*scale,scale,scale,.82f,.87f,.95f);x+=6*scale;}}
-static void draw_editor(Host*h){for(int i=0;i<h->editor_selection_count;i++){EditorSelectionRect*s=&h->editor_selections[i];draw_rect(h,s->x,s->y,s->w,s->h,.13f,.29f,.49f);}for(int i=0;i<h->editor_glyph_count;i++){EditorGlyph*g=&h->editor_glyphs[i];draw_text(h,g->text,g->x,g->y,2);}if(h->focused&&h->editor_cursor_visible)draw_rect(h,h->editor_cursor_x,h->editor_cursor_y,2,16,.25f,.72f,1);}
-static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->draw_count;i++){DrawCommand*c=&h->draw_commands[i];if(c->kind==1){unsigned int rgb=(unsigned int)strtoul(c->color[0]=='#'?c->color+1:c->color,NULL,16);draw_rect(h,c->x,c->y,c->w,c->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(c->kind==2){draw_text(h,c->text,c->x,c->y,c->scale);}}draw_editor(h);eglSwapBuffers(h->display,h->surface);}
+static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->draw_count;i++){DrawCommand*c=&h->draw_commands[i];if(c->kind==1){unsigned int rgb=(unsigned int)strtoul(c->color[0]=='#'?c->color+1:c->color,NULL,16);draw_rect(h,c->x,c->y,c->w,c->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(c->kind==2){draw_text(h,c->text,c->x,c->y,c->scale);}}eglSwapBuffers(h->display,h->surface);}
 static void on_command(struct android_app*a,int32_t cmd){Host*h=a->userData;switch(cmd){case APP_CMD_INIT_WINDOW:if(a->window&&egl_init(h)==0){LOGI("Native surface %dx%d",h->width,h->height);send_viewport(h);}else LOGE("EGL init failed");break;case APP_CMD_TERM_WINDOW:egl_destroy(h);break;case APP_CMD_WINDOW_RESIZED:if(h->display!=EGL_NO_DISPLAY){eglQuerySurface(h->display,h->surface,EGL_WIDTH,&h->width);eglQuerySurface(h->display,h->surface,EGL_HEIGHT,&h->height);send_viewport(h);}break;default:break;}}
 static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){if((AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK)==AMOTION_EVENT_ACTION_UP){char payload[96];snprintf(payload,sizeof(payload),"{\"x\":%d,\"y\":%d}",(int)AMotionEvent_getX(e,0),(int)AMotionEvent_getY(e,0));send_event(h,"PointerPressed",payload);return 1;}return 1;}
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN&&h->focused){
