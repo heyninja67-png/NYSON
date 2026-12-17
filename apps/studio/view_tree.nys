@@ -18,10 +18,10 @@ world NysonStudioViewTree {
                     {
                         type: "row",
                         id: "top-bar",
-                        height: 52,
+                        height: 44,
                         children: [
-                            { type: "text", id: "brand", text: "NYSON", style: "brand" },
-                            { type: "text", id: "product", text: "STUDIO", style: "product" },
+                            { type: "text", id: "brand", text: "NYSON", style: "brand-mark" },
+                            { type: "text", id: "product", text: "STUDIO", style: "product-name" },
                             { type: "spacer" },
                             { type: "button", id: "command-palette", text: "Buscar comando", action: "command.palette" },
                             { type: "button", id: "save-file", text: "Salvar", action: "file.save" },
@@ -35,7 +35,7 @@ world NysonStudioViewTree {
                             {
                                 type: "column",
                                 id: "activity-rail",
-                                width: 56,
+                                width: 52,
                                 children: [
                                     { type: "button", id: "explorer", text: "Arquivos", action: "panel-explorer" },
                                     { type: "button", id: "search", text: "Buscar", action: "panel-search" },
@@ -45,7 +45,7 @@ world NysonStudioViewTree {
                             {
                                 type: "column",
                                 id: "project-explorer",
-                                width: 240,
+                                width: 224,
                                 children: [
                                     { type: "text", text: "EXPLORADOR", style: "panel-heading" },
                                     { type: "text", textBinding: "projectName", style: "muted" },
@@ -86,7 +86,7 @@ world NysonStudioViewTree {
                     {
                         type: "column",
                         id: "bottom-console",
-                        height: 156,
+                        height: 168,
                         children: [
                             {
                                 type: "row",
