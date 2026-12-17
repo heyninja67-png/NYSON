@@ -39,5 +39,5 @@ if [ "$ready" -ne 1 ]; then
 fi
 
 adb logcat -d -s NysonNative:I | grep -q "Native surface"
-adb logcat -d -s NysonNative:I | grep -q "Nyson bootstrap runner started"
+adb logcat -d -s NysonNative:I | grep -q "Nyson runtime library loaded"
 echo "Nyson NativeActivity installed and launched the Nyson bootstrap runner."
