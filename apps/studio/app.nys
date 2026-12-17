@@ -20,6 +20,7 @@ world NysonStudioApplication {
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
+    state commandPaletteVisible: Bool = false
 
     derive dirty: Bool <- editorBuffer != savedBuffer
 
@@ -121,6 +122,8 @@ world NysonStudioApplication {
             settingsVisible = not settingsVisible
         } otherwise when action.action == "editor.find" {
             searchVisible = true
+        } otherwise when action.action == "command.palette" {
+            commandPaletteVisible = true
         }
     }
 
