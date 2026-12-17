@@ -50,7 +50,7 @@ let operators = lexer.tokenize("-> <- == != <= >= += -= *= /= && ||")
 core.assert_equal(operators[0].kind, "->", "Recognizes arrow")
 core.assert_equal(operators[1].kind, "<-", "Recognizes reverse arrow")
 core.assert_equal(operators[2].kind, "==", "Recognizes equality")
-core.assert_equal(operators[10].kind, "||", "Recognizes logical or")
+core.assert_equal(operators[11].kind, "||", "Recognizes logical or")
 
 let slash = lexer.tokenize("/")
 core.assert_equal(slash[0].kind, "/", "Keeps a trailing slash as operator")
