@@ -84,3 +84,34 @@ jobs:
             build/nyson
             build/hello.nyc
           if-no-files-found: error
+
+  stage0-android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Prepare the isolated bootstrap source
+        run: |
+          mkdir -p build
+          gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          perl -0pi -e 's/Array array;/Array *array;/; s/v\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \*a = &v->as\.array;/Array *a = v->as.array;/; s/\.as\.array\.(len|items|cap)/.as.array->$1/g; s/->as\.array\.(len|items|cap)/->as.array->$1/g' build/stage0.c
+
+      - name: Compile Stage 0 for Android ARM64
+        run: |
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          "$CLANG" -std=c11 -O2 -Wall -Wextra build/stage0.c -lm -o build/nyson-android-arm64
+          file build/nyson-android-arm64
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h build/nyson-android-arm64 | grep -E 'Class:|Machine:'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-stage0-android-arm64
+          path: build/nyson-android-arm64
+          if-no-files-found: error
