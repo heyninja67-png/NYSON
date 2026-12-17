@@ -21,7 +21,7 @@
 #define TAG "NysonNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,TAG,__VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,TAG,__VA_ARGS__)
-#define EDITOR_CAP 8192
+#define HOST_IO_CAP 8192
 
 typedef struct { int kind,x,y,w,h,scale; char color[32],text[512]; } DrawCommand;
 typedef struct {
@@ -144,7 +144,7 @@ static void protocol(Host*h,char*line){
  if(!strncmp(line,"ERROR",5))LOGE("Nyson runtime: %s",line);
 }
 static void read_runner(Host*h){if(h->output_fd<0)return;char b[4096];ssize_t n;while((n=read(h->output_fd,b,sizeof(b)))>0)for(ssize_t i=0;i<n;i++){if(b[i]=='\n'){h->line[h->line_len]=0;protocol(h,h->line);h->line_len=0;}else if(h->line_len+1<sizeof(h->line))h->line[h->line_len++]=b[i];else h->line_len=0;}}
-static void send_event(Host*h,const char*event,const char*json){if(h->input_fd<0)return;char b[EDITOR_CAP+256];int n=snprintf(b,sizeof(b),"EVENT\t%s\t%s\n",event,json?json:"{}");if(n>0&&(size_t)n<sizeof(b))write(h->input_fd,b,(size_t)n);}
+static void send_event(Host*h,const char*event,const char*json){if(h->input_fd<0)return;char b[HOST_IO_CAP+256];int n=snprintf(b,sizeof(b),"EVENT\t%s\t%s\n",event,json?json:"{}");if(n>0&&(size_t)n<sizeof(b))write(h->input_fd,b,(size_t)n);}
 static JNIEnv* bridge_env(Host*h,int*attached){JNIEnv*env=NULL;*attached=0;jint rc=(*h->app->activity->vm)->GetEnv(h->app->activity->vm,(void**)&env,JNI_VERSION_1_6);if(rc==JNI_EDETACHED){if((*h->app->activity->vm)->AttachCurrentThread(h->app->activity->vm,&env,NULL)!=JNI_OK)return NULL;*attached=1;}else if(rc!=JNI_OK)return NULL;return env;}
 static int key_unicode(Host*h,AInputEvent*event){int attached=0;JNIEnv*env=bridge_env(h,&attached);if(!env)return 0;jclass cls=(*env)->FindClass(env,"android/view/KeyCharacterMap");jmethodID load=(*env)->GetStaticMethodID(env,cls,"load","(I)Landroid/view/KeyCharacterMap;");jobject map=(*env)->CallStaticObjectMethod(env,cls,load,AInputEvent_getDeviceId(event));jmethodID get=(*env)->GetMethodID(env,cls,"get","(II)I");jint value=map?(*env)->CallIntMethod(env,map,get,AKeyEvent_getKeyCode(event),AKeyEvent_getMetaState(event)):0;if((*env)->ExceptionCheck(env)){(*env)->ExceptionClear(env);value=0;}if(map)(*env)->DeleteLocalRef(env,map);if(attached)(*h->app->activity->vm)->DetachCurrentThread(h->app->activity->vm);return value;}
 static jclass bridge_class(JNIEnv*env,jobject activity){jclass activityClass=(*env)->GetObjectClass(env,activity);jclass classClass=(*env)->FindClass(env,"java/lang/Class");jmethodID getLoader=(*env)->GetMethodID(env,classClass,"getClassLoader","()Ljava/lang/ClassLoader;");jobject loader=(*env)->CallObjectMethod(env,activityClass,getLoader);jclass loaderClass=(*env)->FindClass(env,"java/lang/ClassLoader");jmethodID load=(*env)->GetMethodID(env,loaderClass,"loadClass","(Ljava/lang/String;)Ljava/lang/Class;");jstring name=(*env)->NewStringUTF(env,"org.nyson.studio.NysonSafBridgeActivity");jobject result=(*env)->CallObjectMethod(env,loader,load,name);(*env)->DeleteLocalRef(env,name);return (jclass)result;}
@@ -156,7 +156,7 @@ if(!strncmp(line,"PICK_DIRECTORY\t",15)){const char*callback=line+15;jmethodID m
  jstring jpath=(*env)->NewStringUTF(env,path);jobject result=NULL;jmethodID method=NULL;
  if(!strncmp(line,"FS_LIST\t",8))method=(*env)->GetStaticMethodID(env,cls,"listDirectory","(Landroid/app/Activity;Ljava/lang/String;)Ljava/lang/String;");
  else if(!strncmp(line,"FS_READ\t",8))method=(*env)->GetStaticMethodID(env,cls,"readFile","(Landroid/app/Activity;Ljava/lang/String;)Ljava/lang/String;");
- else if(!strncmp(line,"FS_WRITE\t",9)){char decoded[EDITOR_CAP];json_decode(contents,decoded,sizeof(decoded));jstring jcontents=(*env)->NewStringUTF(env,decoded);method=(*env)->GetStaticMethodID(env,cls,"writeFile","(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;");if(method)result=(*env)->CallStaticObjectMethod(env,cls,method,h->app->activity->clazz,jpath,jcontents);(*env)->DeleteLocalRef(env,jcontents);}
+ else if(!strncmp(line,"FS_WRITE\t",9)){char decoded[HOST_IO_CAP];json_decode(contents,decoded,sizeof(decoded));jstring jcontents=(*env)->NewStringUTF(env,decoded);method=(*env)->GetStaticMethodID(env,cls,"writeFile","(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;");if(method)result=(*env)->CallStaticObjectMethod(env,cls,method,h->app->activity->clazz,jpath,jcontents);(*env)->DeleteLocalRef(env,jcontents);}
  else goto done;
  if(method&&!result)result=(*env)->CallStaticObjectMethod(env,cls,method,h->app->activity->clazz,jpath);
  if((*env)->ExceptionCheck(env)){(*env)->ExceptionDescribe(env);(*env)->ExceptionClear(env);}
