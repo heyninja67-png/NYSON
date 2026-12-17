@@ -84,9 +84,14 @@ fn find_world(program, world_name) {
 }
 
 fn create_instance(program, world_name) {
+    return create_instance_with_imports(program, world_name, [])
+}
+
+fn create_instance_with_imports(program, world_name, imports) {
     let world = find_world(program, world_name)
     let values = []
     let states = []
+    let derived = []
     let events = []
     let listeners = []
 
@@ -100,6 +105,9 @@ fn create_instance(program, world_name) {
         if member.kind == "STATE" {
             collections.push(states, {name: member.name, value: evaluate_initializer(member.expression, values, states)})
         }
+        if member.kind == "DERIVE" {
+            collections.push(derived, {name: member.name, expression: member.expression})
+        }
     }
     for each member in world.children[1].statements {
         if member.kind == "EVENT" {
@@ -110,7 +118,7 @@ fn create_instance(program, world_name) {
         }
     }
 
-    return {name: world_name, values: values, state: states, events: events, listeners: listeners, queue: []}
+    return {name: world_name, values: values, state: states, derived: derived, events: events, listeners: listeners, imports: imports, effects: [], queue: []}
 }
 
 fn get_state(instance, name) {
@@ -142,6 +150,13 @@ fn dispatch_event(instance, event_name, payload) {
     return delivered
 }
 
+fn find_import(instance, name) {
+    for each imported in instance.imports {
+        if imported.name == name { return {found: true, value: imported.value} }
+    }
+    return {found: false, value: null}
+}
+
 fn find_local(locals, name) {
     for each slot in locals {
         if slot.name == name { return {found: true, value: slot.value, mutable: slot.mutable} }
@@ -162,7 +177,7 @@ fn set_local(locals, name, value) {
 
 fn get_runtime_field(target, name) {
     let target_kind = collections.get(target, "kind", "")
-    if target_kind == "RECORD" or target_kind == "OBJECT" {
+    if target_kind == "RECORD" or target_kind == "OBJECT" or target_kind == "MODULE" or target_kind == "WORLD" {
         for each field in target.fields {
             if field.name == name { return field.value }
         }
@@ -184,6 +199,13 @@ fn evaluate_runtime_expression(expression, instance, locals) {
         if value_result.found { return value_result.value }
         let state_result = lookup_named(instance.state, expression.value)
         if state_result.found { return state_result.value }
+        for each derived in instance.derived {
+            if derived.name == expression.value {
+                return evaluate_runtime_expression(derived.expression, instance, locals)
+            }
+        }
+        let import_result = find_import(instance, expression.value)
+        if import_result.found { return import_result.value }
         native.raise_error("Nome não definido durante listener: " + expression.value)
     }
     if expression.kind == "GET" {
@@ -198,6 +220,21 @@ fn evaluate_runtime_expression(expression, instance, locals) {
         let left = evaluate_runtime_expression(expression.children[0], instance, locals)
         let right = evaluate_runtime_expression(expression.children[1], instance, locals)
         return evaluate_binary(expression.operator, left, right)
+    }
+    if expression.kind == "CALL" {
+        let callee = expression.children[0]
+        if callee.kind == "GET" and callee.children[0].kind == "NAME" {
+            let import_result = find_import(instance, callee.children[0].value)
+            if import_result.found and collections.get(import_result.value, "kind", "") == "INTRINSIC_MODULE" {
+                let arguments = []
+                for each argument in expression.arguments {
+                    collections.push(arguments, evaluate_runtime_expression(argument, instance, locals))
+                }
+                collections.push(instance.effects, {module: callee.children[0].value, name: callee.name, arguments: arguments})
+                return null
+            }
+        }
+        native.raise_error("Chamada ainda não suportada em listener")
     }
     if expression.kind == "UNARY" {
         let value = evaluate_runtime_expression(expression.children[0], instance, locals)
