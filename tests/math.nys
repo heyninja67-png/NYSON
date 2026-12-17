@@ -1,0 +1,21 @@
+use std.core as core
+use std.math as math
+
+core.assert_equal(math.abs(-12), 12, "math.abs negative")
+core.assert_equal(math.abs(7), 7, "math.abs positive")
+core.assert_equal(math.min(4, 9), 4, "math.min")
+core.assert_equal(math.max(4, 9), 9, "math.max")
+core.assert_equal(math.clamp(15, 0, 10), 10, "math.clamp upper")
+core.assert_equal(math.clamp(-3, 0, 10), 0, "math.clamp lower")
+core.assert_equal(math.sign(-8), -1, "math.sign negative")
+core.assert_equal(math.sign(0), 0, "math.sign zero")
+core.assert_equal(math.square(5), 25, "math.square")
+core.assert_equal(math.cube(3), 27, "math.cube")
+core.assert_equal(math.lerp(10, 20, 0.5), 15, "math.lerp")
+core.assert_equal(math.inverse_lerp(10, 20, 15), 0.5, "math.inverse_lerp")
+core.assert_equal(math.remap(5, 0, 10, 0, 100), 50, "math.remap")
+core.assert_equal(math.distance_1d(-4, 6), 10, "math.distance_1d")
+core.assert_equal(math.smoothstep(0, 1, 0), 0, "math.smoothstep start")
+core.assert_equal(math.smoothstep(0, 1, 1), 1, "math.smoothstep end")
+
+say "math stdlib: OK"
