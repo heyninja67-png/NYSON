@@ -56,6 +56,8 @@ fn execute(callable, functions) {
     let index = 0
     let count = 0
     let keys = []
+    let function_index = 0
+    let function_value = null
 
     while state.pc < collections.length(state.code) and state.running {
         instruction = state.code[state.pc]
@@ -70,10 +72,17 @@ fn execute(callable, functions) {
         } else if operation == "LOAD" {
             if native.map_has(state.locals, argument) {
                 push(state, collections.get(state.locals, argument, null))
-            } else if native.map_has(state.functions, argument) {
-                push(state, collections.get(state.functions, argument, null))
             } else {
-                native.raise_error("Nome não definido: " + argument)
+                function_index = 0
+                function_value = null
+                while function_index < collections.length(state.functions) {
+                    if state.functions[function_index].name == argument {
+                        function_value = {kind: "FUNCTION", name: argument, code: state.functions[function_index].code}
+                    }
+                    function_index += 1
+                }
+                if function_value != null { push(state, function_value) }
+                else { native.raise_error("Nome não definido: " + argument) }
             }
         } else if operation == "DEFINE" {
             value = pop(state)
@@ -147,14 +156,12 @@ fn execute(callable, functions) {
 }
 
 fn run(program, function_name) {
-    let function_table = {}
     let selected = null
     for each item in program.functions {
-        collections.set(function_table, item.name, {kind: "FUNCTION", name: item.name, code: item.code})
+        if item.name == function_name {
+            selected = {kind: "FUNCTION", name: item.name, code: item.code}
+        }
     }
-    if not native.map_has(function_table, function_name) {
-        native.raise_error("Função Nyson não encontrada: " + function_name)
-    }
-    selected = collections.get(function_table, function_name, null)
-    return execute(selected, function_table)
+    if selected == null { native.raise_error("Função Nyson não encontrada: " + function_name) }
+    return execute(selected, program.functions)
 }
