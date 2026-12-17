@@ -51,7 +51,8 @@ fn emit_tree_node(node, parent_id) {
 
 fn emit_layout_node(rect) {
     var offset = 0
-    while offset < collections.length(rect) {
+    var total = collections.length(rect)
+    while offset < total {
         io.write_line("LAYOUT\t" + text.to_string(rect[offset]) + "\t" + text.to_string(rect[offset + 1]) + "\t" + text.to_string(rect[offset + 2]) + "\t" + text.to_string(rect[offset + 3]) + "\t" + text.to_string(rect[offset + 4]))
         offset += 5
     }
