@@ -45,7 +45,7 @@ let app_program = graph.programs[graph.programs.length - 1]
 let studio_instance = worlds.create_instance(app_program, "NysonStudioApplication")
 core.assert_equal(worlds.get_state(studio_instance, "started"), false, "Initializes actual Studio started state")
 core.assert_equal(worlds.get_state(studio_instance, "status"), "Inicializando Nyson Studio", "Initializes actual Studio status")
-core.assert_equal(studio_instance.events[0], "ApplicationStarted", "Registers actual Studio lifecycle event")
+core.assert_equal(studio_instance.events[0].name, "ApplicationStarted", "Registers actual Studio lifecycle event")
 let startup_deliveries = worlds.dispatch_event(studio_instance, "ApplicationStarted", {})
 core.assert_equal(startup_deliveries, 1, "Queues actual Studio startup listener")
 core.assert_equal(worlds.take_next(studio_instance).event, "ApplicationStarted", "Delivers actual Studio startup event")
