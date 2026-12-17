@@ -17,6 +17,7 @@ for each source_name in studio_sources {
 }
 
 let sources = [
+    {label: "src/stdlib/collections.nys", source: io.read_text("src/stdlib/collections.nys")},
     {label: "apps/studio/app.nys", source: io.read_text("apps/studio/app.nys")},
     {label: "apps/studio/platform.nys", source: io.read_text("apps/studio/platform.nys")},
     {label: "apps/studio/view_tree.nys", source: io.read_text("apps/studio/view_tree.nys")},
@@ -33,8 +34,8 @@ let sources = [
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-core.assert_equal(graph.order.length, 13, "Resolves all linked Studio modules")
-core.assert_equal(graph.programs.length, 13, "Returns all linked Studio dependency ASTs")
+core.assert_equal(graph.order.length, 14, "Resolves all linked Studio modules and stdlib dependencies")
+core.assert_equal(graph.programs.length, 14, "Returns all linked Studio and stdlib dependency ASTs")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform dependency first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves declarative view tree second")
 core.assert_equal(graph.order[graph.order.length - 1], "nyson.studio.app", "Resolves Studio entry after dependencies")
