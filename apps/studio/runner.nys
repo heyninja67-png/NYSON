@@ -36,30 +36,6 @@ fn json_quote(value) {
     return result + "\""
 }
 
-fn emit_tree_node(node, parent_id) {
-    let node_id = text.to_string(object_field(node, "id", "node"))
-    let node_type = text.to_string(object_field(node, "type", ""))
-    let children = object_field(node, "children", [])
-    io.write_line("NODE\t" + node_id + "\t" + node_type + "\t" + parent_id)
-    for each field in node.fields {
-        if field.name != "children" and field.name != "id" and field.name != "type" {
-            io.write_line("PROP\t" + node_id + "\t" + field.name + "\t" + json_quote(field.value))
-        }
-    }
-    for each child in children {
-        emit_tree_node(child, node_id)
-    }
-}
-
-fn emit_layout_node(rect) {
-    var offset = 0
-    var total = collections.length(rect)
-    while offset < total {
-        io.write_line("LAYOUT\t" + text.to_string(rect[offset]) + "\t" + text.to_string(rect[offset + 1]) + "\t" + text.to_string(rect[offset + 2]) + "\t" + text.to_string(rect[offset + 3]) + "\t" + text.to_string(rect[offset + 4]))
-        offset += 5
-    }
-}
-
 fn drain_platform_effects(studio) {
     var effect = null
     while worlds.pending_effect_count(studio) > 0 {
