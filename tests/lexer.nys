@@ -7,3 +7,9 @@ core.assert_equal(tokens[1].kind, "IDENTIFIER", "Reconhece identificador")
 core.assert_equal(tokens[3].kind, "STRING", "Reconhece texto")
 core.assert_equal(tokens[4].kind, "EOF", "Adiciona EOF")
 say "lexer: OK"
+
+let positioned = lexer.tokenize("let nome = 123\nsay nome")
+core.assert_equal(positioned[1].column, 5, "Coluna após identificador")
+core.assert_equal(positioned[3].column, 12, "Coluna após número")
+core.assert_equal(positioned[5].line, 2, "Linha após quebra")
+core.assert_equal(positioned[5].column, 5, "Coluna na segunda linha")
