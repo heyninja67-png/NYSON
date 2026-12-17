@@ -104,6 +104,21 @@ fn compile_node(builder, syntax, code) {
         emit(code, "GET_PROPERTY", syntax.value)
         return
     }
+
+    if syntax.kind == "SET" {
+        compile_node(builder, syntax.children[0], code)
+        compile_node(builder, syntax.children[1], code)
+        emit(code, "SET_PROPERTY", syntax.value)
+        return
+    }
+
+    if syntax.kind == "SET_INDEX" {
+        compile_node(builder, syntax.children[0], code)
+        compile_node(builder, syntax.children[1], code)
+        compile_node(builder, syntax.children[2], code)
+        emit(code, "SET_INDEX", null)
+        return
+    }
     if syntax.kind == "INDEX" {
         compile_node(builder, syntax.children[0], code)
         compile_node(builder, syntax.children[1], code)
