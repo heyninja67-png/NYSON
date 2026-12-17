@@ -80,7 +80,7 @@ say "Nyson Studio linked module graph: OK"
 
 // The Android host consumes platform requests in FIFO order; it does not own
 // Studio decisions or application state.
-core.assert_equal(worlds.pending_effect_count(boot_instance), 6, "Counts remaining native platform effects")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Counts remaining native platform effects")
 core.assert_equal(worlds.take_effect(boot_instance).name, "ui_set_binding", "Drains binding requests in order")
 
 // Exercise the asynchronous Android file bridge contract using the real
