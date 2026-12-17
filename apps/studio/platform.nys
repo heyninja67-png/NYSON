@@ -30,7 +30,7 @@ intrinsic text_slice(value: Text, start: Count, finish: Count) -> Text
 intrinsic number_to_text(value: Count) -> Text
 
 // UI tree renderer boundary. Layout and behavior remain in Nyson.
-intrinsic ui_render_tree(root: UiNode)
+intrinsic ui_render_tree(root: Any)
 intrinsic ui_clear_window()
 intrinsic ui_focus_node(nodeId: Text)
 intrinsic ui_read_editor_text(editor: Editor) -> Text
