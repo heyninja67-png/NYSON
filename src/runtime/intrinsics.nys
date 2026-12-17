@@ -1,0 +1,18 @@
+module nyson.runtime.intrinsics
+
+// Public descriptions of the Stage 0 intrinsic surface.
+// Implementations are supplied by the minimal native VM binary.
+const ABI_VERSION = 1
+const BYTECODE_MAGIC = "NYSC"
+
+fn abi_version() {
+    return native.abi_version()
+}
+
+fn verify_bytecode(program) {
+    return native.bytecode_verify(program)
+}
+
+fn current_platform() {
+    return native.platform()
+}
