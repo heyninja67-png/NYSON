@@ -115,19 +115,32 @@ worlds.dispatch_event(project_instance, "FileContentsLoaded", {path: "/projects/
 worlds.execute_next(project_instance)
 core.assert_equal(worlds.get_state(project_instance, "editorBuffer"), "say \"hello\"", "Loads callback file contents into Nyson editor state")
 
+worlds.dispatch_event(project_instance, "EditorContentChanged", {contents: "say \"hello edited\""})
+worlds.execute_next(project_instance)
 worlds.dispatch_event(project_instance, "SaveRequested", {})
 worlds.execute_next(project_instance)
 let write_effect = project_instance.effects[project_instance.effects.length - 1]
 core.assert_equal(write_effect.name, "fs_write_text", "Requests file save through platform bridge")
+core.assert_equal(write_effect.args[1], "say \"hello edited\"", "Captures the exact editor buffer sent to Android")
 core.assert_equal(write_effect.args[2], "FileWriteCompleted", "Connects file save callback to Nyson event")
 
-worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", success: true})
+worlds.dispatch_event(project_instance, "EditorContentChanged", {contents: "say \"newer\""})
 worlds.execute_next(project_instance)
-core.assert_equal(worlds.get_state(project_instance, "savedBuffer"), "say \"hello\"", "Commits editor buffer only after successful Android write callback")
-core.assert_equal(worlds.get_state(project_instance, "dirty"), false, "Clears dirty state after confirmed file save")
+worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", contents: "say \"hello edited\"", success: true})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "savedBuffer"), "say \"hello edited\"", "Commits only the contents confirmed by Android")
+core.assert_equal(worlds.get_state(project_instance, "dirty"), true, "Preserves dirty state when edits occur during asynchronous save")
 core.assert_equal(worlds.get_state(project_instance, "status"), "Arquivo salvo", "Reports confirmed file save")
 
-worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", success: false})
+worlds.dispatch_event(project_instance, "SaveRequested", {})
+worlds.execute_next(project_instance)
+let second_write_effect = project_instance.effects[project_instance.effects.length - 1]
+core.assert_equal(second_write_effect.args[1], "say \"newer\"", "Sends the newer editor buffer on the next save")
+worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", contents: "say \"newer\"", success: true})
+worlds.execute_next(project_instance)
+core.assert_equal(worlds.get_state(project_instance, "dirty"), false, "Clears dirty state after latest contents are confirmed")
+
+worlds.dispatch_event(project_instance, "FileWriteCompleted", {path: "/projects/demo/main.nys", contents: "say \"newer\"", success: false})
 worlds.execute_next(project_instance)
 core.assert_equal(worlds.get_state(project_instance, "status"), "Falha ao salvar arquivo", "Reports failed Android file write callback")
 
