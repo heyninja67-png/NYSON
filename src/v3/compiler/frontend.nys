@@ -1,0 +1,14 @@
+// Public entry points for the Nyson 0.3 source frontend.
+module nyson.compiler.v3.frontend
+
+use nyson.compiler.v3.lexer as lexer
+use nyson.compiler.v3.parser as parser
+
+proc tokenize(source: Text) -> List<Token> {
+    return lexer.scan(source)
+}
+
+proc parse_source(source: Text) -> Node {
+    let tokens = tokenize(source)
+    return parser.parse(tokens)
+}
