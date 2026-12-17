@@ -7,6 +7,7 @@ cat <<'EVENTS' | ./build/nyson eval apps/studio/runner.nys > build/studio-host-p
 EVENT	StudioUiAction	{"action":"project.open","value":"","number":0}
 EVENT	ProjectDirectorySelected	{"path":"/projects/demo"}
 EVENT	ProjectFilesListed	{"path":"/projects/demo","files":[{"name":"main.nys","path":"content://demo/main.nys","directory":false}]}
+EVENT	FileOpenRequested	{"path":"content://demo/main.nys"}
 EVENT	FileContentsLoaded	{"path":"content://demo/main.nys","contents":"say hello","success":true}
 EVENT	EditorSelectionChanged	{"start":4,"finish":9}
 EVENT	StudioUiAction	{"action":"editor.content-changed","value":"say world","number":0}
