@@ -11,40 +11,30 @@ fn create_parser(tokens) {
     return {tokens: tokens, current: 0}
 }
 
-fn peek(parser) {
-    return parser.tokens[parser.current]
-}
-
-fn previous(parser) {
-    return parser.tokens[parser.current - 1]
-}
+fn peek(parser) { return parser.tokens[parser.current] }
+fn previous(parser) { return parser.tokens[parser.current - 1] }
 
 fn advance(parser) {
     let token = peek(parser)
-    if token.kind != "EOF" {
-        parser.current += 1
-    }
+    if token.kind != "EOF" { parser.current += 1 }
     return token
 }
 
-fn check(parser, kind) {
-    return peek(parser).kind == kind
-}
+fn check(parser, kind) { return peek(parser).kind == kind }
 
 fn match(parser, kinds) {
+    let matched = false
     for each kind in kinds {
-        if check(parser, kind) {
+        if not matched and check(parser, kind) {
             advance(parser)
-            return true
+            matched = true
         }
     }
-    return false
+    return matched
 }
 
 fn expect(parser, kind, message) {
-    if check(parser, kind) {
-        return advance(parser)
-    }
+    if check(parser, kind) { return advance(parser) }
     fail(message + " na linha " + text.to_string(peek(parser).line))
 }
 
@@ -59,7 +49,8 @@ fn parse_program(parser) {
 fn parse_statement(parser) {
     if match(parser, ["USE"]) {
         let module_name = expect(parser, "IDENTIFIER", "Esperado nome do módulo").value
-        while match(parser, ["."]) {
+        while check(parser, ".") {
+            advance(parser)
             module_name = module_name + "." + expect(parser, "IDENTIFIER", "Esperado parte do módulo").value
         }
         let alias = module_name
@@ -81,15 +72,7 @@ fn parse_statement(parser) {
 
     if match(parser, ["FN"]) {
         let name = expect(parser, "IDENTIFIER", "Esperado nome da função").value
-        expect(parser, "(", "Esperado '('")
-        let parameters = []
-        if not check(parser, ")") {
-            collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
-            while match(parser, [","]) {
-                collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
-            }
-        }
-        expect(parser, ")", "Esperado ')'")
+        let parameters = parse_parameters(parser)
         return node("FUNCTION", {name: name, parameters: parameters}, [parse_block(parser)])
     }
 
@@ -97,9 +80,7 @@ fn parse_statement(parser) {
         let condition = parse_expression(parser, 0)
         let yes = parse_block(parser)
         let no = node("BLOCK", null, [])
-        if match(parser, ["ELSE"]) {
-            no = parse_block(parser)
-        }
+        if match(parser, ["ELSE"]) { no = parse_block(parser) }
         return node("IF", null, [condition, yes, no])
     }
 
@@ -136,13 +117,24 @@ fn parse_statement(parser) {
         return node("SAY", null, [value])
     }
 
-    if check(parser, "{") {
-        return parse_block(parser)
-    }
+    if check(parser, "{") { return parse_block(parser) }
 
     let expression = parse_expression(parser, 0)
     match(parser, [";"])
     return node("EXPRESSION", null, [expression])
+}
+
+fn parse_parameters(parser) {
+    expect(parser, "(", "Esperado '('")
+    let parameters = []
+    if not check(parser, ")") {
+        collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
+        while match(parser, [","]) {
+            collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
+        }
+    }
+    expect(parser, ")", "Esperado ')'")
+    return parameters
 }
 
 fn parse_block(parser) {
@@ -167,27 +159,18 @@ fn precedence(operator) {
 
 fn parse_prefix(parser) {
     let token = advance(parser)
+
     if token.kind == "NUMBER" {
-        return node("LITERAL", number(token.value), [])
+        return node("LITERAL", text.to_number(token.value), [])
     }
-    if token.kind == "STRING" {
-        return node("LITERAL", token.value, [])
-    }
+    if token.kind == "STRING" { return node("LITERAL", token.value, []) }
     if token.kind == "TRUE" { return node("LITERAL", true, []) }
     if token.kind == "FALSE" { return node("LITERAL", false, []) }
     if token.kind == "NULL" { return node("LITERAL", null, []) }
     if token.kind == "IDENTIFIER" { return node("NAME", token.value, []) }
 
     if token.kind == "FN" {
-        expect(parser, "(", "Esperado '(' na função anônima")
-        let parameters = []
-        if not check(parser, ")") {
-            collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
-            while match(parser, [","]) {
-                collections.push(parameters, expect(parser, "IDENTIFIER", "Esperado parâmetro").value)
-            }
-        }
-        expect(parser, ")", "Esperado ')' na função anônima")
+        let parameters = parse_parameters(parser)
         return node("LAMBDA", {parameters: parameters}, [parse_block(parser)])
     }
 
@@ -215,17 +198,16 @@ fn parse_prefix(parser) {
 
     if token.kind == "{" {
         let pairs = []
-        if not check(parser, "}") {
-            while true {
-                let key = advance(parser)
-                if key.kind != "IDENTIFIER" and key.kind != "STRING" {
-                    fail("Chave inválida em objeto na linha " + text.to_string(key.line))
-                }
-                expect(parser, ":", "Esperado ':' depois da chave")
-                let value = parse_expression(parser, 0)
-                collections.push(pairs, {key: key.value, value: value})
-                if not match(parser, [","]) { break }
+        let more = not check(parser, "}")
+        while more {
+            let key = advance(parser)
+            if key.kind != "IDENTIFIER" and key.kind != "STRING" {
+                fail("Chave inválida em objeto na linha " + text.to_string(key.line))
             }
+            expect(parser, ":", "Esperado ':' depois da chave")
+            let value = parse_expression(parser, 0)
+            collections.push(pairs, {key: key.value, value: value})
+            more = match(parser, [","])
         }
         expect(parser, "}", "Esperado '}'")
         return node("OBJECT", null, pairs)
@@ -236,8 +218,9 @@ fn parse_prefix(parser) {
 
 fn parse_expression(parser, minimum) {
     let left = parse_prefix(parser)
+    let scanning = true
 
-    while true {
+    while scanning {
         if check(parser, "(") {
             advance(parser)
             let arguments = []
@@ -249,47 +232,39 @@ fn parse_expression(parser, minimum) {
             }
             expect(parser, ")", "Esperado ')' depois dos argumentos")
             left = node("CALL", null, [left] + arguments)
-            continue
-        }
-
-        if match(parser, ["."]) {
+        } else if check(parser, ".") {
+            advance(parser)
             let property = expect(parser, "IDENTIFIER", "Esperado nome da propriedade").value
             left = node("GET", property, [left])
-            continue
-        }
-
-        if match(parser, ["["]) {
+        } else if check(parser, "[") {
+            advance(parser)
             let index = parse_expression(parser, 0)
             expect(parser, "]", "Esperado ']' depois do índice")
             left = node("INDEX", null, [left, index])
-            continue
+        } else {
+            let operator = peek(parser).kind
+            let level = precedence(operator)
+            if level < minimum {
+                scanning = false
+            } else {
+                advance(parser)
+                let right = parse_expression(parser, level + 1)
+                left = node("BINARY", operator, [left, right])
+            }
         }
-
-        let operator = peek(parser).kind
-        let level = precedence(operator)
-        if level < minimum {
-            break
-        }
-        advance(parser)
-        let right = parse_expression(parser, level + 1)
-        left = node("BINARY", operator, [left, right])
     }
 
     if minimum == 0 and (check(parser, "=") or check(parser, "+=") or check(parser, "-=")) {
         let operator = advance(parser).kind
         let value = parse_expression(parser, 0)
-        if operator != "=" {
-            value = node("BINARY", text.slice(operator, 0, 1), [left, value])
-        }
-        if left.kind == "NAME" {
-            return node("ASSIGN", left.value, [value])
-        }
+        if operator != "=" { value = node("BINARY", text.slice(operator, 0, 1), [left, value]) }
+        if left.kind == "NAME" { return node("ASSIGN", left.value, [value]) }
         fail("Destino inválido para atribuição")
     }
+
     return left
 }
 
 fn parse(tokens) {
-    let parser = create_parser(tokens)
-    return parse_program(parser)
+    return parse_program(create_parser(tokens))
 }
