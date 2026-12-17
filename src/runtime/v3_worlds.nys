@@ -60,7 +60,7 @@ fn evaluate_initializer(expression, values, states) {
         }
         return result
     }
-    if expression.kind == "OBJECT" {
+    if expression.kind == "OBJECT" or expression.kind == "RECORD_INIT" {
         let result = {}
         for each field in expression.fields {
             collections.set(result, field.key, evaluate_initializer(field.value, values, states))
