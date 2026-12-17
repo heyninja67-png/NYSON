@@ -1,6 +1,7 @@
 module compiler.parser
 
 use std.collections as collections
+use std.text as text
 
 fn node(kind, value, children) {
     return {kind: kind, value: value, children: children}
@@ -56,6 +57,19 @@ fn parse_program(parser) {
 }
 
 fn parse_statement(parser) {
+    if match(parser, ["USE"]) {
+        let module_name = expect(parser, "IDENTIFIER", "Esperado nome do módulo").value
+        while match(parser, ["."]) {
+            module_name = module_name + "." + expect(parser, "IDENTIFIER", "Esperado parte do módulo").value
+        }
+        let alias = module_name
+        if match(parser, ["AS"]) {
+            alias = expect(parser, "IDENTIFIER", "Esperado alias do módulo").value
+        }
+        match(parser, [";"])
+        return node("IMPORT", {module: module_name, alias: alias}, [])
+    }
+
     if match(parser, ["LET", "CONST"]) {
         let declaration = previous(parser).kind
         let name = expect(parser, "IDENTIFIER", "Esperado nome da variável").value
@@ -76,8 +90,7 @@ fn parse_statement(parser) {
             }
         }
         expect(parser, ")", "Esperado ')'")
-        let body = parse_block(parser)
-        return node("FUNCTION", {name: name, parameters: parameters}, [body])
+        return node("FUNCTION", {name: name, parameters: parameters}, [parse_block(parser)])
     }
 
     if match(parser, ["IF"]) {
@@ -100,9 +113,17 @@ fn parse_statement(parser) {
         return node("REPEAT", null, [amount, parse_block(parser)])
     }
 
+    if match(parser, ["FOR", "PARA"]) {
+        match(parser, ["EACH", "CADA"])
+        let variable = expect(parser, "IDENTIFIER", "Esperado nome da variável do loop").value
+        expect(parser, "IN", "Esperado 'in' ou 'em'")
+        let iterable = parse_expression(parser, 0)
+        return node("FOR_EACH", {variable: variable}, [iterable, parse_block(parser)])
+    }
+
     if match(parser, ["RETURN"]) {
         let value = node("NULL", null, [])
-        if not check(parser, "}", "EOF", ";") {
+        if not check(parser, "}") and not check(parser, "EOF") and not check(parser, ";") {
             value = parse_expression(parser, 0)
         }
         match(parser, [";"])
@@ -127,7 +148,7 @@ fn parse_statement(parser) {
 fn parse_block(parser) {
     expect(parser, "{", "Esperado '{' para iniciar bloco")
     let statements = []
-    while not check(parser, "}", "EOF") {
+    while not check(parser, "}") and not check(parser, "EOF") {
         collections.push(statements, parse_statement(parser))
     }
     expect(parser, "}", "Esperado '}' para fechar bloco")
@@ -146,7 +167,10 @@ fn precedence(operator) {
 
 fn parse_prefix(parser) {
     let token = advance(parser)
-    if token.kind == "NUMBER" or token.kind == "STRING" {
+    if token.kind == "NUMBER" {
+        return node("LITERAL", number(token.value), [])
+    }
+    if token.kind == "STRING" {
         return node("LITERAL", token.value, [])
     }
     if token.kind == "TRUE" { return node("LITERAL", true, []) }
@@ -174,6 +198,24 @@ fn parse_prefix(parser) {
         }
         expect(parser, "]", "Esperado ']'")
         return node("ARRAY", null, items)
+    }
+
+    if token.kind == "{" {
+        let pairs = []
+        if not check(parser, "}") {
+            while true {
+                let key = advance(parser)
+                if key.kind != "IDENTIFIER" and key.kind != "STRING" {
+                    fail("Chave inválida em objeto na linha " + text.to_string(key.line))
+                }
+                expect(parser, ":", "Esperado ':' depois da chave")
+                let value = parse_expression(parser, 0)
+                collections.push(pairs, {key: key.value, value: value})
+                if not match(parser, [","]) { break }
+            }
+        }
+        expect(parser, "}", "Esperado '}'")
+        return node("OBJECT", null, pairs)
     }
 
     fail("Expressão inválida na linha " + text.to_string(token.line))
@@ -218,6 +260,18 @@ fn parse_expression(parser, minimum) {
         advance(parser)
         let right = parse_expression(parser, level + 1)
         left = node("BINARY", operator, [left, right])
+    }
+
+    if minimum == 0 and (check(parser, "=") or check(parser, "+=") or check(parser, "-=")) {
+        let operator = advance(parser).kind
+        let value = parse_expression(parser, 0)
+        if operator != "=" {
+            value = node("BINARY", text.slice(operator, 0, 1), [left, value])
+        }
+        if left.kind == "NAME" {
+            return node("ASSIGN", left.value, [value])
+        }
+        fail("Destino inválido para atribuição")
     }
     return left
 }
