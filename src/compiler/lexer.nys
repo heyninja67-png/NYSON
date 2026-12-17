@@ -127,6 +127,7 @@ fn tokenize(source) {
         } else if scan_char == "#" or (scan_char == "/" and state.index + 1 < text.length(source) and text.at(source, state.index + 1) == "/") {
             while state.index < text.length(source) and text.at(source, state.index) != "\n" {
                 state.index += 1
+                state.column += 1
             }
         } else if scan_char == "\"" or scan_char == "'" {
             collections.push(tokens, read_string(source, state, scan_char, line, column))
