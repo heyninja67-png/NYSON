@@ -27,7 +27,7 @@ for word in module use record intrinsic proc if else while break; do
 done
 
 # Every reserved word must have a deterministic token kind in Nyson code.
-for pair in "world WORLD" "event EVENT" "value VALUE" "state STATE" "derive DERIVE" "flow FLOW" "listen LISTEN" "as AS" "grant GRANT" "emit EMIT" "yield YIELD" "await AWAIT" "spawn SPAWN" "when WHEN" "otherwise OTHERWISE" "true TRUE" "false FALSE" "none NONE" "and AND" "or OR" "not NOT" "proc PROC" "var VAR" "return RETURN" "while WHILE" "if IF" "else ELSE" "break BREAK" "module MODULE" "use USE" "record RECORD" "intrinsic INTRINSIC"; do
+for pair in "world WORLD" "event EVENT" "value VALUE" "state STATE" "derive DERIVE" "flow FLOW" "listen LISTEN" "as AS" "grant GRANT" "emit EMIT" "yield YIELD" "await AWAIT" "spawn SPAWN" "when WHEN" "otherwise OTHERWISE" "true TRUE" "false FALSE" "none NONE" "and AND" "or OR" "not NOT" "proc PROC" "var VAR" "let LET" "return RETURN" "while WHILE" "if IF" "else ELSE" "break BREAK" "module MODULE" "use USE" "record RECORD" "intrinsic INTRINSIC"; do
   read -r word kind <<< "$pair"
   require_pattern "$host" "word == \"$word\" \\{ return \"$kind\" \\}" "keyword mapping $word -> $kind"
 done
@@ -35,6 +35,11 @@ done
 # Parser production coverage.
 for production in parse_import parse_type parse_parameters parse_fields parse_procedure parse_intrinsic parse_postfix parse_expression; do
   require_pattern "$parser" "proc $production\\(" "parser production $production"
+done
+
+# Parser must cover constructs used inside its own Nyson implementation.
+for feature in LOCAL_IMMUTABLE FIELD_INIT RECORD_INIT OBJECT; do
+  require_pattern "$parser" "\"$feature\"" "parser AST feature $feature"
 done
 
 # End-to-end source samples must exercise the language constructs the Studio
