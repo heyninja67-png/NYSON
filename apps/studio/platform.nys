@@ -43,13 +43,15 @@ intrinsic ui_read_editor_text(editor: Editor) -> Text
 intrinsic ui_write_editor_text(editor: Editor, contents: Text)
 
 // Filesystem boundary. All paths and file operations are requested by Nyson.
-intrinsic fs_read_text(path: Text) -> Result<Text, IoError>
-intrinsic fs_write_text(path: Text, contents: Text) -> Result<Unit, IoError>
-intrinsic fs_list(path: Text) -> Result<List<FileEntry>, IoError>
-intrinsic fs_create_directory(path: Text) -> Result<Unit, IoError>
+intrinsic fs_read_text(path: Text) -> Text
+intrinsic fs_write_text(path: Text, contents: Text) -> Bool
+intrinsic fs_list(path: Text) -> List<FileEntry>
+intrinsic fs_create_directory(path: Text) -> Bool
 
 // Android lifecycle and safe document-picker integration.
 intrinsic app_on_resume() -> PlatformEvent
 intrinsic app_on_pause() -> Event
-intrinsic app_pick_source_file() -> Result<Text, IoError>
-intrinsic app_export_text_file(name: Text, contents: Text) -> Result<Unit, IoError>
+intrinsic app_pick_source_file() -> Text
+intrinsic app_pick_project_directory() -> Text
+intrinsic path_basename(path: Text) -> Text
+intrinsic app_export_text_file(name: Text, contents: Text) -> Bool
