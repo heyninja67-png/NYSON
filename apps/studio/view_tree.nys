@@ -67,6 +67,7 @@ world NysonStudioViewTree {
                                         type: "editor",
                                         id: "source-editor",
                                         language: "nyson",
+                                        textBinding: "editorBuffer",
                                         onChange: "editor.content-changed",
                                         onCursorChange: "editor.cursor-changed",
                                         lineNumbers: true,
@@ -122,7 +123,7 @@ world NysonStudioViewTree {
                         children: [
                             { type: "text", text: "Nyson 0.3 · Android", style: "status-left" },
                             { type: "spacer" },
-                            { type: "text", text: "Pronto", style: "status-right" }
+                            { type: "text", textBinding: "status", style: "status-right" }
                         ]
                     }
                 ]
