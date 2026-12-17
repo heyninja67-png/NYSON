@@ -381,15 +381,22 @@ let sources = [
     {source: io.read_text("apps/studio/termux.nys")},
     {source: io.read_text("apps/studio/renderer.nys")}
 ]
+io.write_line("TRACE_BEFORE_GRAPH")
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
+io.write_line("TRACE_AFTER_GRAPH")
 let app_program = graph.programs[graph.programs.length - 1]
 let imports = worlds.link_imports(graph, "nyson.studio.app")
+io.write_line("TRACE_AFTER_LINK")
 let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
 worlds.dispatch_event(studio, "ApplicationStarted", {})
+io.write_line("TRACE_AFTER_DISPATCH")
 worlds.execute_next(studio)
 drain_platform_effects(studio)
+io.write_line("TRACE_AFTER_DRAIN")
 emit_draw_frame(studio)
+io.write_line("TRACE_AFTER_FRAME")
 emit_editor_view(studio)
+io.write_line("TRACE_AFTER_EDITOR")
 io.write_line("READY")
 
 var running = true
