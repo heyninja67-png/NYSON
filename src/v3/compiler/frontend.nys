@@ -3,6 +3,7 @@ module nyson.compiler.v3.frontend
 
 use nyson.compiler.v3.lexer as lexer
 use nyson.compiler.v3.parser as parser
+use nyson.compiler.v3.ast
 
 proc tokenize(source: Text) -> List<Token> {
     return lexer.scan(source)
