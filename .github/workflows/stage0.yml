@@ -56,6 +56,7 @@ jobs:
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
           ./build/nyson eval tests/math.nys
+          ./build/nyson eval tests/math.nys
 
       - name: Diagnose Nyson compiler stages
         run: ./build/nyson eval tests/bootstrap-compile-debug.nys
