@@ -182,16 +182,16 @@ fn link_imports(graph, entry_module) {
     let imports = []
     for each declaration in entry_program.children {
         if declaration.kind == "IMPORT" {
-            let imported_program = null
+            let resolved_source_program = null
             for each program in graph.programs {
-                if program_module_name(program) == declaration.name { imported_program = program }
+                if program_module_name(program) == declaration.name { resolved_source_program = program }
             }
-            if imported_program == null { native.raise_error("Import sem programa vinculado: " + declaration.name) }
+            if resolved_source_program == null { native.raise_error("Import sem programa vinculado: " + declaration.name) }
             let module_value = null
             if declaration.name == "nyson.studio.platform" {
                 module_value = {kind: "INTRINSIC_MODULE", fields: []}
             } else {
-                module_value = build_module_export(imported_program)
+                module_value = build_module_export(resolved_source_program)
             }
             collections.push(imports, {name: declaration.alias, value: module_value})
         }
