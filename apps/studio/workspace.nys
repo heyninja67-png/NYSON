@@ -1,3 +1,5 @@
+module nyson.studio.workspace
+
 // Nyson Studio workspace model.
 // Project navigation, tabs, search and diagnostics are application state in Nyson.
 
