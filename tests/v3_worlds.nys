@@ -1,0 +1,24 @@
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+use nyson.runtime.v3_worlds as worlds
+use std.core as core
+
+let source = "world Counter { value initial = 2 state count: Number = initial event Changed { value: Number } listen Changed as change { yield change.value } }"
+let program = parser.parse(lexer.tokenize(source))
+let instance = worlds.create_instance(program, "Counter")
+
+core.assert_equal(worlds.get_state(instance, "count"), 2, "Initializes world state from value")
+core.assert_equal(instance.values.initial, 2, "Keeps world value")
+core.assert_equal(instance.events[0], "Changed", "Registers declared event")
+
+let delivered = worlds.dispatch_event(instance, "Changed", {value: 3})
+core.assert_equal(delivered, 1, "Queues one listener delivery")
+core.assert_equal(instance.queue.length, 1, "Stores pending event delivery")
+
+let delivery = worlds.take_next(instance)
+core.assert_equal(delivery.event, "Changed", "Keeps delivered event name")
+core.assert_equal(delivery.binding, "change", "Keeps listener event binding")
+core.assert_equal(delivery.payload.value, 3, "Keeps event payload")
+core.assert_equal(worlds.take_next(instance), null, "Drains event delivery queue")
+
+say "Nyson 0.3 world instance and event queue: OK"
