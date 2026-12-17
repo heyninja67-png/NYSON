@@ -10,7 +10,6 @@ module nyson.studio.platform
 record Window { handle: Count }
 record View { handle: Count }
 record Editor { handle: Count }
-record FileEntry { name: Text, path: Text, isDirectory: Bool }
 record IoError { code: Text, message: Text }
 record PlatformEvent { kind: Text, text: Text }
 
@@ -45,7 +44,7 @@ intrinsic ui_write_editor_text(editor: Editor, contents: Text)
 // Filesystem boundary. All paths and file operations are requested by Nyson.
 intrinsic fs_read_text(path: Text) -> Text
 intrinsic fs_write_text(path: Text, contents: Text) -> Bool
-intrinsic fs_list(path: Text) -> List<FileEntry>
+intrinsic fs_list(path: Text) -> List<Any>
 intrinsic fs_create_directory(path: Text) -> Bool
 
 // Android lifecycle and safe document-picker integration.
