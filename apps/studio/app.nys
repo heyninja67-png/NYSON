@@ -20,7 +20,7 @@ world NysonStudioApplication {
     event ApplicationStatusChanged { message: Text }
 
     listen ApplicationStarted {
-        platform.ui_render_tree(view.root)
+        platform.ui_render_tree(view.NysonStudioViewTree.root)
         started = true
         status = "Nyson Studio iniciado"
     }
