@@ -17,6 +17,7 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 - `view_tree.nys`: árvore declarativa da tela principal (barra superior, explorador, editor, console e status), em Nyson.
 - `app.nys`: entrada da aplicação, ciclo de vida, abertura de projetos, leitura e gravação de arquivos e roteamento de comandos.
 - `editor.nys`: buffer, cursor, seleção, edição e estado de salvamento.
+- `syntax_highlighting.nys`: classificação de tokens para realce de sintaxe usando o lexer Nyson 0.3.
 - `diagnostics.nys`: lista estruturada de erros e avisos.
 - `commands.nys`: registro de comandos e despacho de ações.
 - `ui_runtime.nys`: modelo declarativo de nós e eventos de interface.
