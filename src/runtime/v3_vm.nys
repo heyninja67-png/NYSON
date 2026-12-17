@@ -4,7 +4,7 @@ module nyson.runtime.v3_vm
 use std.collections as collections
 
 fn create_state(code, functions) {
-    return {code: code, functions: functions, pc: 0, stack: [], top: 0, locals: {}, result: null, running: true}
+    return {code: code, functions: functions, pc: 0, stack: [], top: 0, locals: [], result: null, running: true}
 }
 
 fn push(state, value) {
@@ -58,6 +58,8 @@ fn execute(callable, functions) {
     let keys = []
     let function_index = 0
     let function_value = null
+    let local_index = 0
+    let local_found = false
 
     while state.pc < collections.length(state.code) and state.running {
         instruction = state.code[state.pc]
@@ -70,8 +72,18 @@ fn execute(callable, functions) {
         } else if operation == "CONST_NONE" {
             push(state, null)
         } else if operation == "LOAD" {
-            if native.map_has(state.locals, argument) {
-                push(state, collections.get(state.locals, argument, null))
+            local_index = 0
+            local_found = false
+            value = null
+            while local_index < collections.length(state.locals) {
+                if state.locals[local_index].name == argument {
+                    value = state.locals[local_index].value
+                    local_found = true
+                }
+                local_index += 1
+            }
+            if local_found {
+                push(state, value)
             } else {
                 function_index = 0
                 function_value = null
@@ -86,11 +98,19 @@ fn execute(callable, functions) {
             }
         } else if operation == "DEFINE" {
             value = pop(state)
-            state.locals[argument.name] = value
+            collections.push(state.locals, {name: argument.name, value: value})
         } else if operation == "STORE" {
             value = pop(state)
-            if not native.map_has(state.locals, argument) { native.raise_error("Atribuição a nome não definido: " + argument) }
-            state.locals[argument] = value
+            local_index = 0
+            local_found = false
+            while local_index < collections.length(state.locals) {
+                if state.locals[local_index].name == argument {
+                    state.locals[local_index].value = value
+                    local_found = true
+                }
+                local_index += 1
+            }
+            if not local_found { native.raise_error("Atribuição a nome não definido: " + argument) }
         } else if operation == "BINARY" {
             right = pop(state)
             left = pop(state)
