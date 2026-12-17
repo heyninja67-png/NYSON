@@ -102,6 +102,18 @@ fn compile_expression(expression, code) {
 }
 
 fn compile_statement(statement, code) {
+    if statement.kind == "WHILE" {
+        let loop_start = collections.length(code)
+        compile_expression(statement.condition, code)
+        let exit_branch = collections.length(code)
+        emit(code, "JUMP_IF_FALSE", -1)
+        for each nested_statement in statement.children {
+            compile_statement(nested_statement, code)
+        }
+        emit(code, "JUMP", loop_start)
+        code[exit_branch].arg = collections.length(code)
+        return
+    }
     if statement.kind == "IF" {
         compile_expression(statement.condition, code)
         let branch_index = collections.length(code)
