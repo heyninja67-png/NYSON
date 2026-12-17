@@ -44,7 +44,7 @@ O frontend 0.3 ainda não está integrado ao runtime Stage 0 nem foi validado po
 
 ## Nyson Studio
 
-O Studio está sendo reconstruído com uma regra explícita: interface, editor, gerenciamento de projetos e lógica de interação devem ser Nyson. O protótipo Kotlin e seu workflow de APK foram removidos do branch principal. **Não existe APK Nyson Studio disponível neste momento.**
+O Studio está sendo reconstruído com uma regra explícita: interface, editor, gerenciamento de projetos e lógica de interação devem ser Nyson. Já existem fontes Nyson para a árvore de UI, workspace, editor, comandos, diagnósticos, abertura de projeto e salvamento, além do contrato de renderização. O protótipo Kotlin e seu workflow de APK foram removidos do branch principal. **Ainda não existe APK Nyson Studio:** falta o runtime 0.3 executável, o renderizador e o host Android ARM64.
 
 Consulte [o estado do Studio](apps/studio/README.md), o [plano de reconstrução](apps/studio/REBUILD-PLAN.md) e a [arquitetura Android/Termux](docs/STUDIO-ANDROID.md).
 
