@@ -13,7 +13,7 @@ world NysonStudioApplication {
     state status: Text = "Inicializando Nyson Studio"
     state projectRoot: Text = ""
     state projectName: Text = "Sem projeto"
-    state projectFiles: List<FileEntry> = []
+    state projectFiles: List<Any> = []
     state activeFile: Text = ""
     state editorBuffer: Text = ""
     state savedBuffer: Text = ""
