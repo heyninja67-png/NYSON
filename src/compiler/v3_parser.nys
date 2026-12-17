@@ -75,6 +75,10 @@ fn expression_precedence(kind) {
     return -1
 }
 
+fn is_name_token(kind) {
+    return collections.contains(["IDENTIFIER", "VALUE", "STATE", "EVENT", "WORLD", "RECORD", "PROC", "FLOW", "MODULE", "USE", "LET", "VAR", "RETURN", "TRUE", "FALSE", "NONE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "AS", "DERIVE", "INTRINSIC"], kind)
+}
+
 fn expression_primary(parser) {
     let token = take(parser)
     if token.kind == "NUMBER" { return {kind: "NUMBER", value: token.value, children: []} }
@@ -83,6 +87,29 @@ fn expression_primary(parser) {
     if token.kind == "FALSE" { return {kind: "BOOLEAN", value: false, children: []} }
     if token.kind == "NONE" { return {kind: "NONE", value: null, children: []} }
     if token.kind == "IDENTIFIER" { return {kind: "NAME", value: token.value, children: []} }
+    if token.kind == "{" {
+        let fields = []
+        let key = null
+        let field_value = null
+        if current(parser).kind != "}" {
+            key = take(parser)
+            if not is_name_token(key.kind) and key.kind != "STRING" { native.raise_error("Chave inválida em objeto") }
+            require(parser, ":", "Esperado ':' após chave do objeto")
+            field_value = parse_expression(parser, 0)
+            collections.push(fields, {key: key.value, value: field_value})
+            while accept(parser, ",") {
+                if current(parser).kind != "}" {
+                    key = take(parser)
+                    if not is_name_token(key.kind) and key.kind != "STRING" { native.raise_error("Chave inválida em objeto") }
+                    require(parser, ":", "Esperado ':' após chave do objeto")
+                    field_value = parse_expression(parser, 0)
+                    collections.push(fields, {key: key.value, value: field_value})
+                }
+            }
+        }
+        require(parser, "}", "Esperado '}' após objeto")
+        return {kind: "OBJECT", fields: fields, children: []}
+    }
     if token.kind == "[" {
         let items = []
         if current(parser).kind != "]" {
@@ -146,6 +173,14 @@ fn parse_expression(parser, minimum) {
             }
         }
     }
+    if minimum == 0 and current(parser).kind == "=" {
+        take(parser)
+        right = parse_expression(parser, 0)
+        if left.kind == "NAME" or left.kind == "GET" or left.kind == "INDEX" {
+            return {kind: "ASSIGN", children: [left, right]}
+        }
+        native.raise_error("Destino inválido para atribuição")
+    }
     return left
 }
 
@@ -185,7 +220,13 @@ fn statement_expression_tokens(segment, skip_first, stop_at_block) {
 
 fn parse_statement_expression(kind, segment) {
     if collections.contains(["YIELD", "RETURN", "AWAIT", "SPAWN"], kind) {
-        return expression_from_tokens(statement_expression_tokens(segment, 1, true))
+        return expression_from_tokens(statement_expression_tokens(segment, 1, false))
+    }
+    if kind == "LET" or kind == "VAR" {
+        if collections.length(segment) < 4 { native.raise_error("Declaração local incompleta") }
+        if segment[1].kind != "IDENTIFIER" { native.raise_error("Esperado nome da variável local") }
+        if segment[2].kind != "=" { native.raise_error("Esperado '=' na declaração local") }
+        return {kind: "DECLARE", name: segment[1].value, mutable: kind == "VAR", value: expression_from_tokens(statement_expression_tokens(segment, 3, false))}
     }
     return null
 }
