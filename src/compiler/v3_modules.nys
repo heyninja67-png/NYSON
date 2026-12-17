@@ -15,14 +15,14 @@ fn declared_module(program) {
 
 fn visit_module(name, modules, visiting, visited, order) {
     if collections.contains(visited, name) { return }
-    if collections.contains(visiting, name) {
+    if collections.get(visiting, name, false) {
         native.raise_error("Ciclo de imports Nyson detectado em: " + name)
     }
     if not native.map_has(modules, name) {
         native.raise_error("Módulo Nyson não encontrado: " + name)
     }
 
-    collections.push(visiting, name)
+    collections.set(visiting, name, true)
     let program = modules[name]
     for each declaration in program.children {
         if declaration.kind == "IMPORT" {
@@ -33,7 +33,7 @@ fn visit_module(name, modules, visiting, visited, order) {
         }
     }
 
-    visiting = collections.slice(visiting, 0, collections.length(visiting) - 1)
+    collections.set(visiting, name, false)
     collections.push(visited, name)
     collections.push(order, name)
 }
@@ -57,7 +57,7 @@ fn resolve(sources, entry) {
     }
 
     let order = []
-    let visiting = []
+    let visiting = {}
     let visited = []
     visit_module(entry, module_map, visiting, visited, order)
 
