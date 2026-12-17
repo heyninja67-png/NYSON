@@ -99,7 +99,7 @@ fn execute(callable, functions, arguments) {
                 function_value = null
                 while function_index < collections.length(state.functions) {
                     if state.functions[function_index].name == argument {
-                        function_value = {kind: "FUNCTION", name: argument, code: state.functions[function_index].code}
+                        function_value = {kind: "FUNCTION", name: argument, params: state.functions[function_index].params, code: state.functions[function_index].code}
                     }
                     function_index += 1
                 }
