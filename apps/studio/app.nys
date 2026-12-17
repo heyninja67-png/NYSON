@@ -36,6 +36,18 @@ world NysonStudioApplication {
     state redoBuffer: Text = ""
     state undoAvailable: Bool = false
     state redoAvailable: Bool = false
+    state undoDepth: Count = 0
+    state redoDepth: Count = 0
+    state undoHistory1: Text = ""
+    state undoHistory2: Text = ""
+    state undoHistory3: Text = ""
+    state undoHistory4: Text = ""
+    state undoHistory5: Text = ""
+    state redoHistory1: Text = ""
+    state redoHistory2: Text = ""
+    state redoHistory3: Text = ""
+    state redoHistory4: Text = ""
+    state redoHistory5: Text = ""
     state consoleVisible: Bool = true
     state settingsVisible: Bool = false
     state searchVisible: Bool = false
@@ -196,6 +208,18 @@ world NysonStudioApplication {
             savedBuffer = loaded.contents
             undoBuffer = ""
             redoBuffer = ""
+            undoHistory1 = ""
+            undoHistory2 = ""
+            undoHistory3 = ""
+            undoHistory4 = ""
+            undoHistory5 = ""
+            redoHistory1 = ""
+            redoHistory2 = ""
+            redoHistory3 = ""
+            redoHistory4 = ""
+            redoHistory5 = ""
+            undoDepth = 0
+            redoDepth = 0
             undoAvailable = false
             redoAvailable = false
             cursorOffset = 0
@@ -214,8 +238,20 @@ world NysonStudioApplication {
     }
 
     listen EditorContentChanged as changed {
+        undoHistory5 = undoHistory4
+        undoHistory4 = undoHistory3
+        undoHistory3 = undoHistory2
+        undoHistory2 = undoHistory1
+        undoHistory1 = editorBuffer
+        when undoDepth < 5 { undoDepth += 1 }
         undoBuffer = editorBuffer
         editorBuffer = changed.contents
+        redoHistory1 = ""
+        redoHistory2 = ""
+        redoHistory3 = ""
+        redoHistory4 = ""
+        redoHistory5 = ""
+        redoDepth = 0
         undoAvailable = true
         redoAvailable = false
         when editorBuffer != savedBuffer {
@@ -239,21 +275,46 @@ world NysonStudioApplication {
         var length = platform.text_length(editorBuffer)
 
         when key.ctrl and (key.key == "UNDO" or key.key == "REDO") {
-            when key.key == "UNDO" and undoAvailable {
+            when key.key == "UNDO" and undoDepth > 0 {
+                redoHistory5 = redoHistory4
+                redoHistory4 = redoHistory3
+                redoHistory3 = redoHistory2
+                redoHistory2 = redoHistory1
+                redoHistory1 = editorBuffer
+                when redoDepth < 5 { redoDepth += 1 }
                 redoBuffer = editorBuffer
-                editorBuffer = undoBuffer
-                undoAvailable = false
+                editorBuffer = undoHistory1
+                undoHistory1 = undoHistory2
+                undoHistory2 = undoHistory3
+                undoHistory3 = undoHistory4
+                undoHistory4 = undoHistory5
+                undoHistory5 = ""
+                undoDepth -= 1
+                undoBuffer = undoHistory1
+                undoAvailable = undoDepth > 0
                 redoAvailable = true
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
                 selectionEnd = cursorOffset
                 changed = true
-            } otherwise when key.key == "REDO" and redoAvailable {
+            } otherwise when key.key == "REDO" and redoDepth > 0 {
+                undoHistory5 = undoHistory4
+                undoHistory4 = undoHistory3
+                undoHistory3 = undoHistory2
+                undoHistory2 = undoHistory1
+                undoHistory1 = editorBuffer
+                when undoDepth < 5 { undoDepth += 1 }
                 undoBuffer = editorBuffer
-                editorBuffer = redoBuffer
+                editorBuffer = redoHistory1
+                redoHistory1 = redoHistory2
+                redoHistory2 = redoHistory3
+                redoHistory3 = redoHistory4
+                redoHistory4 = redoHistory5
+                redoHistory5 = ""
+                redoDepth -= 1
                 undoAvailable = true
-                redoAvailable = false
+                redoAvailable = redoDepth > 0
                 cursorOffset = platform.text_length(editorBuffer)
                 selectionAnchor = cursorOffset
                 selectionStart = cursorOffset
@@ -418,7 +479,19 @@ world NysonStudioApplication {
         }
 
         when changed and key.key != "UNDO" and key.key != "REDO" {
+            undoHistory5 = undoHistory4
+            undoHistory4 = undoHistory3
+            undoHistory3 = undoHistory2
+            undoHistory2 = undoHistory1
+            undoHistory1 = beforeEdit
+            when undoDepth < 5 { undoDepth += 1 }
             undoBuffer = beforeEdit
+            redoHistory1 = ""
+            redoHistory2 = ""
+            redoHistory3 = ""
+            redoHistory4 = ""
+            redoHistory5 = ""
+            redoDepth = 0
             undoAvailable = true
             redoAvailable = false
         }
@@ -568,6 +641,18 @@ world NysonStudioApplication {
             savedBuffer = ""
             undoBuffer = ""
             redoBuffer = ""
+            undoHistory1 = ""
+            undoHistory2 = ""
+            undoHistory3 = ""
+            undoHistory4 = ""
+            undoHistory5 = ""
+            redoHistory1 = ""
+            redoHistory2 = ""
+            redoHistory3 = ""
+            redoHistory4 = ""
+            redoHistory5 = ""
+            undoDepth = 0
+            redoDepth = 0
             undoAvailable = false
             redoAvailable = false
             cursorOffset = 0
