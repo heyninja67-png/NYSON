@@ -52,7 +52,7 @@ Um mundo não é uma classe: é uma instância isolada de estado e processamento
 - `yield expressão`, `await expressão`, `spawn expressão`.
 - `when condição { ... } otherwise { ... }`.
 - `if condição { ... } else { ... }`, `while condição { ... }`, `break`.
-- `var nome: Tipo = expressão`, `return expressão`.
+- `let nome = expressão` (ou com tipo explícito) para vínculo local imutável; `var nome = expressão` (ou com tipo explícito) para variável local mutável; `return expressão`.
 - Listas `[a, b]`, chamadas `função(a)`, acesso `valor.campo` e indexação `lista[n]`.
 - Operadores aritméticos, comparativos e lógicos; atribuição `=`, `+=`, `-=`, `*=`, `/=`.
 
@@ -90,7 +90,7 @@ A política do processo pode negar uma capacidade declarada.
     expression       := primary postfix* (operator expression)*
     postfix          := call | member_access | index_access
 
-A implementação do parser está em `src/v3/compiler/parser.nys`. Ela agora contém caminhos para módulos/imports, records, procedures, intrinsics, chamadas, acesso a propriedades, indexação, listas e atribuições. Isso é implementação-fonte, ainda não uma garantia de compilação: o frontend 0.3 ainda não é executado pelo Stage 0 e precisa de testes próprios antes de ser considerado validado.
+A implementação do parser está em `src/v3/compiler/parser.nys`. Ela agora contém caminhos para módulos/imports, records, procedures, intrinsics, vínculos `let`, variáveis inferidas, cadeias `otherwise when`, inicializadores de records/objetos, chamadas, acesso a propriedades, indexação, listas e atribuições. Isso é implementação-fonte, ainda não uma garantia de compilação: o frontend 0.3 ainda não é executado pelo Stage 0 e precisa de testes próprios antes de ser considerado validado.
 
 ## Compatibilidade
 
