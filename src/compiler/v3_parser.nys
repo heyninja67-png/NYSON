@@ -65,6 +65,106 @@ fn nested_block_tokens(segment, allowed) {
     return result
 }
 
+fn expression_precedence(kind) {
+    if kind == "OR" or kind == "||" { return 1 }
+    if kind == "AND" or kind == "&&" { return 2 }
+    if kind == "==" or kind == "!=" { return 3 }
+    if kind == "<" or kind == ">" or kind == "<=" or kind == ">=" { return 4 }
+    if kind == "+" or kind == "-" { return 5 }
+    if kind == "*" or kind == "/" or kind == "%" { return 6 }
+    return -1
+}
+
+fn expression_primary(parser) {
+    let token = take(parser)
+    if token.kind == "NUMBER" { return {kind: "NUMBER", value: token.value, children: []} }
+    if token.kind == "STRING" { return {kind: "STRING", value: token.value, children: []} }
+    if token.kind == "TRUE" { return {kind: "BOOLEAN", value: true, children: []} }
+    if token.kind == "FALSE" { return {kind: "BOOLEAN", value: false, children: []} }
+    if token.kind == "NONE" { return {kind: "NONE", value: null, children: []} }
+    if token.kind == "IDENTIFIER" { return {kind: "NAME", value: token.value, children: []} }
+    if token.kind == "-" or token.kind == "NOT" or token.kind == "!" {
+        return {kind: "UNARY", operator: token.kind, children: [parse_expression(parser, 7)]}
+    }
+    if token.kind == "(" {
+        let inner = parse_expression(parser, 0)
+        require(parser, ")", "Esperado ')' na expressão")
+        return inner
+    }
+    native.raise_error("Expressão inválida na linha " + text.to_string(token.line))
+}
+
+fn parse_expression(parser, minimum) {
+    let left = expression_primary(parser)
+    let scanning = true
+    let operator = ""
+    let level = 0
+    let right = null
+    while scanning {
+        operator = current(parser).kind
+        level = expression_precedence(operator)
+        if level < minimum {
+            scanning = false
+        } else {
+            take(parser)
+            right = parse_expression(parser, level + 1)
+            left = {kind: "BINARY", operator: operator, children: [left, right]}
+        }
+    }
+    return left
+}
+
+fn expression_from_tokens(tokens) {
+    if collections.length(tokens) == 0 { return null }
+    let expression_tokens = []
+    let index = 0
+    let token = null
+    while index < collections.length(tokens) {
+        token = tokens[index]
+        collections.push(expression_tokens, token)
+        index += 1
+    }
+    let last = tokens[collections.length(tokens) - 1]
+    collections.push(expression_tokens, {kind: "EOF", value: "", line: last.line, column: last.column})
+    let parser = create_parser(expression_tokens)
+    let result = parse_expression(parser, 0)
+    if current(parser).kind != "EOF" {
+        native.raise_error("Tokens restantes após expressão na linha " + text.to_string(current(parser).line))
+    }
+    return result
+}
+
+fn statement_expression_tokens(segment, skip_first, stop_at_block) {
+    let result = []
+    let index = skip_first
+    let token = null
+    let reading = true
+    while index < collections.length(segment) and reading {
+        token = segment[index]
+        if token.kind == ";" or (stop_at_block and token.kind == "{") {
+            reading = false
+        } else {
+            collections.push(result, token)
+            index += 1
+        }
+    }
+    return result
+}
+
+fn parse_statement_expression(kind, segment) {
+    if collections.contains(["YIELD", "RETURN", "LET", "VAR", "EMIT", "AWAIT", "SPAWN"], kind) {
+        return expression_from_tokens(statement_expression_tokens(segment, 1, true))
+    }
+    return null
+}
+
+fn parse_statement_condition(kind, segment) {
+    if collections.contains(["WHEN", "IF", "WHILE", "OTHERWISE"], kind) {
+        return expression_from_tokens(statement_expression_tokens(segment, 1, true))
+    }
+    return null
+}
+
 fn parse_body_tokens(tokens) {
     let statements = []
     let cursor = 0
@@ -99,7 +199,9 @@ fn parse_body_tokens(tokens) {
 
         let has_nested = collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind)
         let nested = nested_block_tokens(segment, has_nested)
-        collections.push(statements, {kind: current_kind, tokens: segment, children: parse_body_tokens(nested)})
+        let expression = parse_statement_expression(current_kind, segment)
+        let condition = parse_statement_condition(current_kind, segment)
+        collections.push(statements, {kind: current_kind, tokens: segment, expression: expression, condition: condition, children: parse_body_tokens(nested)})
     }
     return statements
 }
