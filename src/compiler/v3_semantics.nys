@@ -1,0 +1,101 @@
+// Stage 0 executable semantic validation for the Nyson 0.3 AST.
+// This pass validates AST shape and writable assignment targets. Name/type
+// resolution is deliberately separate until declaration/type nodes are complete.
+module compiler.v3_semantics
+
+use std.collections as collections
+
+fn result_state() {
+    return {valid: true, errors: [], expression_count: 0, declaration_count: 0}
+}
+
+fn fail(state, message) {
+    state.valid = false
+    collections.push(state.errors, message)
+}
+
+fn visit_expression(expression, state) {
+    if expression == null { return }
+    state.expression_count += 1
+
+    if expression.kind == "NUMBER" or expression.kind == "STRING" or expression.kind == "BOOLEAN" or expression.kind == "NONE" or expression.kind == "NAME" {
+        return
+    }
+    if expression.kind == "BINARY" or expression.kind == "ASSIGN" or expression.kind == "INDEX" {
+        if collections.length(expression.children) != 2 {
+            fail(state, "Expressão " + expression.kind + " exige dois operandos")
+            return
+        }
+        if expression.kind == "ASSIGN" {
+            let target = expression.children[0]
+            if target.kind != "NAME" and target.kind != "GET" and target.kind != "INDEX" {
+                fail(state, "Destino inválido em atribuição")
+            }
+        }
+        visit_expression(expression.children[0], state)
+        visit_expression(expression.children[1], state)
+        return
+    }
+    if expression.kind == "GET" or expression.kind == "UNARY" {
+        if collections.length(expression.children) != 1 {
+            fail(state, "Expressão " + expression.kind + " exige um operando")
+            return
+        }
+        visit_expression(expression.children[0], state)
+        return
+    }
+    if expression.kind == "CALL" {
+        if collections.length(expression.children) != 1 {
+            fail(state, "Chamada exige um alvo")
+            return
+        }
+        visit_expression(expression.children[0], state)
+        for each argument in expression.arguments {
+            visit_expression(argument, state)
+        }
+        return
+    }
+    if expression.kind == "LIST" {
+        for each item in expression.children {
+            visit_expression(item, state)
+        }
+        return
+    }
+    if expression.kind == "OBJECT" {
+        for each field in expression.fields {
+            visit_expression(field.value, state)
+        }
+        return
+    }
+    if expression.kind == "DECLARE" {
+        state.declaration_count += 1
+        visit_expression(expression.value, state)
+        return
+    }
+    fail(state, "Tipo de expressão não suportado: " + expression.kind)
+}
+
+fn visit_statements(statements, state) {
+    for each statement in statements {
+        visit_expression(statement.expression, state)
+        visit_expression(statement.condition, state)
+        visit_statements(statement.children, state)
+    }
+}
+
+fn analyze(program) {
+    let state = result_state()
+    if program == null or program.kind != "PROGRAM" {
+        fail(state, "Raiz AST inválida: esperado PROGRAM")
+        return state
+    }
+    for each declaration in program.children {
+        if declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
+            fail(state, "Declaração não suportada: " + declaration.kind)
+        }
+        if collections.length(declaration.children) > 1 {
+            visit_statements(declaration.children[1].statements, state)
+        }
+    }
+    return state
+}
