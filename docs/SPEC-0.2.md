@@ -4,7 +4,7 @@ Esta especificação define a direção da linguagem para a implementação self
 
 ## Arquivos e identidade
 - Fonte UTF-8, extensão `.nys`.
-- Comentários: `// comentário` e `/* bloco */`.
+- Comentários: `// comentário` e `# comentário`.
 - Blocos com chaves.
 - Ponto e vírgula opcional.
 - Identificadores Unicode, começando por letra ou underscore.
