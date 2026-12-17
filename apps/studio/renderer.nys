@@ -4,11 +4,11 @@
 module nyson.studio.renderer
 
 fn array_length(items) {
-    return native.collection_length(items)
+    return len(items)
 }
 
 fn array_push(items, item) {
-    native.collection_push(items, item)
+    append(items, item)
     return items
 }
 
