@@ -1,7 +1,13 @@
 module std.collections
 
+// Portable collection helpers and the low-level collection ABI.
+
 fn length(value) {
     return native.collection_length(value)
+}
+
+fn is_empty(value) {
+    return length(value) == 0
 }
 
 fn push(collection, value) {
