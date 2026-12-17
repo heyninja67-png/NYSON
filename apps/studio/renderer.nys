@@ -24,6 +24,7 @@ fn node_field(node, name, fallback) {
 }
 
 fn numeric(candidate, fallback) {
+    if candidate == none { return fallback }
     return candidate
 }
 
@@ -134,10 +135,10 @@ fn contains(layouts, offset, px, py) {
 }
 
 fn hit_test(layouts, px, py) {
-    var offset = 0
-    while offset < array_length(layouts) {
+    var offset = array_length(layouts) - 5
+    while offset >= 0 {
         if contains(layouts, offset, px, py) { return layouts[offset] }
-        offset += 5
+        offset -= 5
     }
     return ""
 }
