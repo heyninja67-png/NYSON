@@ -54,17 +54,16 @@ jobs:
       - name: Package Nyson runtime and Nyson source modules as APK assets
         run: |
           ASSETS="apps/studio/android/app/src/main/assets"
-          mkdir -p "apps/studio/android/app/src/main/jniLibs/arm64-v8a" "apps/studio/android/app/src/main/jniLibs/x86_64"
           mkdir -p "$ASSETS/src/compiler" "$ASSETS/src/runtime" "$ASSETS/src/stdlib"
-          mkdir -p "$ASSETS/apps/studio"
-          cp build/nyson-arm64 "apps/studio/android/app/src/main/jniLibs/arm64-v8a/libnyson.so"
-          cp build/nyson-x86_64 "apps/studio/android/app/src/main/jniLibs/x86_64/libnyson.so"
-          chmod 755 apps/studio/android/app/src/main/jniLibs/*/libnyson.so
+          mkdir -p "$ASSETS/apps/studio" "$ASSETS/nyson-runtime/arm64-v8a" "$ASSETS/nyson-runtime/x86_64"
+          cp build/nyson-arm64 "$ASSETS/nyson-runtime/arm64-v8a/nyson"
+          cp build/nyson-x86_64 "$ASSETS/nyson-runtime/x86_64/nyson"
+          chmod 755 "$ASSETS"/nyson-runtime/*/nyson
           cp -R src/compiler/. "$ASSETS/src/compiler/"
           cp -R src/runtime/. "$ASSETS/src/runtime/"
           cp -R src/stdlib/. "$ASSETS/src/stdlib/"
           cp apps/studio/*.nys "$ASSETS/apps/studio/"
-          (cd "$ASSETS" && find src apps -type f -print | sort > nyson-assets.list)
+          (cd "$ASSETS" && find src apps nyson-runtime -type f -print | sort > nyson-assets.list)
           test -s "$ASSETS/nyson-assets.list"
 
       - uses: gradle/actions/setup-gradle@v4
