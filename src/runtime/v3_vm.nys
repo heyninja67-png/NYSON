@@ -180,12 +180,18 @@ fn execute(callable, functions, arguments) {
             items = []
             index = count - 1
             while index >= 0 {
-                items[index] = pop(state)
+                collections.push(items, pop(state))
+                index -= 1
+            }
+            keys = []
+            index = count - 1
+            while index >= 0 {
+                collections.push(keys, items[index])
                 index -= 1
             }
             target = pop(state)
             if target.kind != "FUNCTION" { native.raise_error("Alvo de CALL não é uma função Nyson") }
-            result = execute(target, state.functions, items)
+            result = execute(target, state.functions, keys)
             push(state, result.value)
         } else {
             native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
