@@ -10,11 +10,14 @@ O código-fonte que define a aplicação deve ser Nyson. A aplicação deve ser 
 
 | Parte | Situação |
 |---|---|
-| Modelo de estado/eventos do Studio | Fonte inicial em `studio.nys` |
+| Modelo de estado/eventos do Studio | Fontes Nyson em `studio.nys`, `app.nys`, `workspace.nys`, `shell.nys`, `editor.nys`, `commands.nys` e `diagnostics.nys` |
+| Árvore declarativa de UI | `view_tree.nys` |
+| Contrato de renderização e eventos UI | `ui_runtime.nys` e intrinsics em `platform.nys` |
+| Fluxo Nyson de abrir projeto/arquivo e salvar | Modelado em `app.nys`; depende de intrinsics Android ainda não implementados |
 | Contrato de plataforma | Rascunho em `platform.nys` |
 | Lexer 0.3 | Primeiro código em Nyson |
 | Parser 0.3 | Primeiro parser, gramática incompleta |
-| AST/verificador de tipos | Não concluídos |
+| AST/verificador de tipos | AST inicial existe; verificador de tipos não concluído |
 | Bytecode/runtime 0.3 | Não concluídos |
 | Renderizador UI Nyson | Não existe |
 | Runtime Android ARM64 | Não existe |
