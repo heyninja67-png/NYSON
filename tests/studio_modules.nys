@@ -5,6 +5,7 @@ use compiler.v3_parser as parser
 use std.core as core
 use std.collections as collections
 use nyson.runtime.v3_worlds as worlds
+use nyson.studio.ui_runtime as ui_runtime
 
 // All thirteen Studio sources must parse. The experimental highlighter is
 // parsed independently until its v3 frontend dependency is parser-compatible.
@@ -56,5 +57,14 @@ core.assert_equal(view_instance.values[0].name, "root", "Loads actual Studio vie
 core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarative UI tree object")
 core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
 core.assert_equal(view_instance.values[0].value.fields[0].value, "window", "Initializes Studio window node")
+let render_plan = ui_runtime.build_render_plan(view_instance.values[0].value)
+core.assert_equal(render_plan.kind, "NYSON_RENDER_PLAN", "Builds Nyson-owned render plan")
+core.assert_equal(render_plan.version, 1, "Versions the render-plan host contract")
+core.assert_equal(render_plan.nodes[0].kind, "window", "Emits native window root command")
+let editor_found = false
+for each render_node in render_plan.nodes {
+    if render_node.kind == "editor" { editor_found = true }
+}
+core.assert_equal(editor_found, true, "Emits Nyson source editor node for native host")
 
 say "Nyson Studio linked module graph: OK"
