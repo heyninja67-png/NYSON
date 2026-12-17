@@ -40,6 +40,31 @@ fn statement_kind(kind) {
     return "EXPRESSION"
 }
 
+fn nested_block_tokens(segment, allowed) {
+    if not allowed { return [] }
+    let result = []
+    let depth = 0
+    let started = false
+    let index = 0
+    let token = null
+    while index < collections.length(segment) {
+        token = segment[index]
+        if token.kind == "{" {
+            depth += 1
+            if depth == 1 { started = true }
+            else { collections.push(result, token) }
+        } else if token.kind == "}" {
+            depth -= 1
+            if depth > 0 { collections.push(result, token) }
+        } else if started {
+            collections.push(result, token)
+        }
+        index += 1
+    }
+    if depth != 0 { native.raise_error("Bloco interno não foi fechado") }
+    return result
+}
+
 fn parse_body_tokens(tokens) {
     let statements = []
     let cursor = 0
@@ -72,7 +97,9 @@ fn parse_body_tokens(tokens) {
             }
         }
 
-        collections.push(statements, {kind: current_kind, tokens: segment})
+        let has_nested = collections.contains(["WHEN", "IF", "WHILE", "LISTEN", "PROC", "FLOW", "OTHERWISE", "ELSE"], current_kind)
+        let nested = nested_block_tokens(segment, has_nested)
+        collections.push(statements, {kind: current_kind, tokens: segment, children: parse_body_tokens(nested)})
     }
     return statements
 }
