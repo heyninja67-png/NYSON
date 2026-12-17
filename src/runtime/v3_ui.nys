@@ -3,14 +3,14 @@ module nyson.runtime.v3_ui
 
 use std.collections as collections
 
-proc node_field(node: Any, name: Text) -> Any {node, name) {
+proc node_field(node: Any, name: Text) -> Any {
     for each field in node.fields {
         if field.name == name { return field.value }
     }
     return null
 }
 
-proc append_render_node(node: Any, parent_id: Text, commands: List<Any>) -> Unit {node, parent_id, commands) {
+proc append_render_node(node: Any, parent_id: Text, commands: List<Any>) -> Unit {
     let kind = node_field(node, "type")
     let node_id = node_field(node, "id")
     let children = node_field(node, "children")
@@ -26,7 +26,7 @@ proc append_render_node(node: Any, parent_id: Text, commands: List<Any>) -> Unit
     }
 }
 
-proc build_render_plan(root: Any) -> Any {root) {
+proc build_render_plan(root: Any) -> Any {
     let commands = []
     let root_kind = node_field(root, "type")
     let root_id = node_field(root, "id")
