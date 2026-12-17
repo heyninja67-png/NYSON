@@ -1,0 +1,109 @@
+// Nyson Studio declarative view tree.
+// This describes the intended native layout in Nyson data.
+// A Nyson UI runtime/renderer is still required to display and interact with it.
+
+world NysonStudioViewTree {
+    value root = {
+        type: "window",
+        id: "nyson-studio",
+        orientation: "landscape",
+        background: "#090D16",
+        children: [
+            {
+                type: "column",
+                id: "application-shell",
+                children: [
+                    {
+                        type: "row",
+                        id: "top-bar",
+                        height: 52,
+                        children: [
+                            { type: "text", id: "brand", text: "NYSON", style: "brand" },
+                            { type: "text", id: "product", text: "STUDIO", style: "product" },
+                            { type: "spacer" },
+                            { type: "button", id: "command-palette", text: "Buscar comando", action: "open-command-palette" },
+                            { type: "button", id: "run-project", text: "Executar", action: "run-project" }
+                        ]
+                    },
+                    {
+                        type: "row",
+                        id: "workspace",
+                        children: [
+                            {
+                                type: "column",
+                                id: "activity-rail",
+                                width: 56,
+                                children: [
+                                    { type: "button", id: "explorer", text: "Arquivos", action: "panel-explorer" },
+                                    { type: "button", id: "search", text: "Buscar", action: "panel-search" },
+                                    { type: "button", id: "extensions", text: "Extensões", action: "panel-extensions" }
+                                ]
+                            },
+                            {
+                                type: "column",
+                                id: "project-explorer",
+                                width: 240,
+                                children: [
+                                    { type: "text", text: "EXPLORADOR", style: "panel-heading" },
+                                    { type: "text", text: "Nenhum projeto aberto", style: "muted" },
+                                    { type: "button", text: "Abrir pasta", action: "open-project" },
+                                    { type: "button", text: "Novo arquivo Nyson", action: "new-file" }
+                                ]
+                            },
+                            {
+                                type: "column",
+                                id: "editor-area",
+                                grow: 1,
+                                children: [
+                                    {
+                                        type: "row",
+                                        id: "editor-tabs",
+                                        children: [
+                                            { type: "text", text: "bem-vindo.nys", style: "active-tab" }
+                                        ]
+                                    },
+                                    {
+                                        type: "editor",
+                                        id: "source-editor",
+                                        language: "nyson",
+                                        lineNumbers: true,
+                                        minimap: false,
+                                        placeholder: "// Comece a programar em Nyson",
+                                        grow: 1
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        type: "column",
+                        id: "bottom-console",
+                        height: 156,
+                        children: [
+                            {
+                                type: "row",
+                                id: "console-tabs",
+                                children: [
+                                    { type: "text", text: "PROBLEMAS", style: "console-tab" },
+                                    { type: "text", text: "SAÍDA", style: "console-tab" },
+                                    { type: "text", text: "TERMINAL", style: "console-tab-active" }
+                                ]
+                            },
+                            { type: "console", id: "integrated-console", placeholder: "A saída do compilador aparecerá aqui." }
+                        ]
+                    },
+                    {
+                        type: "row",
+                        id: "status-bar",
+                        height: 24,
+                        children: [
+                            { type: "text", text: "Nyson 0.3 · Android", style: "status-left" },
+                            { type: "spacer" },
+                            { type: "text", text: "Pronto", style: "status-right" }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
