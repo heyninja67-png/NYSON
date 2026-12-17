@@ -3,7 +3,7 @@ use compiler.v3_parser as parser
 use std.core as core
 use std.collections as collections
 
-let source = "module app.main use std.core as core record Count { value: Number } world Counter { state count: Count = 0 event Changed { value: Number } listen Changed as change { yield change.value } } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow locals { let total = 1 + 2; var count = 3; yield total } flow assignments { let sample = {score: 7}; sample.score = 9; yield sample.score }"
+let source = "module app.main use std.core as core record Count { value: Number } world Counter { state count: Count = 0 event Changed { value: Number } listen Changed as change { yield change.value } } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none } flow calculate { yield 1 + 2 * 3 } flow chained { yield calculate(1, 2).value[0] } flow values { yield [1, 2, 3] } flow objects { yield {count: 3, value: 3} } flow locals { let total = 1 + 2; var count = 3; yield total } flow assignments { let sample = {score: 7}; sample.score = 9; yield sample.score } flow recordValues { yield Count {value: 4} }"
 let tokens = lexer.tokenize(source)
 let program = parser.parse(tokens)
 
@@ -64,4 +64,6 @@ core.assert_equal(program.children[10].children[1].statements[0].expression.valu
 core.assert_equal(program.children[10].children[1].statements[1].expression.mutable, true, "Marks var declaration mutable")
 core.assert_equal(program.children[11].children[1].statements[1].expression.kind, "ASSIGN", "Parses standalone property assignment")
 core.assert_equal(program.children[11].children[1].statements[1].expression.children[0].kind, "GET", "Keeps property assignment target")
+core.assert_equal(program.children[12].children[1].statements[0].expression.kind, "RECORD_INIT", "Parses record constructor expression")
+core.assert_equal(program.children[12].children[1].statements[0].expression.fields[0].key, "value", "Keeps reserved field name in record initializer")
 say "Nyson 0.3 declaration and statement parser: OK"
