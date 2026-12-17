@@ -144,6 +144,17 @@ fn layout(root, width, height) {
     return output
 }
 
+fn rect_component(layouts, id, part) {
+    var offset = 0
+    while offset < array_length(layouts) {
+        if layouts[offset] == id {
+            return layouts[offset + part]
+        }
+        offset += 5
+    }
+    return 0
+}
+
 fn contains(layouts, offset, px, py) {
     return px >= layouts[offset + 1] and py >= layouts[offset + 2] and px < layouts[offset + 1] + layouts[offset + 3] and py < layouts[offset + 2] + layouts[offset + 4]
 }
