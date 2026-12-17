@@ -7,4 +7,7 @@ printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\n
   > build/studio-host-protocol.log
 
 grep -q '^NODE' build/studio-host-protocol.log
+grep -q '^READY
+grep -Fq $'PICK_DIRECTORY\tProjectDirectorySelected' build/studio-host-protocol.log
+ build/studio-host-protocol.log
 grep -Fq $'PICK_DIRECTORY\tProjectDirectorySelected' build/studio-host-protocol.log
