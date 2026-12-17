@@ -1,0 +1,142 @@
+// Nyson 0.3 intermediate instruction builder.
+// This backend consumes the Nyson AST and emits a structured, versioned IR.
+// Binary serialization and execution are separate runtime stages.
+module compiler.v3_ir
+
+use std.collections as collections
+
+fn create_program() {
+    return {version: 3, code: [], functions: []}
+}
+
+fn emit(code, operation, operand) {
+    collections.push(code, {op: operation, arg: operand})
+}
+
+fn compile_expression(expression, code) {
+    if expression == null { emit(code, "CONST_NONE", null); return }
+    if expression.kind == "NUMBER" or expression.kind == "STRING" or expression.kind == "BOOLEAN" or expression.kind == "NONE" {
+        emit(code, "CONST", {kind: expression.kind, value: expression.value})
+        return
+    }
+    if expression.kind == "NAME" {
+        emit(code, "LOAD", expression.value)
+        return
+    }
+    if expression.kind == "BINARY" {
+        compile_expression(expression.children[0], code)
+        compile_expression(expression.children[1], code)
+        emit(code, "BINARY", expression.operator)
+        return
+    }
+    if expression.kind == "UNARY" {
+        compile_expression(expression.children[0], code)
+        emit(code, "UNARY", expression.operator)
+        return
+    }
+    if expression.kind == "GET" {
+        compile_expression(expression.children[0], code)
+        emit(code, "GET_PROPERTY", expression.name)
+        return
+    }
+    if expression.kind == "INDEX" {
+        compile_expression(expression.children[0], code)
+        compile_expression(expression.children[1], code)
+        emit(code, "GET_INDEX", null)
+        return
+    }
+    if expression.kind == "CALL" {
+        compile_expression(expression.children[0], code)
+        for each argument in expression.arguments {
+            compile_expression(argument, code)
+        }
+        emit(code, "CALL", collections.length(expression.arguments))
+        return
+    }
+    if expression.kind == "LIST" {
+        for each item in expression.children {
+            compile_expression(item, code)
+        }
+        emit(code, "MAKE_LIST", collections.length(expression.children))
+        return
+    }
+    if expression.kind == "OBJECT" {
+        let keys = []
+        for each field in expression.fields {
+            collections.push(keys, field.key)
+            compile_expression(field.value, code)
+        }
+        emit(code, "MAKE_OBJECT", keys)
+        return
+    }
+    if expression.kind == "ASSIGN" {
+        let target = expression.children[0]
+        if target.kind == "NAME" {
+            compile_expression(expression.children[1], code)
+            emit(code, "STORE", target.value)
+            return
+        }
+        if target.kind == "GET" {
+            compile_expression(target.children[0], code)
+            compile_expression(expression.children[1], code)
+            emit(code, "SET_PROPERTY", target.name)
+            return
+        }
+        if target.kind == "INDEX" {
+            compile_expression(target.children[0], code)
+            compile_expression(target.children[1], code)
+            compile_expression(expression.children[1], code)
+            emit(code, "SET_INDEX", null)
+            return
+        }
+        native.raise_error("Destino de atribuição não suportado pelo IR")
+    }
+    if expression.kind == "DECLARE" {
+        compile_expression(expression.value, code)
+        emit(code, "DEFINE", {name: expression.name, mutable: expression.mutable})
+        return
+    }
+    native.raise_error("Expressão não suportada pelo IR: " + expression.kind)
+}
+
+fn compile_statement(statement, code) {
+    if statement.kind == "YIELD" {
+        compile_expression(statement.expression, code)
+        emit(code, "YIELD", null)
+        return
+    }
+    if statement.kind == "RETURN" {
+        compile_expression(statement.expression, code)
+        emit(code, "RETURN", null)
+        return
+    }
+    if statement.kind == "EXPRESSION" {
+        compile_expression(statement.expression, code)
+        emit(code, "POP", null)
+        return
+    }
+    if statement.kind == "LET" or statement.kind == "VAR" {
+        compile_expression(statement.expression, code)
+        return
+    }
+    native.raise_error("Instrução não suportada pelo IR: " + statement.kind)
+}
+
+fn build(program) {
+    if program == null or program.kind != "PROGRAM" {
+        native.raise_error("IR exige raiz PROGRAM")
+    }
+    let result = create_program()
+    for each declaration in program.children {
+        if declaration.kind == "FLOW" or declaration.kind == "PROC" {
+            let function_code = []
+            if collections.length(declaration.children) > 1 {
+                for each statement in declaration.children[1].statements {
+                    compile_statement(statement, function_code)
+                }
+            }
+            collections.push(result.functions, {name: declaration.name, code: function_code})
+        }
+    }
+    return result
+}
