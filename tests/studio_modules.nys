@@ -29,18 +29,20 @@ let sources = [
     {label: "apps/studio/theme.nys", source: io.read_text("apps/studio/theme.nys")},
     {label: "apps/studio/ui_runtime.nys", source: io.read_text("apps/studio/ui_runtime.nys")},
     {label: "apps/studio/workspace.nys", source: io.read_text("apps/studio/workspace.nys")},
-    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")}
+    {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")},
+    {label: "src/stdlib/collections.nys", source: io.read_text("src/stdlib/collections.nys")}
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-core.assert_equal(graph.order.length, 12, "Resolves all linked Studio modules")
-core.assert_equal(graph.programs.length, 12, "Returns all linked Studio dependency ASTs")
+core.assert_equal(graph.order.length, 13, "Resolves all linked Studio modules")
+core.assert_equal(graph.programs.length, 13, "Returns all linked Studio dependency ASTs")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform dependency first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves declarative view tree second")
 core.assert_equal(graph.order[graph.order.length - 1], "nyson.studio.app", "Resolves Studio entry after dependencies")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.commands"), true, "Links Studio command model")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.editor"), true, "Links Studio editor model")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.workspace"), true, "Links Studio workspace model")
+core.assert_equal(collections.contains(graph.order, "std.collections"), true, "Links the Nyson collections standard library")
 
 let app_program = graph.programs[graph.programs.length - 1]
 let studio_instance = worlds.create_instance(app_program, "NysonStudioApplication")
