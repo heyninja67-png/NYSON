@@ -1,0 +1,88 @@
+// Stage 0 executable structural parser for Nyson 0.3 declarations.
+// Kept in Stage 0-compatible Nyson so the parser itself is exercised by CI.
+module compiler.v3_parser
+
+use std.collections as collections
+use std.text as text
+
+fn make_node(kind, name, children) {
+    return {kind: kind, name: name, children: children}
+}
+
+fn create_parser(tokens) {
+    return {tokens: tokens, cursor: 0}
+}
+
+fn current(parser) {
+    return parser.tokens[parser.cursor]
+}
+
+fn take(parser) {
+    let token = current(parser)
+    if token.kind != "EOF" { parser.cursor += 1 }
+    return token
+}
+
+fn accept(parser, kind) {
+    if current(parser).kind == kind {
+        take(parser)
+        return true
+    }
+    return false
+}
+
+fn require(parser, kind, message) {
+    if current(parser).kind == kind { return take(parser) }
+    native.raise_error(message + " na linha " + text.to_string(current(parser).line))
+}
+
+fn skip_until_body(parser) {
+    let depth = 0
+    let found = false
+    while current(parser).kind != "EOF" and not found {
+        if current(parser).kind == "{" {
+            depth = 1
+            take(parser)
+            found = true
+        } else if current(parser).kind == ";" {
+            take(parser)
+            return false
+        } else {
+            take(parser)
+        }
+    }
+    if not found { native.raise_error("Esperado bloco da declaração") }
+    while depth > 0 and current(parser).kind != "EOF" {
+        if current(parser).kind == "{" { depth += 1 }
+        else if current(parser).kind == "}" { depth -= 1 }
+        take(parser)
+    }
+    if depth != 0 { native.raise_error("Bloco não foi fechado") }
+    return true
+}
+
+fn parse_declaration(parser) {
+    let start = take(parser)
+    let name = require(parser, "IDENTIFIER", "Esperado nome da declaração").value
+    let has_body = skip_until_body(parser)
+    return make_node(start.kind, name, [{kind: "BODY_PRESENT", value: has_body}])
+}
+
+fn parse(tokens) {
+    let parser = create_parser(tokens)
+    let declarations = []
+    while current(parser).kind != "EOF" {
+        if current(parser).kind == "MODULE" or current(parser).kind == "USE" {
+            take(parser)
+            while current(parser).kind != ";" and current(parser).kind != "EOF" {
+                take(parser)
+            }
+            accept(parser, ";")
+        } else if collections.contains(["WORLD", "RECORD", "PROC", "FLOW", "EVENT", "VALUE", "INTRINSIC"], current(parser).kind) {
+            collections.push(declarations, parse_declaration(parser))
+        } else {
+            native.raise_error("Declaração Nyson 0.3 inesperada: " + current(parser).value + " na linha " + text.to_string(current(parser).line))
+        }
+    }
+    return make_node("PROGRAM", "", declarations)
+}
