@@ -74,3 +74,11 @@ core.assert_equal(boot_instance.effects[0].args[0].kind, "OBJECT", "Passes Nyson
 core.assert_equal(boot_instance.effects.length, 7, "Queues all Studio startup binding effects")
 
 say "Nyson Studio linked module graph: OK"
+
+// The Android host consumes platform requests in FIFO order; it does not own
+// Studio decisions or application state.
+core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Counts pending native platform effects")
+let first_effect = worlds.take_effect(boot_instance)
+core.assert_equal(first_effect.name, "ui_render_tree", "Drains initial render request first")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 6, "Removes consumed platform effect")
+core.assert_equal(worlds.take_effect(boot_instance).name, "ui_set_binding", "Drains binding requests in order")
