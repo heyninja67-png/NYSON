@@ -365,18 +365,43 @@ fn parse_declaration(parser) {
     return make_node(start.kind, name, [header_node, body_node])
 }
 
+fn parse_module_path(parser) {
+    let path = require(parser, "IDENTIFIER", "Esperado nome de módulo").value
+    while accept(parser, ".") {
+        path = path + "." + require(parser, "IDENTIFIER", "Esperado segmento do caminho").value
+    }
+    return path
+}
+
 fn parse(tokens) {
     if collections.length(tokens) == 0 { native.raise_error("Lista de tokens vazia") }
     let parser = create_parser(tokens)
     let declarations = []
+    let module_seen = false
+    let import_section_open = true
     while current(parser).kind != "EOF" {
-        if current(parser).kind == "MODULE" or current(parser).kind == "USE" {
-            take(parser)
-            while current(parser).kind != ";" and current(parser).kind != "EOF" {
-                take(parser)
+        if current(parser).kind == "MODULE" {
+            if module_seen or collections.length(declarations) > 0 {
+                native.raise_error("A declaração module deve aparecer uma única vez no início do arquivo")
             }
-            accept(parser, ";")
+            take(parser)
+            collections.push(declarations, make_node("MODULE", parse_module_path(parser), []))
+            require(parser, ";", "Esperado ';' após module")
+            module_seen = true
+        } else if current(parser).kind == "USE" {
+            if not import_section_open {
+                native.raise_error("As declarações use devem aparecer antes das declarações do módulo")
+            }
+            take(parser)
+            let path = parse_module_path(parser)
+            let alias = path
+            if accept(parser, "AS") {
+                alias = require(parser, "IDENTIFIER", "Esperado alias após as").value
+            }
+            require(parser, ";", "Esperado ';' após use")
+            collections.push(declarations, {kind: "IMPORT", name: path, alias: alias, children: []})
         } else if collections.contains(["WORLD", "RECORD", "PROC", "FLOW", "EVENT", "VALUE", "INTRINSIC"], current(parser).kind) {
+            import_section_open = false
             collections.push(declarations, parse_declaration(parser))
         } else {
             native.raise_error("Declaração Nyson 0.3 inesperada: " + current(parser).value + " na linha " + text.to_string(current(parser).line))
