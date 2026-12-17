@@ -17,6 +17,7 @@ permissions:
 jobs:
   build-and-smoke-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -87,7 +88,7 @@ jobs:
               cat build/emulator-logcat.txt
               exit 1
             fi
-            adb shell uiautomator dump /sdcard/nyson-studio-window.xml
+            timeout 45s adb shell uiautomator dump /sdcard/nyson-studio-window.xml
             adb pull /sdcard/nyson-studio-window.xml build/nyson-studio-window.xml
             grep -q "NYSON" build/nyson-studio-window.xml
             grep -q "STUDIO" build/nyson-studio-window.xml
