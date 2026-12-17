@@ -231,6 +231,36 @@ fn emit_editor_highlights(source) {
     io.write_line("HIGHLIGHT_END")
 }
 
+
+fn emit_editor_view(studio) {
+    let source = text.to_string(worlds.get_state(studio, "editorBuffer"))
+    let cursor = worlds.get_state(studio, "cursorOffset")
+    let source_length = text.length(source)
+    let x = 288
+    let y = 210
+    let offset = 0
+    let character = ""
+    io.write_line("EDITOR_BEGIN\t" + text.to_string(source_length))
+    while offset < source_length {
+        if offset == cursor {
+            io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
+        }
+        character = text.at(source, offset)
+        if character == "\n" {
+            x = 288
+            y += 18
+        } else {
+            io.write_line("EDITOR_GLYPH\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + json_quote(character))
+            x += 12
+        }
+        offset += 1
+    }
+    if cursor >= source_length {
+        io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
+    }
+    io.write_line("EDITOR_END")
+}
+
 fn split_host_message(line) {
     let first_tab = -1
     let second_tab = -1
@@ -280,6 +310,7 @@ let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplic
 worlds.dispatch_event(studio, "ApplicationStarted", {})
 worlds.execute_next(studio)
 drain_platform_effects(studio)
+emit_editor_view(studio)
 io.write_line("READY")
 
 var running = true
@@ -301,6 +332,7 @@ while running {
                 worlds.execute_next(studio)
                 drain_platform_effects(studio)
             }
+            emit_editor_view(studio)
             emit_editor_highlights(text.to_string(worlds.get_state(studio, "editorBuffer")))
         }
     }
