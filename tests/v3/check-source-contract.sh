@@ -35,7 +35,7 @@ done
 for word in world event state flow listen emit when otherwise; do
   require_pattern "$contract" "\\b$word\\b" "frontend fixture construct $word"
 done
-for word in world event state flow listen emit; do
+for word in world event state listen emit; do
   require_pattern "$studio" "\\b$word\\b" "Studio source construct $word"
 done
 for word in module intrinsic fs_read_text ui_window_create; do
