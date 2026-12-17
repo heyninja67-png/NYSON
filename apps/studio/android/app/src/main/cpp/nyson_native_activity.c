@@ -143,7 +143,7 @@ static LayoutRect* find_rect(Host*h,const char*id){for(int i=0;i<h->rect_count;i
 static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
 static UiNode* find_node(Host*h,const char*id){for(int i=0;i<h->node_count;i++)if(!strcmp(h->nodes[i].id,id))return &h->nodes[i];return NULL;}
 static void set_node_property(UiNode*n,const char*key,const char*raw){char value[512];json_decode(raw,value,sizeof(value));if(!strcmp(key,"text"))safe_copy(n->text,sizeof(n->text),value);else if(!strcmp(key,"style"))safe_copy(n->style,sizeof(n->style),value);else if(!strcmp(key,"action"))safe_copy(n->action,sizeof(n->action),value);else if(!strcmp(key,"textBinding"))safe_copy(n->binding,sizeof(n->binding),value);else if(!strcmp(key,"background"))safe_copy(n->background,sizeof(n->background),value);else if(!strcmp(key,"placeholder"))safe_copy(n->placeholder,sizeof(n->placeholder),value);else if(!strcmp(key,"enabled"))n->enabled=strcmp(value,"false")!=0;}
-static void protocol(Host*h,char*line){
+static void protocol(Host*h,char*line){if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
  if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_has_content=atoi(line+13)>0;h->editor_cursor_visible=0;return;}
  if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
  if(!strncmp(line,"EDITOR_SELECTION\t",17)){if(h->editor_selection_count<EDITOR_CAP){EditorSelectionRect*s=&h->editor_selections[h->editor_selection_count++];sscanf(line+17,"%d\t%d\t%d\t%d",&s->x,&s->y,&s->w,&s->h);}return;}
@@ -182,7 +182,34 @@ static void draw_text(Host*h,const char*s,int x,int y,int scale){for(int i=0;s&&
 static void draw_editor(Host*h,LayoutRect*r){(void)r;for(int i=0;i<h->editor_selection_count;i++){EditorSelectionRect*s=&h->editor_selections[i];draw_rect(h,s->x,s->y,s->w,s->h,.13f,.29f,.49f);}for(int i=0;i<h->editor_glyph_count;i++){EditorGlyph*g=&h->editor_glyphs[i];draw_text(h,g->text,g->x,g->y,2);}if(h->focused&&h->editor_cursor_visible)draw_rect(h,h->editor_cursor_x,h->editor_cursor_y,2,16,.25f,.72f,1);}
 static void draw_frame(Host*h){if(h->display==EGL_NO_DISPLAY||h->surface==EGL_NO_SURFACE)return;glViewport(0,0,h->width,h->height);glClearColor(.035f,.051f,.086f,1);glClear(GL_COLOR_BUFFER_BIT);for(int i=0;i<h->node_count;i++){UiNode*n=&h->nodes[i];LayoutRect*r=find_rect(h,n->id);if(!r)continue;if(n->background[0]=='#'&&strlen(n->background)==7){unsigned int rgb=(unsigned int)strtoul(n->background+1,NULL,16);draw_rect(h,r->x,r->y,r->w,r->h,((rgb>>16)&255)/255.0f,((rgb>>8)&255)/255.0f,(rgb&255)/255.0f);}else if(!strcmp(n->type,"button"))draw_rect(h,r->x+2,r->y+2,r->w-4,r->h-4,n->enabled?.10f:.07f,n->enabled?.15f:.09f,n->enabled?.23f:.13f);else if(!strcmp(n->type,"editor"))draw_rect(h,r->x,r->y,r->w,r->h,.025f,.037f,.063f);else if(!strcmp(n->type,"console")||!strcmp(n->type,"list"))draw_rect(h,r->x,r->y,r->w,r->h,.063f,.09f,.145f);if(!strcmp(n->type,"text")||!strcmp(n->type,"button")){if(n->text[0])draw_text(h,n->text,r->x+8,r->y+8,1);}else if(!strcmp(n->type,"editor")){if(h->editor_has_content)draw_editor(h,r);else if(n->placeholder[0])draw_text(h,n->placeholder,r->x+12,r->y+14,1);}else if(!strcmp(n->type,"console")){draw_text(h,h->console_output,r->x+8,r->y+8,1);}else if(!strcmp(n->type,"list")){int y=r->y+8;for(int j=0;j<h->file_count&&y<r->y+r->h-8;j++,y+=20)draw_text(h,h->files[j],r->x+8,y,1);}}eglSwapBuffers(h->display,h->surface);}
 static void on_command(struct android_app*a,int32_t cmd){Host*h=a->userData;switch(cmd){case APP_CMD_INIT_WINDOW:if(a->window&&egl_init(h)==0){LOGI("Native surface %dx%d",h->width,h->height);send_viewport(h);}else LOGE("EGL init failed");break;case APP_CMD_TERM_WINDOW:egl_destroy(h);break;case APP_CMD_WINDOW_RESIZED:if(h->display!=EGL_NO_DISPLAY){eglQuerySurface(h->display,h->surface,EGL_WIDTH,&h->width);eglQuerySurface(h->display,h->surface,EGL_HEIGHT,&h->height);send_viewport(h);}break;default:break;}}
-static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){if((AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK)==AMOTION_EVENT_ACTION_UP){int x=(int)AMotionEvent_getX(e,0),y=(int)AMotionEvent_getY(e,0);LayoutRect*r=NULL;for(int i=0;i<h->node_count;i++){UiNode*n=&h->nodes[i];r=find_rect(h,n->id);if(!r||x<r->x||x>=r->x+r->w||y<r->y||y>=r->y+r->h)continue;if(!strcmp(n->type,"editor")){h->focused=1;char pointer_payload[96];snprintf(pointer_payload,sizeof(pointer_payload),"{\"x\":%d,\"y\":%d}",x,y);send_event(h,"EditorPointerPressed",pointer_payload);ANativeActivity_showSoftInput(a->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return 1;}if(!strcmp(n->type,"button")&&n->enabled&&n->action[0]){char j[512];snprintf(j,sizeof(j),"{\"action\":\"%s\",\"value\":\"\",\"number\":0}",n->action);send_event(h,"StudioUiAction",j);return 1;}}return 1;}return 1;}
+static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){if((AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK)==AMOTION_EVENT_ACTION_UP){char payload[96];snprintf(payload,sizeof(payload),"{\"x\":%d,\"y\":%d}",(int)AMotionEvent_getX(e,0),(int)AMotionEvent_getY(e,0));send_event(h,"PointerPressed",payload);return 1;}return 1;}
+ if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN&&h->focused){
+  int k=AKeyEvent_getKeyCode(e),meta=AKeyEvent_getMetaState(e),cp=key_unicode(h,e);
+  const char*key="OTHER";char raw[8]={0},escaped[32],payload[256];
+  if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Z)key="UNDO";
+  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Y)key="REDO";
+  else if(k==AKEYCODE_DEL)key="BACKSPACE";
+  else if(k==AKEYCODE_FORWARD_DEL)key="DELETE";
+  else if(k==AKEYCODE_DPAD_LEFT)key="LEFT";
+  else if(k==AKEYCODE_DPAD_RIGHT)key="RIGHT";
+  else if(k==AKEYCODE_MOVE_HOME)key="HOME";
+  else if(k==AKEYCODE_MOVE_END)key="END";
+  else if(k==AKEYCODE_ENTER){key="TEXT";safe_copy(raw,sizeof(raw),"\n");}
+  else if(k==AKEYCODE_TAB){key="TEXT";safe_copy(raw,sizeof(raw),"    ");}
+  else if(cp>0){
+    key="TEXT";
+    if(cp<0x80){raw[0]=(char)cp;}
+    else if(cp<0x800){raw[0]=(char)(0xC0|(cp>>6));raw[1]=(char)(0x80|(cp&0x3F));}
+    else if(cp<0x10000){raw[0]=(char)(0xE0|(cp>>12));raw[1]=(char)(0x80|((cp>>6)&0x3F));raw[2]=(char)(0x80|(cp&0x3F));}
+    else{raw[0]=(char)(0xF0|(cp>>18));raw[1]=(char)(0x80|((cp>>12)&0x3F));raw[2]=(char)(0x80|((cp>>6)&0x3F));raw[3]=(char)(0x80|(cp&0x3F));}
+  }else return 0;
+  json_escape(raw,escaped,sizeof(escaped));
+  snprintf(payload,sizeof(payload),"{\"key\":\"%s\",\"text\":\"%s\",\"shift\":%s,\"ctrl\":%s}",key,escaped,(meta&AMETA_SHIFT_ON)?"true":"false",(meta&AMETA_CTRL_ON)?"true":"false");
+  send_event(h,"EditorKeyPressed",payload);
+  return 1;
+ }
+ return 0;
+}
  if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN){
   int k=AKeyEvent_getKeyCode(e),meta=AKeyEvent_getMetaState(e),cp=key_unicode(h,e);
   const char*key="OTHER";char raw[8]={0},escaped[32],payload[256];
