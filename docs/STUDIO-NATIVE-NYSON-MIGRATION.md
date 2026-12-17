@@ -30,7 +30,7 @@ O host não decide quais painéis existem, não cria controles do Studio, não i
 - Caret: coordenadas brutas do toque são encaminhadas; Nyson calcula o offset usando a geometria do editor.
 - Desenho do editor: o runner emite glifos e coordenadas do cursor; o host rasteriza essas primitivas sem percorrer o buffer.
 - Testes de protocolo verificam edição por teclado, posicionamento do caret e emissão de primitivas de desenho.
-- Ainda faltam undo/redo, navegação vertical e por palavra, seleção visual, IME/composição Unicode robusta, migração do hit-testing/layout da UI e redução da ponte SAF.
+- Ainda faltam undo/redo, navegação vertical e por palavra, IME/composição Unicode robusta, migração do hit-testing/layout dos demais controles e redução da ponte SAF.
 - O APK desta revisão ainda precisa concluir build, instalação e smoke test no emulador Android.
 
 ## Migração obrigatória
