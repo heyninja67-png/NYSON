@@ -148,12 +148,43 @@ fn contains(layouts, offset, px, py) {
     return px >= layouts[offset + 1] and py >= layouts[offset + 2] and px < layouts[offset + 1] + layouts[offset + 3] and py < layouts[offset + 2] + layouts[offset + 4]
 }
 
-fn hit_test(layouts, px, py) {
-    var offset = array_length(layouts) - 5
-    while offset >= 0 {
-        if contains(layouts, offset, px, py) { return layouts[offset] }
-        offset -= 5
+fn layout_offset(layouts, id) {
+    var offset = 0
+    while offset < array_length(layouts) {
+        if layouts[offset] == id { return offset }
+        offset += 5
+    }
+    return -1
+}
+
+fn hit_test_node(node, layouts, px, py, command_visible, settings_visible, search_visible) {
+    let visible_when = node_field(node, "visibleWhen", "")
+    if visible_when == "commandPaletteVisible" and not command_visible { return "" }
+    if visible_when == "settingsVisible" and not settings_visible { return "" }
+    if visible_when == "searchVisible" and not search_visible { return "" }
+
+    let children = node_field(node, "children", [])
+    var index = array_length(children) - 1
+    var target = ""
+    while index >= 0 {
+        target = hit_test_node(children[index], layouts, px, py, command_visible, settings_visible, search_visible)
+        if target != "" { return target }
+        index -= 1
+    }
+
+    let id = node_id(node)
+    let kind = node_type(node)
+    let offset = layout_offset(layouts, id)
+    if offset >= 0 and contains(layouts, offset, px, py) {
+        if kind == "button" or kind == "editor" or kind == "list" or kind == "input" {
+            return id
+        }
     }
     return ""
 }
+
+fn hit_test_visible(root, layouts, px, py, command_visible, settings_visible, search_visible) {
+    return hit_test_node(root, layouts, px, py, command_visible, settings_visible, search_visible)
+}
+
 
