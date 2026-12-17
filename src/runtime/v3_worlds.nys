@@ -325,4 +325,15 @@ fn take_next(instance) {
     return next
 }
 
+// Platform effects are drained by the native host after each Nyson listener.
+// Keeping this queue separate from event deliveries preserves deterministic order.
+fn pending_effect_count(instance) {
+    return collections.length(instance.effects)
+}
 
+fn take_effect(instance) {
+    if collections.length(instance.effects) == 0 { return null }
+    let next = instance.effects[0]
+    instance.effects = collections.slice(instance.effects, 1, collections.length(instance.effects))
+    return next
+}
