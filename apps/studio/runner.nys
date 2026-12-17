@@ -420,7 +420,6 @@ while running {
                 drain_platform_effects(studio)
             }
             emit_draw_frame(studio)
-            emit_editor_view(studio)
             emit_editor_highlights(text.to_string(worlds.get_state(studio, "editorBuffer")))
         }
     }
