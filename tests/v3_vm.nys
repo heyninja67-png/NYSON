@@ -4,7 +4,7 @@ use compiler.v3_ir as ir
 use nyson.runtime.v3_vm as vm
 use std.core as core
 
-let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(value: Number) { yield value * 2 } flow parameterCaller { yield double(4) }"
+let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 let first = vm.run(compiled, "calculate")
