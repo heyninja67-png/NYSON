@@ -22,7 +22,7 @@ world NysonStudioViewTree {
                             { type: "text", id: "product", text: "STUDIO", style: "product" },
                             { type: "spacer" },
                             { type: "button", id: "command-palette", text: "Buscar comando", action: "open-command-palette" },
-                            { type: "button", id: "run-project", text: "Executar", action: "run-project" }
+                            { type: "button", id: "run-project", text: "Executar", action: "compiler.run", enabled: false }
                         ]
                     },
                     {
@@ -66,6 +66,8 @@ world NysonStudioViewTree {
                                         type: "editor",
                                         id: "source-editor",
                                         language: "nyson",
+                                        onChange: "editor.content-changed",
+                                        onCursorChange: "editor.cursor-changed",
                                         lineNumbers: true,
                                         minimap: false,
                                         placeholder: "// Comece a programar em Nyson",
