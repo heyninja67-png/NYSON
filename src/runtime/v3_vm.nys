@@ -43,7 +43,7 @@ fn unary(operator, value) {
     native.raise_error("Operador unário não suportado: " + operator)
 }
 
-fn execute(callable, functions) {
+fn execute(callable, functions, arguments) {
     let state = create_state(callable.code, functions)
     let instruction = null
     let operation = ""
@@ -62,6 +62,14 @@ fn execute(callable, functions) {
     let function_value = null
     let local_index = 0
     let local_found = false
+    let parameter_index = 0
+
+    while parameter_index < collections.length(callable.params) {
+        if parameter_index >= collections.length(arguments) { native.raise_error("Argumento ausente para parâmetro: " + callable.params[parameter_index]) }
+        collections.push(state.locals, {name: callable.params[parameter_index], value: arguments[parameter_index], mutable: false})
+        parameter_index += 1
+    }
+    if collections.length(arguments) != collections.length(callable.params) { native.raise_error("Quantidade incorreta de argumentos para função: " + callable.name) }
 
     while state.pc < collections.length(state.code) and state.running {
         instruction = state.code[state.pc]
@@ -169,10 +177,15 @@ fn execute(callable, functions) {
             push(state, value)
         } else if operation == "CALL" {
             count = argument
-            if count != 0 { native.raise_error("A VM 0.3 ainda não suporta parâmetros de função") }
+            items = []
+            index = count - 1
+            while index >= 0 {
+                items[index] = pop(state)
+                index -= 1
+            }
             target = pop(state)
             if target.kind != "FUNCTION" { native.raise_error("Alvo de CALL não é uma função Nyson") }
-            result = execute(target, state.functions)
+            result = execute(target, state.functions, items)
             push(state, result.value)
         } else {
             native.raise_error("Instrução Nyson 0.3 desconhecida: " + operation)
@@ -185,9 +198,9 @@ fn run(program, function_name) {
     let selected = null
     for each item in program.functions {
         if item.name == function_name {
-            selected = {kind: "FUNCTION", name: item.name, code: item.code}
+            selected = {kind: "FUNCTION", name: item.name, params: item.params, code: item.code}
         }
     }
     if selected == null { native.raise_error("Função Nyson não encontrada: " + function_name) }
-    return execute(selected, program.functions)
+    return execute(selected, program.functions, [])
 }
