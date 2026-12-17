@@ -131,6 +131,11 @@ fn execute(callable, functions, arguments) {
             push(state, binary(argument, left, right))
         } else if operation == "UNARY" {
             push(state, unary(argument, pop(state)))
+        } else if operation == "JUMP_IF_FALSE" {
+            value = pop(state)
+            if not value { state.pc = argument }
+        } else if operation == "JUMP" {
+            state.pc = argument
         } else if operation == "POP" {
             pop(state)
         } else if operation == "YIELD" or operation == "RETURN" {
