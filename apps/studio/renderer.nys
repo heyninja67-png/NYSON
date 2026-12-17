@@ -6,8 +6,12 @@ module nyson.studio.renderer
 use std.collections as collections
 
 fn field(node, name, fallback) {
-    for each item in node.fields {
+    let index = 0
+    let item = null
+    while index < collections.length(node.fields) {
+        item = node.fields[index]
         if item.name == name { return item.value }
+        index += 1
     }
     return fallback
 }
