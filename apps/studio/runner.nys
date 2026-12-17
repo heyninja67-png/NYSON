@@ -40,6 +40,7 @@ fn drain_platform_effects(studio) {
     var effect = null
     while worlds.pending_effect_count(studio) > 0 {
         effect = worlds.take_effect(studio)
+        io.write_line("TRACE_EFFECT\t" + effect.name)
         if effect.name == "ui_render_tree" or effect.name == "ui_render_layout" {
             // Nyson emits the resolved drawing frame after state transitions.
         } else if effect.name == "ui_set_binding" {
