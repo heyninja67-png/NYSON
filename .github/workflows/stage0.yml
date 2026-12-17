@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p build
           gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
-          gzip -dc bootstrap/native/array-sharing.patch.gz | patch -p1
+          perl -0pi -e 's/Array array;/Array *array;/; s/v\\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \\*a = &v->as\\.array;/Array *a = v.as.array;/; s/\\.as\\.array\\.(len|items|cap)/.as.array->$1/g' build/stage0.c
 
       - name: Compile Stage 0
         run: |
