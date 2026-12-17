@@ -83,6 +83,17 @@ fn expression_primary(parser) {
     if token.kind == "FALSE" { return {kind: "BOOLEAN", value: false, children: []} }
     if token.kind == "NONE" { return {kind: "NONE", value: null, children: []} }
     if token.kind == "IDENTIFIER" { return {kind: "NAME", value: token.value, children: []} }
+    if token.kind == "[" {
+        let items = []
+        if current(parser).kind != "]" {
+            collections.push(items, parse_expression(parser, 0))
+            while accept(parser, ",") {
+                if current(parser).kind != "]" { collections.push(items, parse_expression(parser, 0)) }
+            }
+        }
+        require(parser, "]", "Esperado ']' após lista")
+        return {kind: "LIST", children: items}
+    }
     if token.kind == "-" or token.kind == "NOT" or token.kind == "!" {
         return {kind: "UNARY", operator: token.kind, children: [parse_expression(parser, 7)]}
     }
@@ -100,15 +111,39 @@ fn parse_expression(parser, minimum) {
     let operator = ""
     let level = 0
     let right = null
+    let arguments = []
+    let property = null
+    let index = null
     while scanning {
-        operator = current(parser).kind
-        level = expression_precedence(operator)
-        if level < minimum {
-            scanning = false
+        if accept(parser, "(") {
+            arguments = []
+            if current(parser).kind != ")" {
+                collections.push(arguments, parse_expression(parser, 0))
+                while accept(parser, ",") {
+                    if current(parser).kind != ")" {
+                        collections.push(arguments, parse_expression(parser, 0))
+                    }
+                }
+            }
+            require(parser, ")", "Esperado ')' após argumentos")
+            left = {kind: "CALL", children: [left], arguments: arguments}
+        } else if accept(parser, ".") {
+            property = require(parser, "IDENTIFIER", "Esperado nome da propriedade")
+            left = {kind: "GET", name: property.value, children: [left]}
+        } else if accept(parser, "[") {
+            index = parse_expression(parser, 0)
+            require(parser, "]", "Esperado ']' após índice")
+            left = {kind: "INDEX", children: [left, index]}
         } else {
-            take(parser)
-            right = parse_expression(parser, level + 1)
-            left = {kind: "BINARY", operator: operator, children: [left, right]}
+            operator = current(parser).kind
+            level = expression_precedence(operator)
+            if level < minimum {
+                scanning = false
+            } else {
+                take(parser)
+                right = parse_expression(parser, level + 1)
+                left = {kind: "BINARY", operator: operator, children: [left, right]}
+            }
         }
     }
     return left
