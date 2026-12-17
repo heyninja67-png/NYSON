@@ -19,7 +19,8 @@ let sources = [
     {source: io.read_text("apps/studio/theme.nys")},
     {source: io.read_text("apps/studio/ui_runtime.nys")},
     {source: io.read_text("apps/studio/workspace.nys")},
-    {source: io.read_text("apps/studio/termux.nys")}
+    {source: io.read_text("apps/studio/termux.nys")},
+    {source: io.read_text("apps/studio/renderer.nys")}
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
