@@ -466,10 +466,27 @@ class MainActivity : ComponentActivity() {
         sendEvent(callback, JSONObject().put("path", path).put("contents", contents))
     }
 
+    private fun resolveStudioFile(path: String, create: Boolean): Uri {
+        val rootEntry = synchronized(projectTrees) {
+            projectTrees.entries.firstOrNull { path.startsWith(it.key.trimEnd('/') + "/") }
+        }
+        if (rootEntry == null) return Uri.parse(path)
+        val relativeName = path.removePrefix(rootEntry.key.trimEnd('/') + "/")
+        require(relativeName.isNotBlank() && !relativeName.contains("/")) {
+            "Caminho de arquivo inválido"
+        }
+        val directory = rootEntry.value
+        val existing = directory.findFile(relativeName)
+        val document = existing ?: if (create) directory.createFile("text/plain", relativeName) else null
+        return document?.uri ?: throw IllegalStateException("Arquivo não encontrado: $relativeName")
+    }
+
     private fun writeFile(path: String, contents: String, callback: String) {
         var success = false
         try {
-            contentResolver.openOutputStream(Uri.parse(path), "wt")?.bufferedWriter()?.use { it.write(contents) }
+            val target = resolveStudioFile(path, true)
+            contentResolver.openOutputStream(target, "wt")?.bufferedWriter()?.use { it.write(contents) }
+                ?: throw IllegalStateException("Não foi possível abrir o arquivo para escrita")
             success = true
         } catch (error: Exception) {
             android.util.Log.e("NysonFiles", "Falha ao salvar arquivo", error)
