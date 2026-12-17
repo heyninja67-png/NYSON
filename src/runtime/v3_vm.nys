@@ -1,5 +1,5 @@
 // Nyson 0.3 reference VM for the structured instruction IR.
-module runtime.v3_vm
+module nyson.runtime.v3_vm
 
 use std.collections as collections
 
