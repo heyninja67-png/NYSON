@@ -146,7 +146,7 @@ fn analyze(program) {
         return state
     }
     for each declaration in program.children {
-        if declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
+        if declaration.kind != "MODULE" and declaration.kind != "IMPORT" and declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
             fail(state, "Declaração não suportada: " + declaration.kind)
         }
         if collections.length(declaration.children) > 1 {
