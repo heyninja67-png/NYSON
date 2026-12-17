@@ -106,7 +106,7 @@ fn execute(callable, functions) {
             local_found = false
             while local_index < collections.length(state.locals) {
                 if state.locals[local_index].name == argument {
-                    state.locals[local_index].value = value
+                    state.locals[local_index] = {name: argument, value: value}
                     local_found = true
                 }
                 local_index += 1
