@@ -231,6 +231,9 @@ fn parse_statement_expression(kind, segment) {
         if segment[2].kind != "=" { native.raise_error("Esperado '=' na declaração local") }
         return {kind: "DECLARE", name: segment[1].value, mutable: kind == "VAR", value: expression_from_tokens(statement_expression_tokens(segment, 3, false))}
     }
+    if kind == "EXPRESSION" {
+        return expression_from_tokens(statement_expression_tokens(segment, 0, false))
+    }
     return null
 }
 
