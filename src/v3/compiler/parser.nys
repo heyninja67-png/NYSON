@@ -361,6 +361,7 @@ proc parse_import(p: Parser) -> Node {
 }
 
 proc parse(sourceTokens: List<Token>) -> Node {
+    when sourceTokens.length == 0 { host.fail("Lista de tokens vazia") }
     var p = Parser { tokens: sourceTokens, cursor: 0 }
     var declarations: List<Node> = []
     when accept(p, "MODULE") {
