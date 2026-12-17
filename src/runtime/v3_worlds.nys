@@ -341,6 +341,14 @@ fn evaluate_runtime_expression(expression, instance, locals) {
                 for each argument in expression.arguments {
                     collections.push(arguments, evaluate_runtime_expression(argument, instance, locals))
                 }
+                // Pure text primitives return synchronously; they are not
+                // platform side effects and must be usable inside Nyson logic.
+                if callee.children[0].value == "platform" and callee.name == "text_length" {
+                    return native.text_length(arguments[0])
+                }
+                if callee.children[0].value == "platform" and callee.name == "text_slice" {
+                    return native.text_slice(arguments[0], arguments[1], arguments[2])
+                }
                 collections.push(instance.effects, {namespace: callee.children[0].value, name: callee.name, args: arguments})
                 return null
             }
