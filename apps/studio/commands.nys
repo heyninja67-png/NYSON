@@ -1,3 +1,5 @@
+module nyson.studio.commands
+
 // Nyson Studio command registry and dispatcher.
 record StudioCommand {
     id: Text
