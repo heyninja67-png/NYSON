@@ -1,0 +1,18 @@
+use std.io as io
+use compiler.v3_pipeline as pipeline
+use std.core as core
+
+// Parse the real Studio entry point and its direct platform/UI dependencies.
+let sources = [
+    {source: io.read_text("apps/studio/app.nys")},
+    {source: io.read_text("apps/studio/platform.nys")},
+    {source: io.read_text("apps/studio/view_tree.nys")}
+]
+
+let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
+core.assert_equal(graph.order.length, 3, "Loads Studio entry and direct dependencies")
+core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform module first")
+core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves view tree module second")
+core.assert_equal(graph.order[2], "nyson.studio.app", "Resolves Studio entry last")
+
+say "Nyson Studio source module graph: OK"
