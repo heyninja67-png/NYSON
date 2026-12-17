@@ -289,12 +289,12 @@ world NysonStudioApplication {
                 targetRow += 1
             }
             while offset < sourceLength and targetRow > 0 {
-                if platform.text_slice(editorBuffer, offset, offset + 1) == "\\n" {
+                if platform.text_slice(editorBuffer, offset, offset + 1) == "\n" {
                     targetRow -= 1
                 }
                 offset += 1
             }
-            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\\n" {
+            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\n" {
                 column -= 12
                 offset += 1
             }
