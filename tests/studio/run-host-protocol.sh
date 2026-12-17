@@ -14,7 +14,69 @@ grep -q 'FS_WRITE' build/studio-host-protocol.log
 grep -q 'untitled.nys' build/studio-host-protocol.log
 grep -q 'Arquivo salvo' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorBuffer\t"say worl"' build/studio-host-protocol.log
-grep -Fq $'BIND\teditorBuffer\t"say world"' build/studio-host-protocol.log
+grep -Fq 
+grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
+grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -q '^EDITOR_BEGIN' build/studio-host-protocol.log
+grep -q '^EDITOR_GLYPH' build/studio-host-protocol.log
+grep -q '^EDITOR_CURSOR' build/studio-host-protocol.log
+grep -q '^EDITOR_END$' build/studio-host-protocol.log
+grep -q '^EDITOR_SELECTION' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+grep -q '^FRAME_BEGIN$' build/studio-host-protocol.log
+grep -q '^DRAW_RECT' build/studio-host-protocol.log
+grep -q '^DRAW_TEXT' build/studio-host-protocol.log
+grep -q '^FRAME_END$' build/studio-host-protocol.logBIND\teditorBuffer\t"say world"' build/studio-host-protocol.log
+test "$(grep -Fc 
+grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
+grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -q '^EDITOR_BEGIN' build/studio-host-protocol.log
+grep -q '^EDITOR_GLYPH' build/studio-host-protocol.log
+grep -q '^EDITOR_CURSOR' build/studio-host-protocol.log
+grep -q '^EDITOR_END$' build/studio-host-protocol.log
+grep -q '^EDITOR_SELECTION' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+grep -q '^FRAME_BEGIN$' build/studio-host-protocol.log
+grep -q '^DRAW_RECT' build/studio-host-protocol.log
+grep -q '^DRAW_TEXT' build/studio-host-protocol.log
+grep -q '^FRAME_END$' build/studio-host-protocol.logBIND\teditorBuffer\t\"say worl\"' build/studio-host-protocol.log)" -ge 2
+test "$(grep -Fc 
+grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
+grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
+grep -Fq $'BIND\tconsoleOutput\t"Resultado: 42"' build/studio-host-protocol.log
+grep -Fq $'BIND\tstatus\t"Execução concluída"' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t20\t2\tnumber' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t1\t6\tcomment' build/studio-host-protocol.log
+grep -q '^EDITOR_BEGIN' build/studio-host-protocol.log
+grep -q '^EDITOR_GLYPH' build/studio-host-protocol.log
+grep -q '^EDITOR_CURSOR' build/studio-host-protocol.log
+grep -q '^EDITOR_END$' build/studio-host-protocol.log
+grep -q '^EDITOR_SELECTION' build/studio-host-protocol.log
+grep -Fq $'FOCUS\tsource-editor' build/studio-host-protocol.log
+
+grep -q '^FRAME_BEGIN$' build/studio-host-protocol.log
+grep -q '^DRAW_RECT' build/studio-host-protocol.log
+grep -q '^DRAW_TEXT' build/studio-host-protocol.log
+grep -q '^FRAME_END$' build/studio-host-protocol.logBIND\teditorBuffer\t\"say world\"' build/studio-host-protocol.log)" -ge 2
 grep -Fq $'BIND\teditorCursor\t"9"' build/studio-host-protocol.log
 grep -Fq $'BIND\teditorCursor\t"1"' build/studio-host-protocol.log
 grep -Fq $'BIND\tconsoleOutput\t"Build concluído. Funções: 1"' build/studio-host-protocol.log
