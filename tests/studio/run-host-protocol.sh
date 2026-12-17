@@ -19,4 +19,5 @@ grep -q 'Arquivo salvo' build/studio-host-protocol.log
 
 grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
 grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
-grep -q $'^HIGHLIGHT\\t[0-9]+\\t[0-9]+\\t[0-9]+\\tstring$' build/studio-host-protocol.log
+grep -Fq 
+HIGHLIGHT\\t1\\t5\\t11\\tstring' build/studio-host-protocol.log
