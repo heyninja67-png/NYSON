@@ -3,12 +3,12 @@ use compiler.v3_parser as parser
 use compiler.v3_semantics as semantics
 use std.core as core
 
-let source = "module app.main; flow arithmetic { yield 1 + 2 * 3 } flow calls { yield compute(4).result[0] } flow collections { yield [1, 2, 3] } flow object_data { yield {count: 3, score: 9} } flow locals { let total = 1 + 2; var count = 3; yield total }"
+let source = "module app.main; flow arithmetic { yield 1 + 2 * 3 } flow calls { yield compute(4).result[0] } flow collections { yield [1, 2, 3] } flow object_data { yield {count: 3, score: 9} } flow locals { let total = 1 + 2; var count = 3; yield total } flow assignments { let sample = {score: 7}; sample.score = 9; yield sample.score }"
 let program = parser.parse(lexer.tokenize(source))
 let report = semantics.analyze(program)
 
 core.assert_equal(report.valid, true, "Accepts supported Nyson 0.3 AST")
-core.assert_equal(report.declaration_count, 2, "Counts local declarations")
+core.assert_equal(report.declaration_count, 3, "Counts local declarations")
 core.assert_equal(report.expression_count > 0, true, "Visits expression nodes")
 
 let invalid_program = {kind: "PROGRAM", children: [{kind: "FLOW", children: [{kind: "HEADER", tokens: []}, {kind: "BODY", statements: [{expression: {kind: "UNKNOWN", children: []}, condition: null, children: []}]}]}]}
