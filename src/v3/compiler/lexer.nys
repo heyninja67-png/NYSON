@@ -10,7 +10,7 @@ value keywords = [
     "world", "event", "value", "state", "derive", "flow", "listen",
     "as", "grant", "emit", "yield", "await", "spawn", "when",
     "otherwise", "true", "false", "none", "and", "or", "not",
-    "proc", "var", "let", "return", "while", "if", "else", "break",
+    "proc", "fn", "var", "let", "return", "while", "if", "else", "break",
     "module", "use", "record", "intrinsic"
 ]
 
