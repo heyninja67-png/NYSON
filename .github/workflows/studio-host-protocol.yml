@@ -1,0 +1,31 @@
+name: Nyson Studio Host Protocol
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  studio-host-protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build isolated Stage 0 runner
+        run: |
+          mkdir -p build
+          gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          perl -0pi -e 's/Array array;/Array *array;/; s/v\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \*a = &v->as\.array;/Array *a = v.as.array;/; s/\.as\.array\.(len|items|cap)/.as.array->$1/g; s/->as\.array\.(len|items|cap)/->as.array->$1/g' build/stage0.c
+          cc -std=c11 -O2 -Wall -Wextra build/stage0.c -lm -o build/nyson
+
+      - name: Run interactive Nyson Studio host protocol
+        run: bash tests/studio/run-host-protocol.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-studio-host-protocol-log
+          path: build/studio-host-protocol.log
+          if-no-files-found: error
