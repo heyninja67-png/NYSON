@@ -36,7 +36,7 @@ world NysonStudioApplication {
     event NewFileRequested {}
     event SaveRequested {}
     event ApplicationStatusChanged { message: Text }
-    event StudioUiActionRequested { action: Text, value: Text, number: Count }
+    event StudioUiAction { action: Text, value: Text, number: Count }
 
     listen ApplicationStarted {
         platform.ui_render_tree(view.NysonStudioViewTree.root)
@@ -108,7 +108,7 @@ world NysonStudioApplication {
         }
     }
 
-    listen StudioUiActionRequested as action {
+    listen StudioUiAction as action {
         when action.action == "project.open" {
             emit ProjectOpenRequested()
         } otherwise when action.action == "file.new" {
