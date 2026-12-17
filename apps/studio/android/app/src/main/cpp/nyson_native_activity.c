@@ -133,6 +133,7 @@ static int start_runner(Host*h){
     return 0;
 }
 
+static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
 static void protocol(Host*h,char*line){if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
  if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_has_content=atoi(line+13)>0;h->editor_cursor_visible=0;return;}
  if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
