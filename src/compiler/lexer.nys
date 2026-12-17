@@ -86,7 +86,7 @@ fn read_string(source, state, quote, start_line, start_column) {
         state.index += 1
         state.column += 1
     }
-    fail("Texto sem fechamento iniciado na linha " + text.to_string(start_line))
+    native.raise_error("Texto sem fechamento iniciado na linha " + text.to_string(start_line))
 }
 
 fn tokenize(source) {
@@ -130,7 +130,7 @@ fn tokenize(source) {
                 state.index += 1
                 state.column += 1
             } else {
-                fail("Caractere inesperado " + char + " na linha " + text.to_string(line))
+                native.raise_error("Caractere inesperado " + char + " na linha " + text.to_string(line))
             }
         }
     }
