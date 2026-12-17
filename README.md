@@ -14,14 +14,12 @@ O primeiro protótipo foi escrito em Python. Ele **não era uma implementação 
 
 Uma linguagem não consegue iniciar seu primeiro compilador sem um bootstrap executável. Por isso, o plano usa somente um pequeno runtime nativo pré-compilado como etapa inicial; ele não será uma linguagem usada para escrever projetos Nyson. O compilador e o ecossistema serão código Nyson, e a própria Nyson passará a compilar seu compilador (self-hosting). Detalhes em [BOOTSTRAP.md](docs/BOOTSTRAP.md).
 
-**Estado atual:** a árvore de código Python anterior está sendo retirada. O compilador self-hosted e o runtime nativo ainda estão em desenvolvimento; os arquivos `.nys` desta etapa são a nova base de implementação, não uma versão 1.0 executável.
+**Estado atual:** os arquivos Python e o pacote Python foram removidos da árvore atual da branch `main`. O compilador self-hosted e o runtime Stage 0 ainda estão em desenvolvimento; os arquivos `.nys` são a nova base de implementação, ainda não uma versão executável.
 
 ## Como queremos que Nyson seja
 
 ```nyson
 // Português e inglês funcionam juntos.
-app "MeuProjeto"
-
 let nome = "Nyson"
 
 fn saudacao(pessoa) {
@@ -55,6 +53,8 @@ Esses módulos são objetivos do projeto; não anunciam funcionalidades prontas.
 - [Manual em português](MANUAL.md)
 - [English manual](MANUAL_EN.md)
 - [Especificação da linguagem](docs/SPEC-0.2.md)
+- [Formato de bytecode](docs/BYTECODE.md)
+- [Contrato da VM Stage 0](docs/STAGE0-ABI.md)
 - [Plano de bootstrap e self-hosting](docs/BOOTSTRAP.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
