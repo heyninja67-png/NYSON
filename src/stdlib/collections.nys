@@ -22,11 +22,6 @@ fn get(object, key, fallback) {
     return fallback
 }
 
-fn set(object, key, value) {
-    native.map_set(object, key, value)
-    return value
-}
-
 fn contains(collection, value) {
     return native.collection_contains(collection, value)
 }
