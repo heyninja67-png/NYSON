@@ -379,6 +379,8 @@ fn parse(tokens) {
     let declarations = []
     let module_seen = false
     let import_section_open = true
+    var import_path = ""
+    var import_alias = ""
     while current(parser).kind != "EOF" {
         if current(parser).kind == "MODULE" {
             if module_seen or collections.length(declarations) > 0 {
@@ -393,13 +395,13 @@ fn parse(tokens) {
                 native.raise_error("As declarações use devem aparecer antes das declarações do módulo")
             }
             take(parser)
-            let path = parse_module_path(parser)
-            let alias = path
+            import_path = parse_module_path(parser)
+            import_alias = import_path
             if accept(parser, "AS") {
-                alias = require(parser, "IDENTIFIER", "Esperado alias após as").value
+                import_alias = require(parser, "IDENTIFIER", "Esperado alias após as").value
             }
             accept(parser, ";")
-            collections.push(declarations, {kind: "IMPORT", name: path, alias: alias, children: []})
+            collections.push(declarations, {kind: "IMPORT", name: import_path, alias: import_alias, children: []})
         } else if collections.contains(["WORLD", "RECORD", "PROC", "FLOW", "EVENT", "VALUE", "INTRINSIC"], current(parser).kind) {
             import_section_open = false
             collections.push(declarations, parse_declaration(parser))
