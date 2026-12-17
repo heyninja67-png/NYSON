@@ -117,11 +117,6 @@ class MainActivity : ComponentActivity() {
         val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull {
             it == "arm64-v8a" || it == "x86_64"
         } ?: throw IllegalStateException("ABI Android não suportada")
-        val executable = File(filesDir, "nyson")
-        assets.open("runtime/$abi/nyson").use { input ->
-            executable.outputStream().use { output -> input.copyTo(output) }
-        }
-        executable.setExecutable(true, false)
     }
 
     private fun copyAssetTree(assetPath: String, destination: File) {
@@ -144,8 +139,9 @@ class MainActivity : ComponentActivity() {
 
     private fun startNysonRunner() {
         try {
-            val executable = File(filesDir, "nyson")
-            if (!executable.exists()) throw IllegalStateException("Runtime Nyson ARM64 ausente no APK")
+            val executable = File(applicationInfo.nativeLibraryDir, "libnyson.so")
+            if (!executable.exists()) throw IllegalStateException("Runtime Nyson nativo ausente em " + executable.absolutePath)
+            if (!executable.canExecute()) throw IllegalStateException("Runtime Nyson sem permissão de execução: " + executable.absolutePath)
             runner = ProcessBuilder(executable.absolutePath, "eval", "apps/studio/runner.nys")
                 .directory(filesDir)
                 .redirectErrorStream(false)
