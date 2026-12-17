@@ -235,6 +235,14 @@ fn emit_editor_highlights(source) {
 fn emit_editor_view(studio) {
     let source = text.to_string(worlds.get_state(studio, "editorBuffer"))
     let cursor = worlds.get_state(studio, "cursorOffset")
+    let selection_start = worlds.get_state(studio, "selectionStart")
+    let selection_end = worlds.get_state(studio, "selectionEnd")
+    let selection_first = selection_start
+    let selection_last = selection_end
+    if selection_first > selection_last {
+        selection_first = selection_end
+        selection_last = selection_start
+    }
     let source_length = text.length(source)
     let x = 288
     let y = 210
@@ -242,10 +250,15 @@ fn emit_editor_view(studio) {
     let character = ""
     io.write_line("EDITOR_BEGIN\t" + text.to_string(source_length))
     while offset < source_length {
+        character = text.at(source, offset)
         if offset == cursor {
             io.write_line("EDITOR_CURSOR\t" + text.to_string(x) + "\t" + text.to_string(y - 2))
         }
-        character = text.at(source, offset)
+        if offset >= selection_first and offset < selection_last {
+            let selection_width = 12
+            if character == "\n" { selection_width = 6 }
+            io.write_line("EDITOR_SELECTION\t" + text.to_string(x) + "\t" + text.to_string(y - 2) + "\t" + text.to_string(selection_width) + "\t18")
+        }
         if character == "\n" {
             x = 288
             y += 18
