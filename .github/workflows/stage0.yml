@@ -1,0 +1,59 @@
+name: Nyson Stage 0
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage0-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare the isolated bootstrap source
+        run: |
+          mkdir -p build
+          gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+
+      - name: Compile Stage 0
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra build/stage0.c -lm -o build/nyson
+          ./build/nyson version
+
+      - name: Parse all Nyson sources
+        run: |
+          find src tests examples -type f -name '*.nys' -print0 | while IFS= read -r -d '' file; do
+            ./build/nyson check "$file"
+          done
+
+      - name: Run Nyson bootstrap examples
+        run: |
+          ./build/nyson eval examples/hello.nys
+          ./build/nyson eval examples/basics.nys
+
+      - name: Bootstrap the Nyson compiler and build a program
+        run: |
+          ./build/nyson build examples/hello.nys -o build/hello.nyc
+          ./build/nyson verify build/hello.nyc
+          ./build/nyson run build/hello.nyc
+
+      - name: Run Stage 0 bytecode fixtures
+        run: |
+          ./build/nyson run tests/fixtures/hello.nyc
+          ./build/nyson run tests/fixtures/functions.nyc
+          ./build/nyson run tests/fixtures/collections.nyc
+          ./build/nyson run tests/fixtures/loops.nyc
+          ./build/nyson run tests/fixtures/modules.nyc
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-stage0-linux-x64
+          path: |
+            build/nyson
+            build/hello.nyc
+          if-no-files-found: error
