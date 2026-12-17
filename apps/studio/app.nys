@@ -1,5 +1,6 @@
 // Nyson Studio application entry point.
-// This module owns launch flow and delegates only OS primitives to the platform host.
+// Product state, file operations and command behavior live in Nyson.
+// The platform module supplies only operating-system primitives.
 
 module nyson.studio.app
 
@@ -10,13 +11,28 @@ world NysonStudioApplication {
     state started: Bool = false
     state resumed: Bool = false
     state status: Text = "Inicializando Nyson Studio"
+    state projectRoot: Text = ""
+    state projectName: Text = "Sem projeto"
+    state projectFiles: List<FileEntry> = []
+    state activeFile: Text = ""
+    state editorBuffer: Text = ""
+    state savedBuffer: Text = ""
+    state consoleVisible: Bool = true
+    state settingsVisible: Bool = false
+    state searchVisible: Bool = false
+
+    derive dirty: Bool <- editorBuffer != savedBuffer
 
     event ApplicationStarted {}
     event ApplicationResumed {}
     event ApplicationPaused {}
     event StudioActionRequested { id: Text }
     event ProjectOpenRequested {}
-    event FileSaveRequested { path: Text, contents: Text }
+    event FileOpenRequested { path: Text }
+    event FileSelected { path: Text }
+    event EditorContentChanged { contents: Text }
+    event NewFileRequested {}
+    event SaveRequested {}
     event ApplicationStatusChanged { message: Text }
 
     listen ApplicationStarted {
@@ -27,7 +43,7 @@ world NysonStudioApplication {
 
     listen ApplicationResumed {
         resumed = true
-        when started { platform.ui_render_tree(view.root) }
+        when started { platform.ui_render_tree(view.NysonStudioViewTree.root) }
     }
 
     listen ApplicationPaused {
@@ -38,19 +54,72 @@ world NysonStudioApplication {
         status = changed.message
     }
 
+    listen ProjectOpenRequested {
+        let selectedRoot = platform.app_pick_project_directory()
+        when selectedRoot != "" {
+            projectRoot = selectedRoot
+            projectName = platform.path_basename(selectedRoot)
+            projectFiles = platform.fs_list(selectedRoot)
+            activeFile = ""
+            editorBuffer = ""
+            savedBuffer = ""
+            status = "Projeto aberto: " + projectName
+        }
+    }
+
+    listen FileSelected as selected {
+        emit FileOpenRequested(selected.path)
+    }
+
+    listen FileOpenRequested as request {
+        let contents = platform.fs_read_text(request.path)
+        activeFile = request.path
+        editorBuffer = contents
+        savedBuffer = contents
+        status = "Arquivo aberto: " + platform.path_basename(request.path)
+    }
+
+    listen EditorContentChanged as changed {
+        editorBuffer = changed.contents
+        status = "Alterações não salvas"
+    }
+
+    listen NewFileRequested {
+        activeFile = projectRoot + "/untitled.nys"
+        editorBuffer = ""
+        savedBuffer = ""
+        status = "Novo arquivo Nyson"
+    }
+
+    listen SaveRequested {
+        when activeFile == "" {
+            status = "Abra ou crie um arquivo antes de salvar"
+        } otherwise {
+            let saved = platform.fs_write_text(activeFile, editorBuffer)
+            when saved {
+                savedBuffer = editorBuffer
+                status = "Arquivo salvo"
+            } otherwise {
+                status = "Falha ao salvar arquivo"
+            }
+        }
+    }
+
     listen StudioActionRequested as action {
         when action.id == "project.open" {
             emit ProjectOpenRequested()
-        } otherwise when action.id == "app.settings" {
-            status = "Configurações ainda em implementação"
-        } otherwise when action.id == "view.console" {
-            status = "Alternância do console solicitada"
         } otherwise when action.id == "file.new" {
-            status = "Novo arquivo solicitado"
-        } otherwise when action.id == "file.save" {
-            status = "Salvamento solicitado"
+            emit NewFileRequested()
+        } otherwise when action.id == "file.save" or action.id == "file.save_all" {
+            emit SaveRequested()
+        } otherwise when action.id == "view.console" {
+            consoleVisible = not consoleVisible
+        } otherwise when action.id == "app.settings" {
+            settingsVisible = not settingsVisible
         } otherwise when action.id == "editor.find" {
-            status = "Busca no editor solicitada"
+            searchVisible = true
+        } otherwise when action.id == "compiler.check" or action.id == "compiler.run" or action.id == "compiler.build" {
+            status = "Compilador Nyson 0.3 ainda não está integrado ao runtime"
         }
     }
 }
