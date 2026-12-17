@@ -7,26 +7,10 @@ use std.core as core
 let source = "module app.main; flow calculate { let total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
-say "IR right side"
-say compiled.functions[0].code[4].op
-say compiled.functions[0].code[5].arg.value
-say compiled.functions[0].code[6].op
-say compiled.functions[0].code[6].arg
-say "Executando calculate"
 let first = vm.run(compiled, "calculate")
-say "Executando secondary"
 let second = vm.run(compiled, "secondary")
-say "Executando caller"
 let called = vm.run(compiled, "caller")
 
-say "locals count"
-say first.locals.length
-say "first local"
-say first.locals[0].value
-say "second local"
-say first.locals[1].value
-say "result"
-say first.value
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
 core.assert_equal(first.stack_size, 0, "Leaves the stack balanced after yield")
