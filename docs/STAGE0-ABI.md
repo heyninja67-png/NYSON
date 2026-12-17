@@ -56,4 +56,10 @@ The VM must validate bytecode magic/version, reject malformed operands, bound al
 
 ## Implementation status
 
-This ABI is a design contract. No Stage 0 executable is currently included or claimed to exist. The `.nys` wrappers in `src/stdlib` are not runnable until a VM implementing this ABI is built and tested.
+This ABI remains a design contract and is not yet fully implemented.
+
+The repository contains a compressed native bootstrap source at `bootstrap/native/stage0.c.gz`. CI expands and compiles it as a Linux x64 executable, then runs the Stage 0 compatibility checks, compiler/runtime tests and bytecode fixtures. The workflow uploads a Linux x64 build artifact; this is not yet a published cross-platform SDK or an Android runtime.
+
+The current Stage 0 parser accepts the legacy 0.2 source grammar. It does **not** execute the Nyson 0.3 frontend in `src/v3/compiler`. The 0.3 lexer/parser and Studio modules are source prototypes guarded by static source-contract checks, not executable 0.3 compiler components.
+
+The `.nys` wrappers in `src/stdlib` are runnable only to the extent that their required ABI operations are implemented by the current Stage 0 VM. Do not treat the full ABI list above as a claim that every primitive is already available.
