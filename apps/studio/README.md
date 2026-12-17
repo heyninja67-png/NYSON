@@ -1,25 +1,53 @@
 # Nyson Studio — Android / Termux
 
-Nyson Studio é o IDE oficial para trabalhar com projetos .nys no Android e, futuramente, no Termux.
+O Nyson Studio será o IDE oficial para criar, editar, verificar e executar projetos `.nys` no Android e no Termux.
 
-## Estado em 17/12/2026
+## Regra de implementação
 
-O repositório agora contém um primeiro host Android em studio-android/ e o workflow .github/workflows/nyson-studio-android.yml. O MVP 0.1 foi planejado para oferecer editor monoespaçado, numeração de linhas, criação, abertura, lista local e salvamento/exportação de arquivos .nys.
+**A interface, a lógica, os estados, os eventos, o editor, o explorador de projetos e as ferramentas do Studio devem ser escritos em Nyson.** Não será usado Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML como implementação substituta do produto.
 
-**A geração do APK ainda depende da conclusão do workflow.** Não considere o aplicativo pronto para instalação até o artifact ser publicado e testado em um aparelho.
+Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e expor chamadas do sistema operacional que Nyson ainda não consegue realizar. Esse bootstrap não poderá conter telas, regras de negócio, gerenciamento de projetos ou lógica do editor.
 
-## Limitações técnicas atuais
+## Estado real em 17/12/2026
 
-O compilador/runtime Nyson 0.3 ainda não executa o modelo reativo do Studio e não há build Android ARM64. Por isso, o primeiro host usa Kotlin/Android apenas como camada provisória de integração com a plataforma e ainda não executa, verifica ou compila programas Nyson. Essas ações não serão simuladas.
+- `studio.nys`: modelo de aplicação e eventos do Studio, em Nyson.
+- `platform.nys`: contrato planejado dos intrinsics Android/Termux.
+- O parser 0.3 ainda não executa o Studio.
+- O runtime reativo 0.3, o renderizador de UI e os intrinsics Android ainda não existem.
+- Não existe APK Nyson Studio válido neste momento.
+- O workflow de APK baseado em Kotlin foi removido do caminho oficial.
 
-O objetivo arquitetural continua sendo migrar a lógica e a interface do Studio para Nyson assim que o runtime e os intrinsics estiverem implementados. A camada Android deverá permanecer mínima e restrita às APIs de sistema operacional.
+Os arquivos Kotlin do protótipo anterior foram retirados do branch principal. O histórico Git permanece disponível, mas aquele protótipo não é a implementação oficial.
 
-## Próximas etapas
+## Arquitetura desejada
 
-1. Validar o build e instalar o APK em Android real.
-2. Melhorar edição: realce léxico Nyson, abas, busca e recuperação de rascunhos.
-3. Definir e implementar runtime/compilador Nyson ARM64.
-4. Conectar os intrinsics do host e migrar a lógica do Studio para Nyson.
-5. Adicionar console e execução somente quando o runtime real estiver integrado.
+```
+apps/studio/*.nys
+    interface + editor + projetos + eventos
+                 |
+          Nyson bytecode
+                 |
+        Nyson runtime ARM64
+                 |
+      intrinsics de plataforma
+          /             \
+      Android          Termux
+```
 
-O código-fonte conceitual do produto permanece em studio.nys e platform.nys.
+A camada de plataforma só fornece primitivas como desenho de views, teclado, ciclo de vida e acesso autorizado a arquivos. A composição da tela e as decisões de interação continuam em Nyson.
+
+## Ordem de reconstrução
+
+1. Fechar a gramática 0.3: módulos, imports, records, procedures e intrinsics.
+2. Completar AST, diagnósticos e testes do parser.
+3. Implementar verificação de tipos e efeitos.
+4. Implementar bytecode 0.3 e runtime de worlds, state e events.
+5. Implementar biblioteca de UI declarativa e despacho de eventos.
+6. Implementar host mínimo Android ARM64 e intrinsics de arquivos/teclado/lifecycle.
+7. Executar `studio.nys` no runtime Nyson dentro do Android.
+8. Gerar APK e validar instalação, edição e salvamento em aparelho real.
+9. Reutilizar o mesmo núcleo Nyson no Termux.
+
+## Critério de conclusão
+
+O Studio só será considerado nativo quando a interface e o comportamento forem carregados de arquivos `.nys` pelo runtime Nyson. Um APK que apenas contém um editor feito em outra linguagem não atende ao requisito.
