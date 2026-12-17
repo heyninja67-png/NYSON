@@ -1,4 +1,4 @@
-use compiler.v3_modules as modules
+use compiler.v3_pipeline as pipeline
 use std.core as core
 
 let sources = [
@@ -7,7 +7,7 @@ let sources = [
     {source: "module studio.platform; flow ready { yield true }"}
 ]
 
-let graph = modules.resolve(sources, "app.main")
+let graph = pipeline.resolve_modules(sources, "app.main")
 core.assert_equal(graph.entry, "app.main", "Keeps entry module")
 core.assert_equal(graph.order.length, 3, "Resolves transitive module dependencies")
 core.assert_equal(graph.order[0], "studio.platform", "Orders deepest dependency first")
