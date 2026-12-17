@@ -50,7 +50,14 @@ world NysonStudioApplication {
 
     listen ApplicationResumed {
         resumed = true
-        when started { platform.ui_render_tree(view.NysonStudioViewTree.root) }
+        when started {
+            platform.ui_render_tree(view.NysonStudioViewTree.root)
+            platform.ui_set_binding("status", status)
+            platform.ui_set_binding("projectName", projectName)
+            platform.ui_set_binding("projectFiles", projectFiles)
+            platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("dirty", dirty)
+        }
     }
 
     listen ApplicationPaused {
@@ -138,10 +145,13 @@ world NysonStudioApplication {
             emit EditorContentChanged(action.value)
         } otherwise when action.action == "view.console" {
             consoleVisible = not consoleVisible
+            platform.ui_set_visibility("bottom-console", consoleVisible)
         } otherwise when action.action == "app.settings" {
             settingsVisible = not settingsVisible
+            platform.ui_set_visibility("settings-modal", settingsVisible)
         } otherwise when action.action == "editor.find" {
             searchVisible = true
+            platform.ui_set_visibility("search-panel", true)
         } otherwise when action.action == "command.palette" {
             commandPaletteVisible = true
             commandQuery = ""
@@ -176,6 +186,7 @@ world NysonStudioApplication {
             searchVisible = true
         } otherwise when action.id == "compiler.check" or action.id == "compiler.run" or action.id == "compiler.build" {
             status = "Compilador Nyson 0.3 ainda não está integrado ao runtime"
+            platform.ui_set_binding("status", status)
         }
     }
 }
