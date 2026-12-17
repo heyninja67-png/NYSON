@@ -1,39 +1,31 @@
 <p align="center">
-  <img src="assets/nyson-logo.png" alt="Nyson logo" width="320">
+  <img src="assets/nyson-logo.jpg" alt="Nyson logo" width="360">
 </p>
 
-<h1 align="center">Nyson</h1>
-<p align="center"><strong>Uma linguagem. Muitas possibilidades.</strong><br>Experimental, bilíngue e de propósito geral.</p>
+<h1 align="center">NYSON</h1>
+<p align="center"><strong>Uma linguagem. Um jeito simples de criar qualquer coisa.</strong></p>
+<p align="center">Código-fonte da linguagem escrito em Nyson (.nys).</p>
 
-![Version](https://img.shields.io/badge/version-0.1.0-orange)
-![Status](https://img.shields.io/badge/status-experimental-yellow)
-![Language](https://img.shields.io/badge/language-Português%20%2B%20English-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-self--hosted%20development-orange)
+![Source](https://img.shields.io/badge/source-Nyson%20(.nys)-blue)
+![Language](https://img.shields.io/badge/syntax-Português%20%2B%20English-purple)
 
-Nyson está sendo construída para combinar uma sintaxe acessível com espaço para projetos profissionais. A mesma linguagem deverá atender scripts, automações, bots, sites, APIs, aplicativos, jogos e ferramentas de sistema por meio de um núcleo pequeno e módulos oficiais.
+Nyson é uma linguagem de propósito geral em desenvolvimento. A meta é oferecer uma sintaxe fácil para iniciantes e recursos profissionais para criar automações, bots, APIs, sites, aplicativos, jogos e ferramentas de sistema.
 
-> **Estado atual, sem promessas falsas:** a versão 0.1.0 é um interpretador experimental. Bots de Discord, sites, aplicativos, jogos, rede, gerenciador de pacotes e compilação nativa ainda não estão implementados.
+## Uma correção importante
 
-## Comece
+O primeiro protótipo foi escrito em Python. Ele **não era uma implementação independente da Nyson** e não representa a arquitetura definitiva. A linha de desenvolvimento agora é self-hosted: compilador, biblioteca padrão, ferramentas e testes serão escritos em arquivos `.nys`.
 
-Requisito atual: Python 3.10 ou superior. Python hospeda o runtime desta primeira versão; não é necessário conhecer Python para escrever código Nyson.
+Uma linguagem não consegue iniciar seu primeiro compilador sem um bootstrap executável. Por isso, o plano usa somente um pequeno runtime nativo pré-compilado como etapa inicial; ele não será uma linguagem usada para escrever projetos Nyson. O compilador e o ecossistema serão código Nyson, e a própria Nyson passará a compilar seu compilador (self-hosting). Detalhes em [BOOTSTRAP.md](docs/BOOTSTRAP.md).
 
-```bash
-python -m nyson examples/hello.nys
-python -m nyson check examples/hello.nys
-python -m nyson repl
-```
+**Estado atual:** a árvore de código Python anterior está sendo retirada. O compilador self-hosted e o runtime nativo ainda estão em desenvolvimento; os arquivos `.nys` desta etapa são a nova base de implementação, não uma versão 1.0 executável.
 
-Instale o comando no ambiente Python atual:
-
-```bash
-python -m pip install .
-nyson examples/hello.nys
-```
-
-## Primeiro programa
+## Como queremos que Nyson seja
 
 ```nyson
+// Português e inglês funcionam juntos.
+app "MeuProjeto"
+
 let nome = "Nyson"
 
 fn saudacao(pessoa) {
@@ -41,48 +33,44 @@ fn saudacao(pessoa) {
 }
 
 say saudacao(nome)
-mostrar "A mesma linguagem também aceita português."
 ```
 
-## Implementado em 0.1.0
+## Áreas planejadas
 
-- Lexer, parser e interpretador próprios.
-- Variáveis, constantes, funções e retornos.
-- Números, textos, booleanos, null, arrays e objetos.
-- Condições e repetições.
-- Operadores matemáticos, comparações e lógicos.
-- CLI para executar, verificar sintaxe e abrir REPL.
-- Palavras-chave em português e inglês.
+- `nyson.web`: sites, APIs e serviços HTTP.
+- `nyson.discord`: bots, comandos, eventos e interações.
+- `nyson.apps`: interfaces desktop e Android.
+- `nyson.games`: jogos 2D/3D.
+- `nyson.data`: arquivos, JSON e bancos de dados.
+- `nyson.system`: automação e ferramentas de sistema.
 
-## Roadmap
+Esses módulos são objetivos do projeto; não anunciam funcionalidades prontas.
 
-| Área | Estado |
-|---|---|
-| Núcleo e interpretador | Protótipo |
-| Imports e módulos | Planejado |
-| Gerenciador de pacotes | Planejado |
-| Bots (Discord e outros) | Planejado |
-| Web (sites e APIs) | Planejado |
-| Apps (desktop e Android) | Planejado |
-| Games (2D/3D) | Planejado |
-| Runtime independente | Planejado |
-| Nyson Studio | Planejado |
-| Compilação nativa | Pesquisa futura |
+## Estrutura
 
-## Documentação
+- `src/compiler/*.nys`: lexer, parser, gerador de bytecode e driver do compilador.
+- `src/stdlib/*.nys`: biblioteca padrão escrita em Nyson.
+- `tests/*.nys`: testes da linguagem escritos em Nyson.
+- `examples/*.nys`: programas de exemplo.
+- `docs/`: especificação, arquitetura, bootstrap e manual.
+
+## Documentos
 
 - [Manual em português](MANUAL.md)
-- [Manual em inglês](MANUAL_EN.md)
-- [Especificação da linguagem](docs/SPEC-0.1.md)
+- [English manual](MANUAL_EN.md)
+- [Especificação da linguagem](docs/SPEC-0.2.md)
+- [Plano de bootstrap e self-hosting](docs/BOOTSTRAP.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
-- [Ecossistema planejado](docs/ECOSYSTEM.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Como contribuir](CONTRIBUTING.md)
+- [Ecossistema](docs/ECOSYSTEM.md)
+- [Contribuição](CONTRIBUTING.md)
 
-## Testes
+## Princípios
 
-```bash
-python -m unittest discover -s tests -v
-```
+1. O código de aplicação é Nyson, não Python, JavaScript ou Lua.
+2. Português e inglês são aceitos sem criar duas linguagens diferentes.
+3. Recursos complexos ficam em módulos simples e consistentes.
+4. O runtime não executa código arbitrário de outras linguagens como atalho.
+5. O que estiver planejado será marcado como planejado até estar implementado e testado.
 
 Licença MIT. Consulte [LICENSE](LICENSE).
