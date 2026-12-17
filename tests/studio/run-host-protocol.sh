@@ -9,6 +9,22 @@ printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\n
 cat build/studio-host-protocol.log
 grep -q '^NODE' build/studio-host-protocol.log
 grep -q '^LAYOUT' build/studio-host-protocol.log
+grep -Fq grep -q '^READY$' build/studio-host-protocol.log
+grep -q 'PICK_DIRECTORY' build/studio-host-protocol.log
+grep -q 'FS_LIST' build/studio-host-protocol.log
+grep -q 'main.nys' build/studio-host-protocol.log
+grep -q 'FS_READ' build/studio-host-protocol.log
+grep -q 'FS_WRITE' build/studio-host-protocol.log
+grep -q 'untitled.nys' build/studio-host-protocol.log
+grep -q 'Arquivo salvo' build/studio-host-protocol.log
+
+grep -q '^HIGHLIGHT_BEGIN$' build/studio-host-protocol.log
+grep -q '^HIGHLIGHT_END$' build/studio-host-protocol.log
+
+grep -Fq $'HIGHLIGHT\t1\t5\t11\tstring' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t1\t14\t6\tcomment' build/studio-host-protocol.log
+grep -Fq $'HIGHLIGHT\t2\t23\t2\tnumber' build/studio-host-protocol.log
+LAYOUT\tnyson-studio\t0\t0\t1280\t720' build/studio-host-protocol.log
 grep -q '^READY$' build/studio-host-protocol.log
 grep -q 'PICK_DIRECTORY' build/studio-host-protocol.log
 grep -q 'FS_LIST' build/studio-host-protocol.log
