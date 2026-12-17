@@ -47,9 +47,9 @@ static int copy_asset_manifest(AAssetManager*m,const char*manifest,const char*ro
     if(!a){LOGE("Asset manifest not found: %s",manifest);return -1;}
     char line[1024];size_t used=0;int copied=0;char c;
     while(AAsset_read(a,&c,1)>0){
-        if(c=='\\n'||used+1>=sizeof(line)){
+        if(c=='\n'||used+1>=sizeof(line)){
             line[used]=0;
-            while(used>0&&(line[used-1]=='\\r'||line[used-1]==' '))line[--used]=0;
+            while(used>0&&(line[used-1]=='\r'||line[used-1]==' '))line[--used]=0;
             if(used){
                 char dest[2048];snprintf(dest,sizeof(dest),"%s/%s",root,line);
                 if(copy_asset_file(m,line,dest)==0)copied++;
