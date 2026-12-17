@@ -24,7 +24,6 @@ fn node_field(node, name, fallback) {
 }
 
 fn numeric(candidate, fallback) {
-    if candidate == none { return fallback }
     return candidate
 }
 
