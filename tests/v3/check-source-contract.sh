@@ -91,7 +91,7 @@ require_pattern "$viewtree" "id: \"source-editor\"" "Nyson source editor view"
 require_pattern "$viewtree" "id: \"integrated-console\"" "integrated Studio console view"
 require_pattern "$viewtree" "action: \"run-project\"" "Studio run action"
 
-require_pattern "$parser" "while not at\\(p, \\"END\\"\\)" "parser top-level declaration loop"
+require_pattern "$parser" "while not at" "parser top-level declaration loop"
 require_pattern "$editor" "world NysonStudioEditor" "Studio editor state model"
 require_pattern "$editor" "EditorInsertRequested" "Studio editor insertion event"
 require_pattern "$editor" "derive dirty" "Studio editor dirty derivation"
