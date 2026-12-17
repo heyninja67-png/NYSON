@@ -184,6 +184,15 @@ fn parse_expression(parser, minimum) {
         }
         native.raise_error("Destino inválido para atribuição")
     }
+    if minimum == 0 and collections.contains(["+=", "-=", "*=", "/="], current(parser).kind) {
+        operator = current(parser).kind
+        take(parser)
+        right = parse_expression(parser, 0)
+        if left.kind != "NAME" {
+            native.raise_error("Atribuição composta exige variável local")
+        }
+        return {kind: "ASSIGN", children: [left, {kind: "BINARY", operator: text.slice(operator, 0, 1), children: [left, right]}]}
+    }
     return left
 }
 
