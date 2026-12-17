@@ -1,19 +1,5 @@
 module nyson.studio.editor
 
-fn text_length(value) {
-    return len(value)
-}
-
-fn text_slice(value, start, finish) {
-    var result = ""
-    var index = start
-    while index < finish and index < len(value) {
-        result = result + value[index]
-        index += 1
-    }
-    return result
-}
-
 // Nyson Studio editor model.
 // Buffer, tabs, cursor, selection, dirty state and editing commands belong to Nyson.
 
