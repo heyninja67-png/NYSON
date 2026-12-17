@@ -21,4 +21,9 @@ let duplicate_report = semantics.analyze(duplicate_program)
 core.assert_equal(duplicate_report.valid, false, "Rejects duplicate local declarations")
 core.assert_equal(duplicate_report.errors.length, 1, "Reports duplicate local declaration")
 
+let type_program = {kind: "PROGRAM", children: [{kind: "FLOW", children: [{kind: "HEADER", tokens: []}, {kind: "BODY", statements: [{expression: {kind: "BINARY", operator: "+", children: [{kind: "STRING", value: "text", children: []}, {kind: "NUMBER", value: 1, children: []}]}, condition: null, children: []}]}]}]}
+let type_report = semantics.analyze(type_program)
+core.assert_equal(type_report.valid, false, "Rejects incompatible arithmetic types")
+core.assert_equal(type_report.errors.length, 1, "Reports arithmetic type error")
+
 say "Nyson 0.3 semantics: OK"
