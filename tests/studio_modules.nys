@@ -23,5 +23,8 @@ core.assert_equal(graph.order.length, 3, "Loads Studio entry and direct dependen
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform module first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves view tree module second")
 core.assert_equal(graph.order[2], "nyson.studio.app", "Resolves Studio entry last")
+core.assert_equal(graph.programs.length, 3, "Returns parsed programs in dependency order")
+core.assert_equal(graph.programs[0].children[0].name, "nyson.studio.platform", "Returns platform AST first")
+core.assert_equal(graph.programs[2].children[0].name, "nyson.studio.app", "Returns app AST last")
 
 say "Nyson Studio source module graph: OK"
