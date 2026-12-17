@@ -64,10 +64,8 @@ fn drain_platform_effects(studio) {
     var effect = null
     while worlds.pending_effect_count(studio) > 0 {
         effect = worlds.take_effect(studio)
-        if effect.name == "ui_render_tree" {
-            emit_tree_node(effect.args[0], "")
-        } else if effect.name == "ui_render_layout" {
-            emit_layout_node(effect.args[0])
+        if effect.name == "ui_render_tree" or effect.name == "ui_render_layout" {
+            // Nyson emits the resolved drawing frame after state transitions.
         } else if effect.name == "ui_set_binding" {
             if effect.args[0] == "projectFiles" {
                 io.write_line("FILES_BEGIN")
@@ -274,6 +272,96 @@ fn emit_editor_view(studio) {
     io.write_line("EDITOR_END")
 }
 
+
+fn layout_value(layouts, id, part) {
+    var offset = 0
+    while offset < collections.length(layouts) {
+        if layouts[offset] == id { return layouts[offset + part] }
+        offset += 5
+    }
+    return 0
+}
+
+fn emit_draw_rect(x, y, width, height, color) {
+    if width > 0 and height > 0 {
+        io.write_line("DRAW_RECT\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + text.to_string(width) + "\t" + text.to_string(height) + "\t" + color)
+    }
+}
+
+fn emit_draw_text(x, y, scale, value) {
+    if text.to_string(value) != "" {
+        io.write_line("DRAW_TEXT\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + text.to_string(scale) + "\t" + json_quote(value))
+    }
+}
+
+fn emit_draw_node(node, studio, layouts) {
+    let id = text.to_string(object_field(node, "id", ""))
+    let kind = text.to_string(object_field(node, "type", ""))
+    let visible_when = text.to_string(object_field(node, "visibleWhen", ""))
+    let visible = true
+    if visible_when != "" {
+        visible = worlds.get_state(studio, visible_when)
+    }
+    if not visible { return }
+
+    let x = layout_value(layouts, id, 1)
+    let y = layout_value(layouts, id, 2)
+    let width = layout_value(layouts, id, 3)
+    let height = layout_value(layouts, id, 4)
+    let background = text.to_string(object_field(node, "background", ""))
+    let color = background
+    let label = object_field(node, "text", "")
+    let binding = text.to_string(object_field(node, "textBinding", ""))
+    let placeholder = object_field(node, "placeholder", "")
+
+    if color != "" {
+        emit_draw_rect(x, y, width, height, color)
+    } else if kind == "window" {
+        emit_draw_rect(x, y, width, height, "#090D16")
+    } else if kind == "button" {
+        emit_draw_rect(x + 2, y + 2, width - 4, height - 4, "#19263B")
+    } else if kind == "editor" {
+        emit_draw_rect(x, y, width, height, "#060A12")
+    } else if kind == "console" or kind == "list" {
+        emit_draw_rect(x, y, width, height, "#101725")
+    }
+
+    if binding != "" {
+        label = worlds.get_state(studio, binding)
+    }
+    if kind == "console" {
+        label = worlds.get_state(studio, "consoleOutput")
+    }
+    if kind == "editor" and text.to_string(worlds.get_state(studio, "editorBuffer")) == "" {
+        label = placeholder
+    }
+    if kind == "text" or kind == "button" or kind == "console" {
+        emit_draw_text(x + 8, y + 8, 1, label)
+    } else if kind == "editor" and text.to_string(worlds.get_state(studio, "editorBuffer")) == "" {
+        emit_draw_text(x + 12, y + 14, 1, label)
+    } else if kind == "list" {
+        let files = worlds.get_state(studio, "projectFiles")
+        var row = 0
+        for each file in files {
+            emit_draw_text(x + 8, y + 8 + row * 20, 1, object_field(file, "name", ""))
+            row += 1
+        }
+    }
+
+    let children = object_field(node, "children", [])
+    for each child in children {
+        emit_draw_node(child, studio, layouts)
+    }
+}
+
+fn emit_draw_frame(studio) {
+    let root = worlds.get_state(studio, "viewRoot")
+    let layouts = worlds.get_state(studio, "viewLayout")
+    io.write_line("FRAME_BEGIN")
+    emit_draw_node(root, studio, layouts)
+    io.write_line("FRAME_END")
+}
+
 fn split_host_message(line) {
     let first_tab = -1
     let second_tab = -1
@@ -324,6 +412,7 @@ let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplic
 worlds.dispatch_event(studio, "ApplicationStarted", {})
 worlds.execute_next(studio)
 drain_platform_effects(studio)
+emit_draw_frame(studio)
 emit_editor_view(studio)
 io.write_line("READY")
 
@@ -346,6 +435,7 @@ while running {
                 worlds.execute_next(studio)
                 drain_platform_effects(studio)
             }
+            emit_draw_frame(studio)
             emit_editor_view(studio)
             emit_editor_highlights(text.to_string(worlds.get_state(studio, "editorBuffer")))
         }
