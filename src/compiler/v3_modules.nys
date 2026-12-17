@@ -50,7 +50,7 @@ fn resolve(sources, entry) {
         if native.map_has(module_map, name) {
             native.raise_error("Módulo Nyson duplicado: " + name)
         }
-        module_map[name] = program
+        collections.set(module_map, name, program)
         module_count += 1
     }
 
