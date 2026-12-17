@@ -230,7 +230,7 @@ fn evaluate_runtime_expression(expression, instance, locals) {
                 for each argument in expression.arguments {
                     collections.push(arguments, evaluate_runtime_expression(argument, instance, locals))
                 }
-                collections.push(instance.effects, {module: callee.children[0].value, name: callee.name, arguments: arguments})
+                collections.push(instance.effects, {namespace: callee.children[0].value, name: callee.name, args: arguments})
                 return null
             }
         }
