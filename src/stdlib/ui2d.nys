@@ -1,76 +1,52 @@
 // Nyson 2D UI and graphics vocabulary.
-// Declarative data types for a future Nyson-owned renderer.
-// Android must expose only a surface and low-level input/presentation intrinsics.
+// Stage 0-compatible map constructors for a future Nyson-owned renderer.
+// Android exposes only the surface and low-level input/presentation intrinsics.
 
 module std.ui2d
 
-record Point2D {
-    x: Number
-    y: Number
+fn point(x, y) {
+    return {x: x, y: y}
 }
 
-record Size2D {
-    width: Number
-    height: Number
+fn size(width, height) {
+    return {width: width, height: height}
 }
 
-record Rect2D {
-    x: Number
-    y: Number
-    width: Number
-    height: Number
+fn rect(x, y, width, height) {
+    return {x: x, y: y, width: width, height: height}
 }
 
-record Color {
-    red: Number
-    green: Number
-    blue: Number
-    alpha: Number
+fn color(red, green, blue, alpha) {
+    return {red: red, green: green, blue: blue, alpha: alpha}
 }
 
-record GradientStop {
-    offset: Number
-    color: Color
+fn shadow(color_value, offset_x, offset_y, blur, spread) {
+    return {
+        color: color_value,
+        offset: point(offset_x, offset_y),
+        blur: blur,
+        spread: spread
+    }
 }
 
-record Shadow2D {
-    color: Color
-    offset: Point2D
-    blur: Number
-    spread: Number
+fn paint(fill, stroke, stroke_width, corner_radius, opacity) {
+    return {
+        fill: fill,
+        stroke: stroke,
+        strokeWidth: stroke_width,
+        cornerRadius: corner_radius,
+        opacity: opacity
+    }
 }
 
-record Paint2D {
-    fill: Color
-    stroke: Color
-    strokeWidth: Number
-    cornerRadius: Number
-    opacity: Number
+fn draw_command(kind, bounds, style, text) {
+    return {kind: kind, bounds: bounds, paint: style, text: text}
 }
 
-record DrawCommand2D {
-    kind: Text
-    bounds: Rect2D
-    paint: Paint2D
-    text: Text
+fn effect(kind, amount, radius, color_value) {
+    return {kind: kind, amount: amount, radius: radius, color: color_value}
 }
 
-record Effect2D {
-    kind: Text
-    amount: Number
-    radius: Number
-    color: Color
-}
-
-record ComponentStyle {
-    background: Color
-    foreground: Color
-    border: Color
-    radius: Number
-    padding: Number
-    shadow: Shadow2D
-}
-
-proc inside_rect(rect: Rect2D, point: Point2D) -> Bool {
-    return point.x >= rect.x and point.y >= rect.y and point.x < rect.x + rect.width and point.y < rect.y + rect.height
+fn inside_rect(bounds, position) {
+    return position.x >= bounds.x and position.y >= bounds.y and position.x < bounds.x + bounds.width and position.y < bounds.y + bounds.height
 }
