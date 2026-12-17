@@ -212,31 +212,4 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
  }
  return 0;
 }
- if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_KEY&&AKeyEvent_getAction(e)==AKEY_EVENT_ACTION_DOWN){
-  int k=AKeyEvent_getKeyCode(e),meta=AKeyEvent_getMetaState(e),cp=key_unicode(h,e);
-  const char*key="OTHER";char raw[8]={0},escaped[32],payload[256];
-  if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Z)key="UNDO";
-  else if((meta&AMETA_CTRL_ON)&&k==AKEYCODE_Y)key="REDO";
-  else if(k==AKEYCODE_DEL)key="BACKSPACE";
-  else if(k==AKEYCODE_FORWARD_DEL)key="DELETE";
-  else if(k==AKEYCODE_DPAD_LEFT)key="LEFT";
-  else if(k==AKEYCODE_DPAD_RIGHT)key="RIGHT";
-  else if(k==AKEYCODE_MOVE_HOME)key="HOME";
-  else if(k==AKEYCODE_MOVE_END)key="END";
-  else if(k==AKEYCODE_ENTER){key="TEXT";safe_copy(raw,sizeof(raw),"\n");}
-  else if(k==AKEYCODE_TAB){key="TEXT";safe_copy(raw,sizeof(raw),"    ");}
-  else if(cp>0){
-    key="TEXT";
-    if(cp<0x80){raw[0]=(char)cp;}
-    else if(cp<0x800){raw[0]=(char)(0xC0|(cp>>6));raw[1]=(char)(0x80|(cp&0x3F));}
-    else if(cp<0x10000){raw[0]=(char)(0xE0|(cp>>12));raw[1]=(char)(0x80|((cp>>6)&0x3F));raw[2]=(char)(0x80|(cp&0x3F));}
-    else{raw[0]=(char)(0xF0|(cp>>18));raw[1]=(char)(0x80|((cp>>12)&0x3F));raw[2]=(char)(0x80|((cp>>6)&0x3F));raw[3]=(char)(0x80|(cp&0x3F));}
-  }else return 0;
-  json_escape(raw,escaped,sizeof(escaped));
-  snprintf(payload,sizeof(payload),"{\"key\":\"%s\",\"text\":\"%s\",\"shift\":%s,\"ctrl\":%s}",key,escaped,(meta&AMETA_SHIFT_ON)?"true":"false",(meta&AMETA_CTRL_ON)?"true":"false");
-  send_event(h,"EditorKeyPressed",payload);
-  return 1;
- }
- return 0;
-}
 void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);}if(h.runner_pid>0){int s;if(waitpid(h.runner_pid,&s,WNOHANG)==0){kill(h.runner_pid,SIGTERM);waitpid(h.runner_pid,&s,0);}}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
