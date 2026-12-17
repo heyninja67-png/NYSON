@@ -2,6 +2,6 @@ use compiler.compiler as compiler
 use std.core as core
 
 let program = compiler.compile("say 1 + 2")
-core.assert_equal(program.format, "NYC", "Formato de bytecode")
+core.assert_equal(program.magic, "NYSC", "Magic do bytecode NYSC")
 core.assert_equal(program.code[0].op, "CONST", "Primeira instrução carrega constante")
 say "compiler: OK"
