@@ -141,6 +141,9 @@ fn parse_expression(parser, minimum) {
     let arguments = []
     let property = null
     let index = null
+    let record_fields = []
+    let field_name = null
+    let field_value = null
     while scanning {
         if accept(parser, "(") {
             arguments = []
@@ -164,6 +167,24 @@ fn parse_expression(parser, minimum) {
             index = parse_expression(parser, 0)
             require(parser, "]", "Esperado ']' após índice")
             left = {kind: "INDEX", children: [left, index]}
+        } else if accept(parser, "{") {
+            record_fields = []
+            if current(parser).kind != "}" {
+                field_name = require(parser, "IDENTIFIER", "Esperado nome do campo no record").value
+                require(parser, ":", "Esperado ':' após campo do record")
+                field_value = parse_expression(parser, 0)
+                collections.push(record_fields, {key: field_name, value: field_value})
+                while accept(parser, ",") {
+                    if current(parser).kind != "}" {
+                        field_name = require(parser, "IDENTIFIER", "Esperado nome do campo no record").value
+                        require(parser, ":", "Esperado ':' após campo do record")
+                        field_value = parse_expression(parser, 0)
+                        collections.push(record_fields, {key: field_name, value: field_value})
+                    }
+                }
+            }
+            require(parser, "}", "Esperado '}' após campos do record")
+            left = {kind: "RECORD_INIT", constructor: left, fields: record_fields, children: [left]}
         } else {
             operator = current(parser).kind
             level = expression_precedence(operator)
