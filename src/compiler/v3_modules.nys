@@ -50,6 +50,7 @@ fn resolve(sources, entry) {
     for each source in sources {
         program = parser.parse(lexer.tokenize(source.source))
         name = declared_module(program)
+        if native.map_has(source, "label") { say "Module source " + source.label + " => " + name }
         if collections.index_of(module_names, name) >= 0 {
             native.raise_error("Módulo Nyson duplicado: " + name)
         }
