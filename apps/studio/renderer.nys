@@ -16,8 +16,8 @@ fn field(node, name, fallback) {
     return fallback
 }
 
-fn numeric(value, fallback) {
-    return value
+fn numeric(candidate, fallback) {
+    return candidate
 }
 
 fn node_id(node) {
