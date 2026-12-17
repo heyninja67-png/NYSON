@@ -1,0 +1,22 @@
+module std.io
+
+fn read_text(path) {
+    return native.file_read_text(path)
+}
+
+fn write_bytes(path, bytes) {
+    native.file_write_bytes(path, bytes)
+}
+
+fn write_line(value) {
+    native.console_write(text.to_string(value) + "\n")
+}
+
+fn write(value) {
+    native.console_write(text.to_string(value))
+}
+
+fn read_line(prompt) {
+    native.console_write(prompt)
+    return native.console_read_line()
+}
