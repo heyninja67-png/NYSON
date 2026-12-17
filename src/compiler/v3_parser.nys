@@ -250,6 +250,9 @@ fn parse_statement_expression(kind, segment) {
 }
 
 fn parse_statement_condition(kind, segment) {
+    if kind == "OTHERWISE" and collections.length(segment) > 1 and segment[1].kind == "WHEN" {
+        return expression_from_tokens(statement_expression_tokens(segment, 2, true))
+    }
     if collections.contains(["WHEN", "IF", "WHILE", "OTHERWISE"], kind) {
         return expression_from_tokens(statement_expression_tokens(segment, 1, true))
     }
