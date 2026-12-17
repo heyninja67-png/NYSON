@@ -209,13 +209,15 @@ fn parse_prefix(parser) {
     if token.kind == "{" {
         let pairs = []
         let more = not check(parser, "}")
+        let key = null
+        let value = null
         while more {
-            let key = advance(parser)
+            key = advance(parser)
             if key.kind != "IDENTIFIER" and key.kind != "STRING" {
                 native.raise_error("Chave inválida em objeto na linha " + text.to_string(key.line))
             }
             expect(parser, ":", "Esperado ':' depois da chave")
-            let value = parse_expression(parser, 0)
+            value = parse_expression(parser, 0)
             collections.push(pairs, {key: key.value, value: value})
             more = match(parser, [","])
         }
@@ -229,11 +231,18 @@ fn parse_prefix(parser) {
 fn parse_expression(parser, minimum) {
     let left = parse_prefix(parser)
     let scanning = true
+    let operator = ""
+    let level = 0
+    let right = null
+    let arguments = []
+    let children = []
+    let property = ""
+    let index = null
 
     while scanning {
         if check(parser, "(") {
             advance(parser)
-            let arguments = []
+            arguments = []
             if not check(parser, ")") {
                 collections.push(arguments, parse_expression(parser, 0))
                 while match(parser, [","]) {
@@ -241,35 +250,35 @@ fn parse_expression(parser, minimum) {
                 }
             }
             expect(parser, ")", "Esperado ')' depois dos argumentos")
-            let children = [left]
+            children = [left]
             for each argument in arguments {
                 collections.push(children, argument)
             }
             left = node("CALL", null, children)
         } else if check(parser, ".") {
             advance(parser)
-            let property = expect(parser, "IDENTIFIER", "Esperado nome da propriedade").value
+            property = expect(parser, "IDENTIFIER", "Esperado nome da propriedade").value
             left = node("GET", property, [left])
         } else if check(parser, "[") {
             advance(parser)
-            let index = parse_expression(parser, 0)
+            index = parse_expression(parser, 0)
             expect(parser, "]", "Esperado ']' depois do índice")
             left = node("INDEX", null, [left, index])
         } else {
-            let operator = peek(parser).kind
-            let level = precedence(operator)
+            operator = peek(parser).kind
+            level = precedence(operator)
             if level < minimum {
                 scanning = false
             } else {
                 advance(parser)
-                let right = parse_expression(parser, level + 1)
+                right = parse_expression(parser, level + 1)
                 left = node("BINARY", operator, [left, right])
             }
         }
     }
 
     if minimum == 0 and (check(parser, "=") or check(parser, "+=") or check(parser, "-=")) {
-        let operator = advance(parser).kind
+        operator = advance(parser).kind
         let value = parse_expression(parser, 0)
         if operator != "=" { value = node("BINARY", text.slice(operator, 0, 1), [left, value]) }
         if left.kind == "NAME" { return node("ASSIGN", left.value, [value]) }
