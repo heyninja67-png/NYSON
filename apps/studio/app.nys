@@ -362,7 +362,7 @@ world NysonStudioApplication {
     // Hit testing and control routing are performed in Nyson. The Android
     // host forwards only the raw pointer coordinates.
     listen PointerPressed as pointer {
-        var target = renderer.hit_test(viewLayout, pointer.x, pointer.y)
+        var target = renderer.hit_test_visible(view.NysonStudioViewTree.root, viewLayout, pointer.x, pointer.y, commandPaletteVisible, settingsVisible, searchVisible)
         when target == "source-editor" {
             var row = pointer.y - editorRect[1] - 12
             var column = pointer.x - editorRect[0] - 12
