@@ -5,7 +5,6 @@ use compiler.v3_parser as parser
 use std.core as core
 use std.collections as collections
 use nyson.runtime.v3_worlds as worlds
-use nyson.runtime.v3_ui as ui_runtime
 
 // All thirteen Studio sources must parse. The experimental highlighter is
 // parsed independently until its v3 frontend dependency is parser-compatible.
@@ -31,12 +30,13 @@ let sources = [
     {label: "apps/studio/workspace.nys", source: io.read_text("apps/studio/workspace.nys")},
     {label: "apps/studio/termux.nys", source: io.read_text("apps/studio/termux.nys")},
     {label: "src/stdlib/collections.nys", source: io.read_text("src/stdlib/collections.nys")},
-    {label: "src/runtime/v3_ui.nys", source: io.read_text("src/runtime/v3_ui.nys")}
+    {label: "src/runtime/v3_worlds.nys", source: io.read_text("src/runtime/v3_worlds.nys")},
+    {label: "src/stdlib/text.nys", source: io.read_text("src/stdlib/text.nys")}
 ]
 
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-core.assert_equal(graph.order.length, 14, "Resolves all linked Studio modules")
-core.assert_equal(graph.programs.length, 14, "Returns all linked Studio dependency ASTs")
+core.assert_equal(graph.order.length, 15, "Resolves all linked Studio modules")
+core.assert_equal(graph.programs.length, 15, "Returns all linked Studio dependency ASTs")
 core.assert_equal(graph.order[0], "nyson.studio.platform", "Resolves platform dependency first")
 core.assert_equal(graph.order[1], "nyson.studio.view_tree", "Resolves declarative view tree second")
 core.assert_equal(graph.order[graph.order.length - 1], "nyson.studio.app", "Resolves Studio entry after dependencies")
@@ -44,7 +44,8 @@ core.assert_equal(collections.contains(graph.order, "nyson.studio.commands"), tr
 core.assert_equal(collections.contains(graph.order, "nyson.studio.editor"), true, "Links Studio editor model")
 core.assert_equal(collections.contains(graph.order, "nyson.studio.workspace"), true, "Links Studio workspace model")
 core.assert_equal(collections.contains(graph.order, "std.collections"), true, "Links the Nyson collections standard library")
-core.assert_equal(collections.contains(graph.order, "nyson.runtime.v3_ui"), true, "Links the Nyson UI render runtime")
+core.assert_equal(collections.contains(graph.order, "nyson.runtime.v3_worlds"), true, "Links the Nyson state and UI runtime")
+core.assert_equal(collections.contains(graph.order, "std.text"), true, "Links the Nyson text standard library")
 
 let app_program = graph.programs[graph.programs.length - 1]
 let studio_instance = worlds.create_instance(app_program, "NysonStudioApplication")
@@ -61,7 +62,7 @@ core.assert_equal(view_instance.values[0].name, "root", "Loads actual Studio vie
 core.assert_equal(view_instance.values[0].value.kind, "OBJECT", "Builds declarative UI tree object")
 core.assert_equal(view_instance.values[0].value.fields[0].name, "type", "Keeps root view type field")
 core.assert_equal(view_instance.values[0].value.fields[0].value, "window", "Initializes Studio window node")
-let render_plan = ui_runtime.build_render_plan(view_instance.values[0].value)
+let render_plan = worlds.build_ui_render_plan(view_instance.values[0].value)
 core.assert_equal(render_plan.kind, "NYSON_RENDER_PLAN", "Builds Nyson-owned render plan")
 core.assert_equal(render_plan.version, 1, "Versions the render-plan host contract")
 core.assert_equal(render_plan.nodes[0].kind, "window", "Emits native window root command")
