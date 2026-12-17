@@ -10,31 +10,14 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 
 ## Estado real em 17/12/2026
 
-- `studio.nys`: modelo principal de aplicação e eventos do Studio, em Nyson.
-- `workspace.nys`: estado do projeto, lista de arquivos, abas e filtro, em Nyson.
-- `shell.nys`: navegação, console, paleta de comandos e configurações, em Nyson.
-- `theme.nys`: identidade visual e tokens de tema, em Nyson.
-- `view_tree.nys`: árvore declarativa da tela principal (barra superior, explorador, editor, console e status), em Nyson.
-- `app.nys`: entrada da aplicação, ciclo de vida, abertura de projetos, leitura e gravação de arquivos e roteamento de comandos.
-- `editor.nys`: buffer, cursor, seleção, edição e estado de salvamento.
-- `syntax_highlighting.nys`: classificação de tokens para realce de sintaxe usando o lexer Nyson 0.3.
-- `diagnostics.nys`: lista estruturada de erros e avisos.
-- `commands.nys`: registro de comandos e despacho de ações.
-- `ui_runtime.nys`: modelo declarativo de nós e eventos de interface.
-- `platform.nys`: contrato planejado dos intrinsics Android/Termux.
-- O CI executa o parser Stage 0 sobre os 13 arquivos `.nys` do Studio e valida o grafo de 12 módulos usado por `app.nys`.
-- `boot.nys` é um inicializador headless Nyson que executa `ApplicationStarted` e drena os efeitos de plataforma; ele não substitui o host Android gráfico.
-- O runtime inicial de worlds cria estado, resolve propriedades derivadas, executa listeners, `when/otherwise`, `while`, `break`, `emit`, payloads de eventos, expressões de lista/objeto, chamadas de funções Nyson importadas e fila FIFO de efeitos de plataforma.
-- O linker de módulos constrói automaticamente os namespaces importados e exporta worlds Nyson; o CI executa `apps/studio/boot.nys` como harness headless de inicialização real.
-- A abertura de pastas, listagem, leitura e gravação de arquivos usa eventos de callback assíncronos definidos em Nyson. Os testes simulam as respostas do host e verificam o estado do editor e o salvamento confirmado.
-- As chamadas a intrinsics ainda são apenas enfileiradas; falta o host Android que as execute, devolva callbacks e desenhe a árvore nativa. O executor de listeners ainda cobre apenas um subconjunto da linguagem e não substitui o runtime 0.3 completo.
-- O artefato ARM64 atual é o executável CLI Stage 0, não um runtime Android integrado nem um APK.
-- Os módulos de workspace, shell, tema, editor, diagnósticos, comandos, ciclo de vida e árvore visual são fontes Nyson. O contrato do renderizador está definido, mas a implementação executável do runtime/UI ainda não existe.
-- O runtime reativo completo 0.3, o renderizador de UI e os intrinsics Android ainda não existem.
-- Não existe APK Nyson Studio válido neste momento.
-- O workflow de APK baseado em Kotlin foi removido do caminho oficial.
-
-Os arquivos Kotlin do protótipo anterior foram retirados do branch principal. O histórico Git permanece disponível, mas aquele protótipo não é a implementação oficial.
+- Os módulos do produto continuam escritos em Nyson: `app.nys`, `studio.nys`, `workspace.nys`, `shell.nys`, `editor.nys`, `commands.nys`, `diagnostics.nys`, `theme.nys`, `view_tree.nys`, `ui_runtime.nys` e `syntax_highlighting.nys`.
+- O CI executa o parser Stage 0 sobre os fontes Nyson, valida o grafo de módulos e testa o runtime de worlds e o fluxo de eventos do Studio.
+- `runner.nys` carrega a aplicação Nyson, emite a árvore declarativa como registros `NODE/PROP` e recebe eventos `EVENT/QUIT`. Os testes cobrem abertura de projeto, listagem, leitura, edição, salvamento e criação de arquivo.
+- `apps/studio/android` contém um host Android mínimo em Kotlin/AndroidX. Ele inicia o executável Stage 0 empacotado, desenha os nós como views nativas, encaminha ações e eventos de lifecycle para Nyson e fornece seletor de pastas, teclado e acesso SAF a arquivos. Isso é a ponte de plataforma/renderizador, não a lógica do produto.
+- O workflow `nyson-studio-apk.yml` compila os executáveis Stage 0 ARM64 e x86_64, empacota os módulos Nyson e gera o APK. A compilação Gradle do APK já passou; a instalação e o smoke test do emulador ainda precisam concluir com sucesso.
+- O Stage 0 que está dentro do APK é o bootstrap CLI C, não o runtime/VM Nyson 0.3 completo. O runtime de worlds e o executor de listeners cobrem apenas um subconjunto da linguagem.
+- O editor nativo já recebe texto e encaminha alterações para estado Nyson; o host também implementa lista de arquivos e gravação via `DocumentFile`. Realce de sintaxe, diagnósticos visuais, console funcional e execução/build de projetos ainda não estão integrados de ponta a ponta.
+- O botão de execução permanece desabilitado intencionalmente até que o compilador e o runtime 0.3 possam executar projetos de forma real. O APK não deve ser chamado de Studio 0.3 completo ou pronto para produção.
 
 ## Arquitetura desejada
 
