@@ -1,6 +1,4 @@
-// Nyson Studio command registry.
-// Every command dispatches a typed event; the UI does not fake execution feedback.
-
+// Nyson Studio command registry and dispatcher.
 record StudioCommand {
     id: Text
     title: Text
@@ -28,12 +26,13 @@ world NysonStudioCommands {
     state selectedIndex: Count = 0
     state commandNotice: Text = "Pronto"
 
-    event CommandPaletteOpened
-    event CommandPaletteClosed
+    event CommandPaletteOpened {}
+    event CommandPaletteClosed {}
     event CommandQueryChanged { value: Text }
     event CommandSelectionChanged { index: Count }
     event CommandInvoked { id: Text }
     event CommandRejected { id: Text }
+    event StudioActionRequested { id: Text }
 
     listen CommandPaletteOpened {
         paletteOpen = true
@@ -41,18 +40,14 @@ world NysonStudioCommands {
         selectedIndex = 0
     }
 
-    listen CommandPaletteClosed {
-        paletteOpen = false
-    }
+    listen CommandPaletteClosed { paletteOpen = false }
 
     listen CommandQueryChanged as changed {
         query = changed.value
         selectedIndex = 0
     }
 
-    listen CommandSelectionChanged as changed {
-        selectedIndex = changed.index
-    }
+    listen CommandSelectionChanged as changed { selectedIndex = changed.index }
 
     listen CommandInvoked as invoked {
         when invoked.id == "compiler.check" or invoked.id == "compiler.run" or invoked.id == "compiler.build" {
