@@ -26,4 +26,14 @@ let type_report = semantics.analyze(type_program)
 core.assert_equal(type_report.valid, false, "Rejects incompatible arithmetic types")
 core.assert_equal(type_report.errors.length, 1, "Reports arithmetic type error")
 
+let invalid_condition_source = "flow invalidCondition { if 42 { yield 1 } }"
+let invalid_condition = semantics.analyze(parser.parse(lexer.tokenize(invalid_condition_source)))
+core.assert_equal(invalid_condition.valid, false, "Rejects non-boolean if conditions")
+core.assert_equal(invalid_condition.errors.length, 1, "Reports conditional type mismatch")
+
+let invalid_else_program = {kind: "PROGRAM", children: [{kind: "FLOW", children: [{kind: "HEADER", tokens: []}, {kind: "BODY", statements: [{kind: "IF", expression: null, condition: {kind: "BOOLEAN", value: true, children: []}, children: [], else_children: [{expression: {kind: "UNKNOWN", children: []}, condition: null, children: [], else_children: []}]}]}]}]}
+let invalid_else_report = semantics.analyze(invalid_else_program)
+core.assert_equal(invalid_else_report.valid, false, "Analyzes expressions inside else blocks")
+core.assert_equal(invalid_else_report.errors.length, 1, "Reports invalid expressions inside else blocks")
+
 say "Nyson 0.3 semantics: OK"
