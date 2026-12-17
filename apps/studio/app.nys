@@ -40,7 +40,7 @@ world NysonStudioApplication {
 
     listen StudioActionRequested as action {
         when action.id == "project.open" {
-            emit ProjectOpenRequested
+            emit ProjectOpenRequested()
         } otherwise when action.id == "app.settings" {
             status = "Configurações ainda em implementação"
         } otherwise when action.id == "view.console" {
