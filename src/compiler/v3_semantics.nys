@@ -139,6 +139,39 @@ fn visit_statements(statements, state) {
     }
 }
 
+fn validate_world_members(world, state) {
+    if collections.length(world.children) < 2 { return }
+    let members = world.children[1].statements
+    let state_names = []
+    let event_names = []
+
+    for each member in members {
+        if member.kind == "STATE" or member.kind == "VALUE" or member.kind == "DERIVE" {
+            if collections.contains(state_names, member.name) {
+                fail(state, "Membro de estado duplicado: " + member.name)
+            } else {
+                collections.push(state_names, member.name)
+            }
+            if member.kind == "STATE" and member.expression == null {
+                fail(state, "State sem valor inicial: " + member.name)
+            }
+        }
+        if member.kind == "EVENT" {
+            if collections.contains(event_names, member.name) {
+                fail(state, "Evento duplicado no world: " + member.name)
+            } else {
+                collections.push(event_names, member.name)
+            }
+        }
+    }
+
+    for each member in members {
+        if member.kind == "LISTEN" and not collections.contains(event_names, member.name) {
+            fail(state, "Listener referencia evento inexistente: " + member.name)
+        }
+    }
+}
+
 fn analyze(program) {
     let state = result_state()
     if program == null or program.kind != "PROGRAM" {
@@ -164,6 +197,9 @@ fn analyze(program) {
         }
         if declaration.kind != "MODULE" and declaration.kind != "IMPORT" and declaration.kind != "WORLD" and declaration.kind != "RECORD" and declaration.kind != "PROC" and declaration.kind != "FLOW" and declaration.kind != "EVENT" and declaration.kind != "VALUE" and declaration.kind != "INTRINSIC" {
             fail(state, "Declaração não suportada: " + declaration.kind)
+        }
+        if declaration.kind == "WORLD" {
+            validate_world_members(declaration, state)
         }
         if collections.length(declaration.children) > 1 {
             visit_statements(declaration.children[1].statements, state)
