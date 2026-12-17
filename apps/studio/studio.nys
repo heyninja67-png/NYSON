@@ -1,3 +1,5 @@
+module nyson.studio.studio
+
 // Nyson Studio — product state and event model.
 // This file is the source of truth for Studio behavior.
 // It deliberately contains no Kotlin, Java, Python, JavaScript or fake runtime actions.
