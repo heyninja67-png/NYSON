@@ -3,6 +3,18 @@ module nyson.studio.workspace
 // Nyson Studio workspace model.
 // Project navigation, tabs, search and diagnostics are application state in Nyson.
 
+fn file_path_at(files, target_index) {
+    var index = 0
+    var selected_path = ""
+    for each file in files {
+        if index == target_index {
+            selected_path = file.path
+        }
+        index += 1
+    }
+    return selected_path
+}
+
 world NysonStudioWorkspace {
     state projectRoot: Text = ""
     state projectName: Text = "Sem projeto"
