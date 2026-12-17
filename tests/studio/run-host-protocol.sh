@@ -2,7 +2,7 @@
 set -euo pipefail
 
 mkdir -p build
-printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\nEVENT\tProjectDirectorySelected\t{"path":"/projects/demo"}\nQUIT\n' \
+printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\nEVENT\tProjectDirectorySelected\t{"path":"/projects/demo"}\nEVENT\tProjectFilesListed\t{"path":"/projects/demo","files":[{"name":"main.nys","path":"content://demo/main.nys","directory":false}]}\nEVENT\tStudioUiAction\t{"action":"project.file-selected","value":"content://demo/main.nys","number":0}\nEVENT\tFileContentsLoaded\t{"path":"content://demo/main.nys","contents":"say hello"}\nEVENT\tStudioUiAction\t{"action":"editor.content-changed","value":"say world","number":0}\nEVENT\tStudioUiAction\t{"action":"file.save","value":"","number":0}\nEVENT\tFileWriteCompleted\t{"path":"content://demo/main.nys","contents":"say world","success":true}\nQUIT\n' \
   | ./build/nyson eval apps/studio/runner.nys \
   > build/studio-host-protocol.log
 
@@ -11,3 +11,7 @@ grep -q '^NODE' build/studio-host-protocol.log
 grep -q '^READY$' build/studio-host-protocol.log
 grep -q 'PICK_DIRECTORY' build/studio-host-protocol.log
 grep -q 'FS_LIST' build/studio-host-protocol.log
+grep -q 'main.nys' build/studio-host-protocol.log
+grep -q 'FS_READ' build/studio-host-protocol.log
+grep -q 'FS_WRITE' build/studio-host-protocol.log
+grep -q 'Arquivo salvo' build/studio-host-protocol.log
