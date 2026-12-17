@@ -1,0 +1,65 @@
+// Nyson 0.3 in-memory module graph resolver.
+// Sources are supplied by the caller; filesystem access stays in the host.
+module compiler.v3_modules
+
+use std.collections as collections
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+
+fn declared_module(program) {
+    for each declaration in program.children {
+        if declaration.kind == "MODULE" { return declaration.name }
+    }
+    native.raise_error("Arquivo de módulo sem declaração module")
+}
+
+fn visit_module(name, modules, visiting, visited, order) {
+    if collections.contains(visited, name) { return }
+    if collections.contains(visiting, name) {
+        native.raise_error("Ciclo de imports Nyson detectado em: " + name)
+    }
+    if not native.map_has(modules, name) {
+        native.raise_error("Módulo Nyson não encontrado: " + name)
+    }
+
+    collections.push(visiting, name)
+    let program = modules[name]
+    for each declaration in program.children {
+        if declaration.kind == "IMPORT" {
+            if not native.map_has(modules, declaration.name) {
+                native.raise_error("Import não resolvido: " + declaration.name + " (usado por " + name + ")")
+            }
+            visit_module(declaration.name, modules, visiting, visited, order)
+        }
+    }
+
+    visiting = collections.slice(visiting, 0, collections.length(visiting) - 1)
+    collections.push(visited, name)
+    collections.push(order, name)
+}
+
+fn resolve(sources, entry) {
+    let module_map = {}
+    let module_count = 0
+
+    for each source in sources {
+        let program = parser.parse(lexer.tokenize(source.source))
+        let name = declared_module(program)
+        if native.map_has(module_map, name) {
+            native.raise_error("Módulo Nyson duplicado: " + name)
+        }
+        module_map[name] = program
+        module_count += 1
+    }
+
+    if module_count == 0 {
+        native.raise_error("Nenhum módulo Nyson foi fornecido")
+    }
+
+    let order = []
+    let visiting = []
+    let visited = []
+    visit_module(entry, module_map, visiting, visited, order)
+
+    return {entry: entry, order: order, modules: module_map}
+}
