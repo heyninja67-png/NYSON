@@ -50,10 +50,11 @@ fn emit_tree_node(node, parent_id) {
 }
 
 fn emit_layout_node(rect) {
-    io.write_line("LAYOUT\t" + text.to_string(rect.id) + "\t" + text.to_string(rect.x) + "\t" + text.to_string(rect.y) + "\t" + text.to_string(rect.width) + "\t" + text.to_string(rect.height))
-    for each child in rect.children {
+    io.write_line("LAYOUT\t" + text.to_string(object_field(rect, "id", "")) + "\t" + text.to_string(object_field(rect, "x", 0)) + "\t" + text.to_string(object_field(rect, "y", 0)) + "\t" + text.to_string(object_field(rect, "width", 0)) + "\t" + text.to_string(object_field(rect, "height", 0)))
+    for each child in object_field(rect, "children", []) {
         emit_layout_node(child)
     }
+}
 }
 
 fn drain_platform_effects(studio) {
