@@ -63,3 +63,13 @@ worlds.execute_next(control)
 core.assert_equal(worlds.get_state(control, "count"), 10, "Executes while, nested if, break and else in a world listener")
 
 say "Nyson 0.3 world listener control flow: OK"
+
+let math_program = parser.parse(lexer.tokenize("module demo.math; flow add(left: Number, right: Number) { yield left + right }"))
+let math_module = worlds.build_module_export(math_program)
+let caller_program = parser.parse(lexer.tokenize("world Caller { state result: Number = 0 event Start {} listen Start { result = math.add(2, 3) } }"))
+let caller = worlds.create_instance_with_imports(caller_program, "Caller", [{name: "math", value: math_module}])
+worlds.dispatch_event(caller, "Start", {})
+worlds.execute_next(caller)
+core.assert_equal(worlds.get_state(caller, "result"), 5, "Executes imported Nyson function from a world listener")
+
+say "Nyson 0.3 imported function calls: OK"
