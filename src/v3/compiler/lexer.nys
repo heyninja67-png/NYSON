@@ -4,6 +4,7 @@
 module nyson.compiler.v3.lexer
 
 use nyson.compiler.v3.host as host
+use nyson.compiler.v3.ast
 
 value keywords = [
     "world", "event", "value", "state", "derive", "flow", "listen",
