@@ -2,86 +2,65 @@
 
 ## Objetivo
 
-O produto final deve ser implementado em Nyson. Não basta que os arquivos de tela tenham extensão `.nys`: o runtime Nyson precisa executar a lógica e a composição visual, e o host Android não pode implementar o editor, o explorador, os controles ou regras de produto.
+Toda lógica de produto e composição visual do Studio deve ser executada por Nyson. O host Android não pode implementar editor, painéis, controles, navegação, layout de produto ou regras do workspace.
 
-## Progresso verificado
+## Estado real
 
-- [x] Layout engine e hit-testing básico declarados em `apps/studio/renderer.nys`.
-- [x] O renderer calcula retângulos em Nyson e emite registros `LAYOUT` planos pelo protocolo.
-- [x] O runtime recebe `ApplicationViewportChanged` e recalcula o layout para as dimensões recebidas.
-- [x] O host atual consome os registros `LAYOUT` para dimensionar as views existentes; essa aplicação ainda está em Kotlin e é apenas uma ponte transitória.
-- [x] O teste de protocolo verifica o layout inicial e um redimensionamento simulado de 1280×720 para 960×540.
-- [ ] Renderer gráfico nativo Nyson, independente de widgets Kotlin.
-- [ ] Editor Nyson integrado a cursor, seleção, IME e desenho de texto.
-- [ ] Host Android mínimo em C/NDK e remoção de `MainActivity.kt`/plugin Kotlin.
-- [ ] Intrinsics Android reais, SAF, execução Build/Run completa e teste de uso real em ARM64.
+- O produto possui módulos .nys para app, editor, workspace, shell, comandos, diagnósticos, tema, árvore de views, runtime de UI e runner.
+- O runner Nyson emite registros de UI e recebe eventos, mas executa sobre Stage 0.
+- Stage 0 ainda é bootstrap C comprimido; não é o runtime Nyson 0.3 completo nem compilador self-hosted.
+- O launcher Android é NativeActivity em C/NDK.
+- O host C atual ainda interpreta o protocolo de UI, mantém nós e retângulos, desenha com EGL/GLES, mantém buffer/cursor/seleção do editor e trata input. Essas responsabilidades precisam migrar para Nyson.
+- NysonSafBridgeActivity.java implementa seletor SAF, listagem e operações de arquivos via DocumentFile/ContentResolver. Deve ser reduzida a adaptador Android mínimo, com lógica de workspace em Nyson.
+- Gradle, SDK/NDK, YAML e Shell permanecem como infraestrutura de build/teste; não são implementação de produto.
 
-## Diagnóstico do estado atual
+## Fronteira final permitida fora de Nyson
 
-O `MainActivity.kt` atual ainda:
-- interpreta o protocolo e cria views Android específicas (`TextView`, `Button`, `EditText`, `ScrollView`);
-- implementa layout e associação de propriedades;
-- implementa lista de arquivos e comportamento visual do editor;
-- aplica realce de sintaxe com spans Android;
-- coordena seleção de arquivos e gravação.
+1. Inicialização do processo/runtime e ciclo de vida Android.
+2. Criação e apresentação da surface nativa; o host recebe primitivas gráficas/frame já produzidos por Nyson.
+3. Encaminhamento bruto de toque, teclado e IME.
+4. Permissões, SAF e chamadas mínimas às APIs do sistema operacional.
+5. Intrinsics de baixo nível, sem regras de produto.
 
-Isso é mais do que uma ponte mínima. O percentual Kotlin alto no GitHub é, portanto, um sinal real de que a migração não terminou. Não declarar o Studio nativo enquanto essa implementação existir.
+O host não decide quais painéis existem, não cria controles do Studio, não implementa layout/editor, não mantém estado de produto e não faz syntax highlighting.
 
-## Fronteira final permitida
+## Migração obrigatória
 
-O host Android poderá conter somente:
-1. inicialização do processo/runtime Nyson e encaminhamento de stdout/stdin;
-2. ciclo de vida da Activity e configuração da janela;
-3. adaptador de entrada física/toque e teclado virtual;
-4. permissões e Storage Access Framework (SAF);
-5. primitivas gráficas de baixo nível (surface/canvas) e apresentação de frames produzidos pelo renderer Nyson;
-6. APIs de sistema que ainda não existam como intrinsics Nyson.
-
-O host não poderá decidir qual painel aparece, criar botões do Studio, implementar o editor, montar listas de arquivos, colorir tokens, validar projetos, executar comandos ou manter estado de produto.
-
-## Migração em ordem obrigatória
-
-### 1. Runtime e ABI de intrinsics
-- Implementar despacho real de intrinsics no runtime 0.3.
-- Registrar funções Android por assinatura e validar tipos/argumentos.
-- Adicionar testes de contrato para chamadas, erros, callbacks e ciclo de vida.
-- Não tratar declarações `intrinsic` como implementadas apenas porque o parser as aceita.
+### 1. Runtime e ABI
+- Integrar o frontend 0.3 executável.
+- Implementar despacho real de intrinsics com validação de tipos/argumentos.
+- Implementar bytecode versionado, verificador, VM, erros e callbacks.
+- Testar chamadas e falhas sem Android.
 
 ### 2. Renderer Nyson
-- Implementar em Nyson a árvore de layout, medidas, estilos, hit-testing, foco, seleção, rolagem e estados visuais.
-- O renderer deve produzir uma lista de primitivas de desenho e regiões interativas.
-- O host recebe apenas primitivas/frame e devolve eventos de toque/teclado; não cria controles de produto.
-- Testar árvore, layout e hit-testing sem Android usando backend determinístico.
+- Implementar layout, texto, paths, imagens, composição, hit-testing, foco, scroll e estados em Nyson.
+- Criar backend headless determinístico para testes.
+- O host recebe apenas comandos de baixo nível ou frames e devolve eventos brutos.
 
 ### 3. Editor Nyson
-- Buffer, cursor, seleção, edição, undo/redo, navegação, realce, diagnósticos e teclado de edição ficam em Nyson.
-- O Android fornece apenas eventos de entrada, IME e superfície de desenho.
-- Testes devem cobrir edição, Unicode, seleção, múltiplas linhas e strings incompletas.
+- Buffer, cursor, seleção, edição, undo/redo, navegação, Unicode, realce e diagnósticos em Nyson.
+- Android fornece apenas eventos de entrada, IME e surface.
 
 ### 4. Workspace e ferramentas
-- Explorador, abrir/criar/salvar arquivos, busca, paleta de comandos, console, configurações e navegação são estado e lógica Nyson.
-- SAF fica restrito à seleção/autorização de diretório e operações de arquivo via intrinsics.
+- Explorador, abas, abrir/criar/salvar, busca, paleta de comandos, console, configurações e navegação em Nyson.
+- SAF apenas seleciona/autorização de diretório e expõe operações de sistema via intrinsics.
 
-### 5. Execução integrada
-- Build e Run chamam o compilador/bytecode/VM 0.3 real.
-- Não habilitar Run com stub, simulação ou resposta fixa.
-- Executar um projeto de teste no Android ARM64 e validar saída e erros reais.
+### 5. Execução
+- Build/Run usam compilador, bytecode e VM Nyson reais.
+- Testar um projeto Nyson real em Android ARM64 e verificar saída, erros e persistência.
 
-### 6. Remoção do host de UI
-- Apagar criação de widgets específicos, lista visual de arquivos, spans de syntax highlighting e regras de layout em Kotlin.
-- Reduzir Kotlin ao adaptador enumerado na fronteira final.
-- Atualizar o README com contagem/escopo real, não promessas.
+### 6. Remoção de implementações temporárias
+- Migrar uma responsabilidade por vez, com testes equivalentes.
+- Só então remover código C/Java antigo e dependências que deixaram de ser usadas.
+- Não apagar Stage 0 ou SAF prematuramente: isso quebraria a execução ou acesso aos arquivos.
 
-## Critérios objetivos de conclusão
+## Critérios de conclusão
 
-- Toda lógica e composição do Studio está em módulos `.nys`.
-- O runtime ARM64 executa esses módulos e suas intrinsics Android reais.
-- Kotlin contém somente a ponte de plataforma permitida.
-- O APK instala e abre em Android ARM64.
-- O editor edita e salva arquivos reais; diagnósticos aparecem; Build e Run executam um programa Nyson real.
-- CI inclui testes headless e smoke test no Android.
-- Nenhuma etapa pode ser marcada como concluída apenas por compilar o APK.
+- Toda lógica e composição do Studio em módulos Nyson.
+- Runtime ARM64 executa esses módulos e intrinsics Android reais.
+- C/Java limitados à ponte mínima de plataforma.
+- APK instala e abre em Android ARM64.
+- Editor edita/salva arquivos reais; diagnósticos aparecem; Build/Run executam programa Nyson real.
+- CI cobre testes headless e smoke test Android.
 
-## Regra de honestidade
-
-Até todos os critérios acima passarem, o nome correto é **bootstrap Android do Nyson Studio**, não Nyson Studio nativo completo.
+Até todos os critérios passarem, o APK deve ser chamado de bootstrap experimental do Nyson Studio, não de Studio nativo completo.
