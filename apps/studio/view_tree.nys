@@ -1,6 +1,6 @@
 // Nyson Studio declarative view tree.
-// This describes the intended native layout in Nyson data.
-// A Nyson UI runtime/renderer is still required to display and interact with it.
+// This is the declarative product tree. Nyson computes layout, hit-testing,
+// visibility and draw commands; Android only rasterizes low-level primitives.
 
 module nyson.studio.view_tree
 
