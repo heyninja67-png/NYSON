@@ -51,15 +51,14 @@ fn emit_tree_node(node, parent_id) {
 
 fn drain_platform_effects(studio) {
     var effect = null
-    var file = null
     while worlds.pending_effect_count(studio) > 0 {
         effect = worlds.take_effect(studio)
         if effect.name == "ui_render_tree" {
             emit_tree_node(effect.args[0], "")
         } else if effect.name == "ui_set_binding" {
             if effect.args[0] == "projectFiles" {
-                for each file in effect.args[1] {
-                    io.write_line("FILE\t" + text.to_string(object_field(file, "name", "")) + "\t" + text.to_string(object_field(file, "path", "")))
+                for each project_file in effect.args[1] {
+                    io.write_line("FILE\t" + text.to_string(object_field(project_file, "name", "")) + "\t" + text.to_string(object_field(project_file, "path", "")))
                 }
             } else {
                 io.write_line("BIND\t" + effect.args[0] + "\t" + json_quote(effect.args[1]))
