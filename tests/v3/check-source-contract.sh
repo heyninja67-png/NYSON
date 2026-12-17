@@ -7,6 +7,7 @@ parser="$root/src/v3/compiler/parser.nys"
 contract="$root/tests/v3/frontend-contract.nys"
 studio="$root/apps/studio/studio.nys"
 platform="$root/apps/studio/platform.nys"
+host="$root/src/v3/compiler/host.nys"
 
 require_pattern() {
   local file="$1"
@@ -23,6 +24,12 @@ require_pattern() {
 # claim to execute the 0.3 lexer implementation.
 for word in module use record intrinsic proc if else while break; do
   require_pattern "$lexer" "\"$word\"" "lexer keyword $word"
+done
+
+# Every reserved word must have a deterministic token kind in Nyson code.
+for pair in "world WORLD" "event EVENT" "value VALUE" "state STATE" "derive DERIVE" "flow FLOW" "listen LISTEN" "as AS" "grant GRANT" "emit EMIT" "yield YIELD" "await AWAIT" "spawn SPAWN" "when WHEN" "otherwise OTHERWISE" "true TRUE" "false FALSE" "none NONE" "and AND" "or OR" "not NOT" "proc PROC" "var VAR" "return RETURN" "while WHILE" "if IF" "else ELSE" "break BREAK" "module MODULE" "use USE" "record RECORD" "intrinsic INTRINSIC"; do
+  read -r word kind <<< "$pair"
+  require_pattern "$host" "word == \"$word\" \\{ return \"$kind\" \\}" "keyword mapping $word -> $kind"
 done
 
 # Parser production coverage.
