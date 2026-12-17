@@ -189,7 +189,10 @@ proc parse_statement(p: Parser) -> Node {
         let condition = parse_expression(p, 0)
         let yes = parse_block(p)
         var no = node("BLOCK", "", none, [])
-        when accept(p, "OTHERWISE") { no = parse_block(p) }
+        when accept(p, "OTHERWISE") {
+            when at(p, "WHEN") { no = parse_statement(p) }
+            otherwise { no = parse_block(p) }
+        }
         return node("WHEN", "", none, [condition, yes, no])
     }
     when accept(p, "IF") {
@@ -202,6 +205,15 @@ proc parse_statement(p: Parser) -> Node {
     when accept(p, "WHILE") {
         let condition = parse_expression(p, 0)
         return node("WHILE", "", none, [condition, parse_block(p)])
+    }
+    when accept(p, "LET") {
+        let name = require(p, "IDENT", "Esperado nome após let").value
+        var type = none
+        when accept(p, ":") { type = parse_type(p) }
+        require(p, "=", "Esperado '=' após nome de let")
+        var result = node("LOCAL_IMMUTABLE", name, type, [parse_expression(p, 0)])
+        accept(p, ";")
+        return result
     }
     when accept(p, "VAR") {
         let name = require(p, "IDENT", "Esperado nome de variável").value
@@ -259,6 +271,21 @@ proc parse_primary(p: Parser) -> Node {
         require(p, "]", "Esperado ']'")
         return node("LIST", "", none, items)
     }
+    when t.kind == "{" {
+        var fields: List<Node> = []
+        when not at(p, "}") {
+            let field = require(p, "IDENT", "Esperado nome do campo no objeto").value
+            require(p, ":", "Esperado ':' após campo do objeto")
+            fields.push(node("FIELD_INIT", field, none, [parse_expression(p, 0)]))
+            while accept(p, ",") {
+                let nextField = require(p, "IDENT", "Esperado nome do campo no objeto").value
+                require(p, ":", "Esperado ':' após campo do objeto")
+                fields.push(node("FIELD_INIT", nextField, none, [parse_expression(p, 0)]))
+            }
+        }
+        require(p, "}", "Esperado '}' no objeto")
+        return node("OBJECT", "", none, fields)
+    }
     host.fail("Expressão inválida na linha " + host.number_to_text(t.line))
 }
 
@@ -281,6 +308,20 @@ proc parse_postfix(p: Parser, initial: Node) -> Node {
             let index = parse_expression(p, 0)
             require(p, "]", "Esperado ']' após índice")
             result = node("INDEX", "", none, [result, index])
+        } otherwise when accept(p, "{") {
+            var fields: List<Node> = [result]
+            when not at(p, "}") {
+                let field = require(p, "IDENT", "Esperado campo no inicializador").value
+                require(p, ":", "Esperado ':' após campo")
+                fields.push(node("FIELD_INIT", field, none, [parse_expression(p, 0)]))
+                while accept(p, ",") {
+                    let nextField = require(p, "IDENT", "Esperado campo no inicializador").value
+                    require(p, ":", "Esperado ':' após campo")
+                    fields.push(node("FIELD_INIT", nextField, none, [parse_expression(p, 0)]))
+                }
+            }
+            require(p, "}", "Esperado '}' no inicializador")
+            result = node("RECORD_INIT", "", none, fields)
         } otherwise {
             scanning = false
         }
