@@ -12,6 +12,7 @@ record View { handle: Count }
 record Editor { handle: Count }
 record FileEntry { name: Text, path: Text, isDirectory: Bool }
 record IoError { code: Text, message: Text }
+record PlatformEvent { kind: Text, text: Text }
 
 // Window and view tree. Nyson owns layout and interaction decisions.
 intrinsic ui_window_create(title: Text, orientation: Text) -> Window
@@ -48,7 +49,7 @@ intrinsic fs_list(path: Text) -> Result<List<FileEntry>, IoError>
 intrinsic fs_create_directory(path: Text) -> Result<Unit, IoError>
 
 // Android lifecycle and safe document-picker integration.
-intrinsic app_on_resume() -> Event
+intrinsic app_on_resume() -> PlatformEvent
 intrinsic app_on_pause() -> Event
 intrinsic app_pick_source_file() -> Result<Text, IoError>
 intrinsic app_export_text_file(name: Text, contents: Text) -> Result<Unit, IoError>
