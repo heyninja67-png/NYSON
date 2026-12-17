@@ -44,7 +44,7 @@ world NysonStudioUiRuntime {
     listen UiUnmountRequested {
         mounted = false
         focusedNode = ""
-        emit PlatformClearWindowRequested
+        emit PlatformClearWindowRequested()
     }
 
     listen UiInputReceived as received {
