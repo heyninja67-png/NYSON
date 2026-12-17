@@ -44,6 +44,7 @@ jobs:
       - name: Run Nyson compiler and runtime tests
         run: |
           ./build/nyson eval tests/lexer.nys
+          ./build/nyson eval tests/v3_lexer.nys
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
 
