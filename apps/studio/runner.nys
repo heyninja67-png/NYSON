@@ -1,0 +1,155 @@
+// Interactive Nyson Studio host protocol runner.
+// The Android host owns only native rendering and OS services. All Studio
+// state transitions, events and project behavior execute in Nyson.
+use std.io as io
+use std.text as text
+use std.collections as collections
+use compiler.v3_pipeline as pipeline
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+use nyson.runtime.v3_worlds as worlds
+
+fn object_field(object, name, fallback) {
+    for each field in object.fields {
+        if field.name == name { return field.value }
+    }
+    return fallback
+}
+
+fn json_quote(value) {
+    let source = text.to_string(value)
+    let result = "\""
+    let index = 0
+    let character = ""
+    while index < text.length(source) {
+        character = text.at(source, index)
+        if character == "\"" { result = result + "\\\"" }
+        else if character == "\\" { result = result + "\\\\" }
+        else if character == "\n" { result = result + "\\n" }
+        else if character == "\r" { result = result + "\\r" }
+        else if character == "\t" { result = result + "\\t" }
+        else { result = result + character }
+        index += 1
+    }
+    return result + "\""
+}
+
+fn emit_tree_node(node, parent_id) {
+    let node_id = text.to_string(object_field(node, "id", "node"))
+    let node_type = text.to_string(object_field(node, "type", ""))
+    let children = object_field(node, "children", [])
+    io.write_line("NODE\t" + node_id + "\t" + node_type + "\t" + parent_id)
+    for each field in node.fields {
+        if field.name != "children" and field.name != "id" and field.name != "type" {
+            io.write_line("PROP\t" + node_id + "\t" + field.name + "\t" + json_quote(field.value))
+        }
+    }
+    for each child in children {
+        emit_tree_node(child, node_id)
+    }
+}
+
+fn drain_platform_effects(studio) {
+    var effect = null
+    var file = null
+    while worlds.pending_effect_count(studio) > 0 {
+        effect = worlds.take_effect(studio)
+        if effect.name == "ui_render_tree" {
+            emit_tree_node(effect.args[0], "")
+        } else if effect.name == "ui_set_binding" {
+            if effect.args[0] == "projectFiles" {
+                for each file in effect.args[1] {
+                    io.write_line("FILE\t" + text.to_string(object_field(file, "name", "")) + "\t" + text.to_string(object_field(file, "path", "")))
+                }
+            } else {
+                io.write_line("BIND\t" + effect.args[0] + "\t" + json_quote(effect.args[1]))
+            }
+        } else if effect.name == "ui_set_visibility" {
+            io.write_line("VISIBILITY\t" + effect.args[0] + "\t" + text.to_string(effect.args[1]))
+        } else if effect.name == "ui_focus_node" {
+            io.write_line("FOCUS\t" + effect.args[0])
+        } else if effect.name == "fs_list" {
+            io.write_line("FS_LIST\t" + effect.args[0] + "\t" + effect.args[1])
+        } else if effect.name == "fs_read_text" {
+            io.write_line("FS_READ\t" + effect.args[0] + "\t" + effect.args[1])
+        } else if effect.name == "fs_write_text" {
+            io.write_line("FS_WRITE\t" + effect.args[0] + "\t" + json_quote(effect.args[1]) + "\t" + effect.args[2])
+        } else if effect.name == "app_pick_project_directory" {
+            io.write_line("PICK_DIRECTORY\t" + effect.args[0])
+        } else {
+            io.write_line("EFFECT\tplatform\t" + effect.name)
+        }
+    }
+}
+
+fn split_host_message(line) {
+    let first_tab = -1
+    let second_tab = -1
+    let index = 0
+    while index < text.length(line) {
+        if text.at(line, index) == "\t" {
+            if first_tab < 0 { first_tab = index }
+            else if second_tab < 0 { second_tab = index }
+        }
+        index += 1
+    }
+    if first_tab < 0 { return {command: line, event: "", payload: "{}"} }
+    if second_tab < 0 { return {command: text.slice(line, 0, first_tab), event: text.slice(line, first_tab + 1, text.length(line)), payload: "{}"} }
+    return {
+        command: text.slice(line, 0, first_tab),
+        event: text.slice(line, first_tab + 1, second_tab),
+        payload: text.slice(line, second_tab + 1, text.length(line))
+    }
+}
+
+fn parse_payload(source) {
+    let payload_source = "world HostPayload { value payload = " + source + " }"
+    let payload_program = parser.parse(lexer.tokenize(payload_source))
+    let payload_instance = worlds.create_instance(payload_program, "HostPayload")
+    return payload_instance.values[0].value
+}
+
+let sources = [
+    {source: io.read_text("apps/studio/app.nys")},
+    {source: io.read_text("apps/studio/platform.nys")},
+    {source: io.read_text("apps/studio/view_tree.nys")},
+    {source: io.read_text("apps/studio/studio.nys")},
+    {source: io.read_text("apps/studio/commands.nys")},
+    {source: io.read_text("apps/studio/diagnostics.nys")},
+    {source: io.read_text("apps/studio/editor.nys")},
+    {source: io.read_text("apps/studio/shell.nys")},
+    {source: io.read_text("apps/studio/theme.nys")},
+    {source: io.read_text("apps/studio/ui_runtime.nys")},
+    {source: io.read_text("apps/studio/workspace.nys")},
+    {source: io.read_text("apps/studio/termux.nys")}
+]
+let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
+let app_program = graph.programs[graph.programs.length - 1]
+let imports = worlds.link_imports(graph, "nyson.studio.app")
+let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
+worlds.dispatch_event(studio, "ApplicationStarted", {})
+worlds.execute_next(studio)
+drain_platform_effects(studio)
+
+var running = true
+var line = ""
+var message = {command: "", event: "", payload: "{}"}
+var payload = null
+while running {
+    line = io.read_line("")
+    if line == "" {
+        running = false
+    } else {
+        message = split_host_message(line)
+        if message.command == "QUIT" {
+            running = false
+        } else if message.command == "EVENT" {
+            payload = parse_payload(message.payload)
+            worlds.dispatch_event(studio, message.event, payload)
+            while collections.length(studio.queue) > 0 {
+                worlds.execute_next(studio)
+                drain_platform_effects(studio)
+            }
+        }
+    }
+}
