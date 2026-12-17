@@ -15,6 +15,7 @@ use nyson.studio.theme as theme
 use nyson.studio.ui_runtime as ui_runtime
 use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
+use nyson.studio.renderer as renderer
 
 world NysonStudioApplication {
     state started: Bool = false
