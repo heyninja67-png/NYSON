@@ -1,0 +1,26 @@
+use std.core as core
+use std.collections as collections
+
+let values = []
+core.assert_equal(collections.is_empty(values), true, "empty collection initially")
+collections.push(values, "alpha")
+collections.push(values, "beta")
+collections.push(values, "gamma")
+
+core.assert_equal(collections.length(values), 3, "collection length")
+core.assert_equal(collections.is_empty(values), false, "non-empty collection")
+core.assert_equal(collections.contains(values, "beta"), true, "contains existing item")
+core.assert_equal(collections.contains(values, "missing"), false, "contains missing item")
+core.assert_equal(collections.index_of(values, "beta"), 1, "index of item")
+
+let middle = collections.slice(values, 1, 2)
+core.assert_equal(collections.length(middle), 1, "slice length")
+core.assert_equal(middle[0], "beta", "slice content")
+
+let record = {name: "Nyson"}
+core.assert_equal(collections.get(record, "name", ""), "Nyson", "map get existing")
+core.assert_equal(collections.get(record, "version", "unknown"), "unknown", "map get fallback")
+collections.set(record, "version", "0.3")
+core.assert_equal(collections.get(record, "version", ""), "0.3", "map set")
+
+say "collections stdlib: OK"
