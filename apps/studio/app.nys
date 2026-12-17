@@ -398,8 +398,7 @@ world NysonStudioApplication {
         } otherwise {
             platform.ui_focus_node("")
             when target == "project-files" {
-                let files_rect = renderer.rect(viewLayout, "project-files")
-                var row = (pointer.y - files_rect[1] - 8) / 20
+                var row = (pointer.y - 160) / 20
                 var index = 0
                 when row >= 0 {
                     for each file in projectFiles {
