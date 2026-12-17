@@ -1,0 +1,60 @@
+// Nyson Studio diagnostics and problem list.
+// Compiler diagnostics are structured Nyson values, not strings scraped from a terminal.
+
+record StudioDiagnostic {
+    severity: Text
+    code: Text
+    message: Text
+    file: Text
+    line: Count
+    column: Count
+    length: Count
+}
+
+world NysonStudioDiagnostics {
+    state items: List<StudioDiagnostic> = []
+    state errorCount: Count = 0
+    state warningCount: Count = 0
+    state infoCount: Count = 0
+    state activeDiagnostic: Count = 0
+    state summary: Text = "Nenhum diagnóstico"
+
+    event DiagnosticsReplaced {
+        values: List<StudioDiagnostic>
+    }
+
+    event DiagnosticSelected {
+        index: Count
+    }
+
+    event DiagnosticsCleared
+
+    listen DiagnosticsReplaced as replacement {
+        items = replacement.values
+        errorCount = 0
+        warningCount = 0
+        infoCount = 0
+        activeDiagnostic = 0
+        for item in items {
+            when item.severity == "error" { errorCount += 1 }
+            otherwise when item.severity == "warning" { warningCount += 1 }
+            otherwise { infoCount += 1 }
+        }
+        summary = text_number(errorCount) + " erros · " + text_number(warningCount) + " avisos"
+    }
+
+    listen DiagnosticSelected as selected {
+        when selected.index < items.length {
+            activeDiagnostic = selected.index
+        }
+    }
+
+    listen DiagnosticsCleared {
+        items = []
+        errorCount = 0
+        warningCount = 0
+        infoCount = 0
+        activeDiagnostic = 0
+        summary = "Nenhum diagnóstico"
+    }
+}
