@@ -70,12 +70,12 @@ worlds.dispatch_event(boot_instance, "ApplicationStarted", {})
 worlds.execute_next(boot_instance)
 core.assert_equal(worlds.get_state(boot_instance, "started"), true, "Executes actual Studio startup listener")
 core.assert_equal(worlds.get_state(boot_instance, "status"), "Nyson Studio iniciado", "Executes Studio startup status update")
-core.assert_equal(worlds.pending_effect_count(boot_instance), 8, "Queues all Studio startup platform effects")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 9, "Queues all Studio startup platform effects")
 let first_effect = worlds.take_effect(boot_instance)
 core.assert_equal(first_effect.namespace, "platform", "Routes effect to platform host")
 core.assert_equal(first_effect.name, "ui_render_tree", "Requests platform UI tree rendering")
 core.assert_equal(first_effect.args[0].kind, "OBJECT", "Passes Nyson view tree to platform host")
-core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Drains effects in deterministic order")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 8, "Drains effects in deterministic order")
 
 say "Nyson Studio linked module graph: OK"
 
@@ -83,7 +83,7 @@ say "Nyson Studio linked module graph: OK"
 // Studio decisions or application state.
 let layout_effect = worlds.take_effect(boot_instance)
 core.assert_equal(layout_effect.name, "ui_render_layout", "Requests Nyson-computed layout geometry")
-core.assert_equal(worlds.pending_effect_count(boot_instance), 6, "Counts remaining native platform effects after layout")
+core.assert_equal(worlds.pending_effect_count(boot_instance), 7, "Counts remaining native platform effects after layout")
 core.assert_equal(worlds.take_effect(boot_instance).name, "ui_set_binding", "Drains binding requests in order")
 
 // Exercise the asynchronous Android file bridge contract using the real
