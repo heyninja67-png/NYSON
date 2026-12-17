@@ -8,9 +8,9 @@ printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\n
 grep -q '^NODE' build/studio-host-protocol.log
 grep -q '^LAYOUT' build/studio-host-protocol.log
 grep -Fq $'LAYOUT\tnyson-studio\t0\t0\t1280\t720' build/studio-host-protocol.log
-grep -Fq $'LAYOUT\tworkspace\t0\t52\t1280\t488' build/studio-host-protocol.log
+grep -Fq $'LAYOUT\tworkspace\t0\t44\t1280\t484' build/studio-host-protocol.log
 grep -Fq $'LAYOUT\tnyson-studio\t0\t0\t960\t540' build/studio-host-protocol.log
-grep -Fq $'LAYOUT\tworkspace\t0\t52\t960\t308' build/studio-host-protocol.log
+grep -Fq $'LAYOUT\tworkspace\t0\t44\t960\t304' build/studio-host-protocol.log
 grep -q '^READY$' build/studio-host-protocol.log
 grep -q 'PICK_DIRECTORY' build/studio-host-protocol.log
 grep -q 'FS_LIST' build/studio-host-protocol.log
