@@ -1,0 +1,84 @@
+module compiler.bytecode
+
+use std.collections as collections
+
+fn create_builder() {
+    return {instructions: [], constants: []}
+}
+
+fn constant(builder, value) {
+    let index = collections.index_of(builder.constants, value)
+    if index == -1 {
+        index = collections.length(builder.constants)
+        collections.push(builder.constants, value)
+    }
+    return index
+}
+
+fn emit(builder, operation, operand) {
+    collections.push(builder.instructions, {op: operation, arg: operand})
+    return collections.length(builder.instructions) - 1
+}
+
+fn patch(builder, instruction, destination) {
+    builder.instructions[instruction].arg = destination
+}
+
+fn compile_node(builder, syntax) {
+    if syntax.kind == "PROGRAM" or syntax.kind == "BLOCK" {
+        for each statement in syntax.children {
+            compile_node(builder, statement)
+        }
+        return
+    }
+
+    if syntax.kind == "LITERAL" {
+        emit(builder, "CONST", constant(builder, syntax.value))
+        return
+    }
+
+    if syntax.kind == "SAY" {
+        compile_node(builder, syntax.children[0])
+        emit(builder, "PRINT", null)
+        return
+    }
+
+    if syntax.kind == "BINARY" {
+        compile_node(builder, syntax.children[0])
+        compile_node(builder, syntax.children[1])
+        emit(builder, "BINARY_" + syntax.value, null)
+        return
+    }
+
+    if syntax.kind == "UNARY" {
+        compile_node(builder, syntax.children[0])
+        emit(builder, "UNARY_" + syntax.value, null)
+        return
+    }
+
+    if syntax.kind == "EXPRESSION" {
+        compile_node(builder, syntax.children[0])
+        emit(builder, "POP", null)
+        return
+    }
+
+    if syntax.kind == "DECLARE" {
+        compile_node(builder, syntax.children[0])
+        emit(builder, "DEFINE", syntax.value)
+        return
+    }
+
+    if syntax.kind == "NAME" {
+        emit(builder, "LOAD", syntax.value)
+        return
+    }
+
+    fail("Bytecode ainda não implementado para nó: " + syntax.kind)
+}
+
+fn build(syntax) {
+    let builder = create_builder()
+    compile_node(builder, syntax)
+    emit(builder, "HALT", null)
+    return {format: "NYC", version: 1, constants: builder.constants, code: builder.instructions}
+}
