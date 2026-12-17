@@ -24,8 +24,11 @@ Um bootstrap nativo mínimo poderá existir somente para iniciar o runtime e exp
 - `platform.nys`: contrato planejado dos intrinsics Android/Termux.
 - O CI executa o parser Stage 0 sobre os 13 arquivos `.nys` do Studio e valida o grafo de 12 módulos usado por `app.nys`.
 - `boot.nys` é um inicializador headless Nyson que executa `ApplicationStarted` e drena os efeitos de plataforma; ele não substitui o host Android gráfico.
-- O runtime inicial de worlds cria estado, atualiza valores e executa um subconjunto de listeners. O CI executa o listener real `ApplicationStarted` e confirma a fila de sete efeitos destinados ao host Android.
-- Chamadas a intrinsics importados ainda são registradas como efeitos; falta o host Android real para executá-las. Também faltam loops e chamadas a funções Nyson importadas; `emit` com payloads nomeados já tem testes de execução.
+- O runtime inicial de worlds cria estado, resolve propriedades derivadas, executa listeners, `when/otherwise`, `emit`, payloads de eventos, expressões de lista/objeto e fila FIFO de efeitos de plataforma.
+- O linker de módulos constrói automaticamente os namespaces importados e exporta worlds Nyson; o CI executa `apps/studio/boot.nys` como harness headless de inicialização real.
+- A abertura de pastas, listagem, leitura e gravação de arquivos usa eventos de callback assíncronos definidos em Nyson. Os testes simulam as respostas do host e verificam o estado do editor e o salvamento confirmado.
+- As chamadas a intrinsics ainda são apenas enfileiradas; falta o host Android que as execute, devolva callbacks e desenhe a árvore nativa. Também faltam loops e chamadas a funções Nyson importadas no executor de listeners.
+- O artefato ARM64 atual é o executável CLI Stage 0, não um runtime Android integrado nem um APK.
 - Os módulos de workspace, shell, tema, editor, diagnósticos, comandos, ciclo de vida e árvore visual são fontes Nyson. O contrato do renderizador está definido, mas a implementação executável do runtime/UI ainda não existe.
 - O runtime reativo completo 0.3, o renderizador de UI e os intrinsics Android ainda não existem.
 - Não existe APK Nyson Studio válido neste momento.
