@@ -17,39 +17,6 @@ use nyson.studio.workspace as workspace
 use nyson.studio.termux as termux
 use nyson.studio.renderer as renderer
 
-fn editor_rect_for(width, height) {
-    var editor_width = width - 276
-    var editor_height = height - 388
-    when editor_width < 0 { editor_width = 0 }
-    when editor_height < 0 { editor_height = 0 }
-    return [276, 196, editor_width, editor_height]
-}
-
-fn editor_offset_at(source, px, py, rect) {
-    var row = py - rect[1] - 12
-    var column = px - rect[0] - 12
-    var target_row = 0
-    var offset = 0
-    var length = platform.text_length(source)
-    when row < 0 { row = 0 }
-    when column < 0 { column = 0 }
-    while row >= 18 {
-        row -= 18
-        target_row += 1
-    }
-    while offset < length and target_row > 0 {
-        if platform.text_slice(source, offset, offset + 1) == "\n" {
-            target_row -= 1
-        }
-        offset += 1
-    }
-    while offset < length and column >= 12 and platform.text_slice(source, offset, offset + 1) != "\n" {
-        column -= 12
-        offset += 1
-    }
-    return offset
-}
-
 world NysonStudioApplication {
     state started: Bool = false
     state resumed: Bool = false
@@ -103,7 +70,7 @@ world NysonStudioApplication {
 
     listen ApplicationStarted {
         viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-        editorRect = editor_rect_for(viewportWidth, viewportHeight)
+        editorRect = [276, 196, viewportWidth - 276, viewportHeight - 388]
         platform.ui_render_tree(view.NysonStudioViewTree.root)
         platform.ui_render_layout(viewLayout)
         started = true
@@ -121,7 +88,7 @@ world NysonStudioApplication {
         resumed = true
         when started {
             viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-            editorRect = editor_rect_for(viewportWidth, viewportHeight)
+            editorRect = [276, 196, viewportWidth - 276, viewportHeight - 388]
             platform.ui_render_tree(view.NysonStudioViewTree.root)
             platform.ui_render_layout(viewLayout)
             platform.ui_set_binding("status", status)
@@ -143,7 +110,7 @@ world NysonStudioApplication {
             viewportWidth = viewport.width
             viewportHeight = viewport.height
             viewLayout = renderer.layout(view.NysonStudioViewTree.root, viewportWidth, viewportHeight)
-            editorRect = editor_rect_for(viewportWidth, viewportHeight)
+            editorRect = [276, 196, viewportWidth - 276, viewportHeight - 388]
             platform.ui_render_layout(viewLayout)
         }
     }
@@ -310,7 +277,28 @@ world NysonStudioApplication {
 
     listen EditorPointerPressed as pointer {
         when renderer.hit_test(viewLayout, pointer.x, pointer.y) == "source-editor" {
-            cursorOffset = editor_offset_at(editorBuffer, pointer.x, pointer.y, editorRect)
+            var row = pointer.y - editorRect[1] - 12
+            var column = pointer.x - editorRect[0] - 12
+            var targetRow = 0
+            var offset = 0
+            var sourceLength = platform.text_length(editorBuffer)
+            when row < 0 { row = 0 }
+            when column < 0 { column = 0 }
+            while row >= 18 {
+                row -= 18
+                targetRow += 1
+            }
+            while offset < sourceLength and targetRow > 0 {
+                if platform.text_slice(editorBuffer, offset, offset + 1) == "\\n" {
+                    targetRow -= 1
+                }
+                offset += 1
+            }
+            while offset < sourceLength and column >= 12 and platform.text_slice(editorBuffer, offset, offset + 1) != "\\n" {
+                column -= 12
+                offset += 1
+            }
+            cursorOffset = offset
             selectionAnchor = cursorOffset
             selectionStart = cursorOffset
             selectionEnd = cursorOffset
