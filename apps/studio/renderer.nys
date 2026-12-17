@@ -117,15 +117,7 @@ fn layout_node(node, x, y, width, height) {
         index += 1
     }
 
-    return {
-        id: node_id(node),
-        type: kind,
-        x: x,
-        y: y,
-        width: width,
-        height: height,
-        children: layouts
-    }
+    return [node_id(node), x, y, width, height, layouts]
 }
 
 fn layout(root, width, height) {
@@ -133,11 +125,11 @@ fn layout(root, width, height) {
 }
 
 fn contains(rect, px, py) {
-    return px >= rect.x and py >= rect.y and px < rect.x + rect.width and py < rect.y + rect.height
+    return px >= rect[1] and py >= rect[2] and px < rect[1] + rect[3] and py < rect[2] + rect[4]
 }
 
 fn hit_test_deep(rect, px, py, found) {
-    var children = rect.children
+    var children = rect[5]
     var index = array_length(children) - 1
     var child = none
     var result = found
@@ -145,11 +137,11 @@ fn hit_test_deep(rect, px, py, found) {
         child = children[index]
         if contains(child, px, py) {
             result = hit_test_deep(child, px, py, result)
-            if result == "" { result = child.id }
+            if result == "" { result = child[0] }
         }
         index -= 1
     }
-    if result == "" and contains(rect, px, py) { result = rect.id }
+    if result == "" and contains(rect, px, py) { result = rect[0] }
     return result
 }
 
