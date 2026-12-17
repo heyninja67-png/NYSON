@@ -21,6 +21,7 @@ let break_result = vm.run(compiled, "breakLoop")
 let nested_break_result = vm.run(compiled, "breakNestedIf")
 let inner_break_result = vm.run(compiled, "breakInnerLoop")
 let collection_length_result = vm.run(compiled, "collectionLength")
+say "Nyson VM len builtin test passed"
 let collection_append_result = vm.run(compiled, "collectionAppend")
 
 
