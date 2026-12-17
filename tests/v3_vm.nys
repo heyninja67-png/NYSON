@@ -4,7 +4,7 @@ use compiler.v3_ir as ir
 use nyson.runtime.v3_vm as vm
 use std.core as core
 
-let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } else { yield 8 } } flow chooseFalse { if 2 < 1 { yield 7 } else { yield 8 } } flow loopCount { var count = 0; while count < 3 { count = count + 1 } yield count } flow compoundAssignment { var score = 1; score += 2; score *= 3; yield score }"
+let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } else { yield 8 } } flow chooseFalse { if 2 < 1 { yield 7 } else { yield 8 } } flow loopCount { var count = 0; while count < 3 { count = count + 1 } yield count } flow compoundAssignment { var score = 1; score += 2; score *= 3; yield score } flow nestedShadow { var score = 1; if true { var score = 5; score = 7 } yield score }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 let first = vm.run(compiled, "calculate")
@@ -16,6 +16,7 @@ let true_branch = vm.run(compiled, "chooseTrue")
 let false_branch = vm.run(compiled, "chooseFalse")
 let loop_result = vm.run(compiled, "loopCount")
 let compound_result = vm.run(compiled, "compoundAssignment")
+let shadow_result = vm.run(compiled, "nestedShadow")
 
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
@@ -30,5 +31,6 @@ core.assert_equal(true_branch.value, 7, "Executes the true branch of an if/else 
 core.assert_equal(false_branch.value, 8, "Executes the else branch when the if condition is false")
 core.assert_equal(loop_result.value, 3, "Executes a while loop and updates mutable state")
 core.assert_equal(compound_result.value, 9, "Executes compound addition and multiplication assignments")
+core.assert_equal(shadow_result.value, 1, "Restores outer local after nested block scope")
 
 say "Nyson 0.3 VM: OK"
