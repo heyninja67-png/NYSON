@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/nyson-logo.jpg" alt="Nyson logo" width="360">
-</p>
-
 <h1 align="center">NYSON</h1>
 <p align="center"><strong>Uma linguagem. Um jeito simples de criar qualquer coisa.</strong></p>
 <p align="center">Código-fonte da linguagem escrito em Nyson (.nys).</p>
