@@ -407,13 +407,13 @@ world NysonStudioApplication {
                     }
                 }
             } otherwise when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
-            otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
-            otherwise when target == "run-project" { emit StudioUiAction("compiler.run", "", 0) }
-            otherwise when target == "explorer" { emit StudioUiAction("panel-explorer", "", 0) }
-            otherwise when target == "search" { emit StudioUiAction("panel-search", "", 0) }
-            otherwise when target == "extensions" { emit StudioUiAction("panel-extensions", "", 0) }
-            otherwise when target == "open-project" { emit StudioUiAction("project.open", "", 0) }
-            otherwise when target == "new-file" { emit StudioUiAction("file.new", "", 0) }
+            } otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
+            } otherwise when target == "run-project" { emit StudioUiAction("compiler.run", "", 0) }
+            } otherwise when target == "explorer" { emit StudioUiAction("panel-explorer", "", 0) }
+            } otherwise when target == "search" { emit StudioUiAction("panel-search", "", 0) }
+            } otherwise when target == "extensions" { emit StudioUiAction("panel-extensions", "", 0) }
+            } otherwise when target == "open-project" { emit StudioUiAction("project.open", "", 0) }
+            } otherwise when target == "new-file" { emit StudioUiAction("file.new", "", 0) }
         }
     }
 
