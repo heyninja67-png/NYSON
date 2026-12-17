@@ -11,7 +11,7 @@ Toda lógica de produto e composição visual do Studio deve ser executada por N
 - Stage 0 ainda é bootstrap C comprimido; não é o runtime Nyson 0.3 completo nem compilador self-hosted.
 - O launcher Android é NativeActivity em C/NDK.
 - O host C não mantém mais árvore de UI, nós, retângulos de layout, buffer do editor nem regras de hit-testing. Recebe `DRAW_RECT`/`DRAW_TEXT`, `EDITOR_GLYPH`/`EDITOR_SELECTION`/`EDITOR_CURSOR` e rasteriza essas primitivas com EGL/GLES. Toques e teclas são encaminhados como eventos brutos; Nyson calcula alvo, foco, ações e edição. O host ainda mantém o processo/runtime, surface, primitivas de rasterização e ponte JNI/SAF.
-- NysonSafBridgeActivity.java ainda implementa seletor SAF, resolução de caminhos, listagem, leitura e gravação via DocumentFile/ContentResolver. A lógica de workspace e navegação já é Nyson, mas a resolução de URI/arquivo ainda precisa ser reduzida a operações de plataforma mais estreitas.
+- NysonSafBridgeActivity.java mantém apenas o seletor/permissão SAF e operações de provedor: listar filhos, criar arquivo e abrir streams por URI. A resolução de caminhos relativos foi removida; o workspace Nyson recebe e mantém URIs de arquivos.
 - Gradle, SDK/NDK, YAML e Shell permanecem como infraestrutura de build/teste; não são implementação de produto.
 
 ## Fronteira final permitida fora de Nyson
@@ -30,7 +30,7 @@ O host não decide quais painéis existem, não cria controles do Studio, não i
 - Caret e interação: coordenadas brutas do toque são encaminhadas; Nyson usa a geometria calculada pelo renderer para localizar o editor, posicionar o cursor e despachar ações dos botões.
 - Renderer: Nyson percorre a árvore e o layout, calcula visibilidade e emite frames com comandos `DRAW_RECT`/`DRAW_TEXT`; o host só rasteriza. O editor emite glifos, seleção e cursor calculados em Nyson.
 - Testes de protocolo verificam edição por teclado, posicionamento do caret e emissão de primitivas de desenho.
-- Ainda faltam navegação vertical, IME/composição Unicode robusta, renderização de texto Unicode/fontes reais, clipping/scroll e acessibilidade, além de reduzir a ponte SAF a primitivas de URI/streams. O runtime Stage 0 ainda não foi substituído pelo runtime 0.3 self-hosted.
+- Ainda faltam histórico multi-etapas, IME/composição Unicode robusta, renderização de texto Unicode/fontes reais, clipping/scroll e acessibilidade. O runtime Stage 0 ainda não foi substituído pelo runtime 0.3 self-hosted.
 - O APK da revisão atual ainda precisa concluir build, instalação e smoke test no emulador Android.
 
 ## Migração obrigatória
@@ -52,7 +52,7 @@ O host não decide quais painéis existem, não cria controles do Studio, não i
 
 ### 4. Workspace e ferramentas
 - Explorador, abas, abrir/criar/salvar, busca, paleta de comandos, console, configurações e navegação em Nyson.
-- SAF ainda executa resolução de URI e streams no adaptador Java; migrar essa resolução para chamadas de plataforma estreitas continua pendente.
+- SAF usa URIs opacas e streams no adaptador Java; navegação e criação do arquivo são comandadas por eventos Nyson.
 
 ### 5. Execução
 - Build/Run usam compilador, bytecode e VM Nyson reais.
