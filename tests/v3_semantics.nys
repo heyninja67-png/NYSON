@@ -13,6 +13,20 @@ core.assert_equal(program.children[1].kind, "IMPORT", "Retains imported module d
 core.assert_equal(report.declaration_count, 3, "Counts local declarations")
 core.assert_equal(report.expression_count > 0, true, "Visits expression nodes")
 
+let world_source = "world Counter { state count: Number = 0 event Changed { value: Number } listen Changed as change { yield change.value } }"
+let world_report = semantics.analyze(parser.parse(lexer.tokenize(world_source)))
+core.assert_equal(world_report.valid, true, "Accepts valid world state and event listener")
+
+let missing_listener_source = "world Invalid { listen Missing { yield none } }"
+let missing_listener_report = semantics.analyze(parser.parse(lexer.tokenize(missing_listener_source)))
+core.assert_equal(missing_listener_report.valid, false, "Rejects listener for missing event")
+core.assert_equal(missing_listener_report.errors.length, 1, "Reports missing listener event")
+
+let duplicate_state_source = "world Invalid { state count: Number = 0 state count: Number = 1 }"
+let duplicate_state_report = semantics.analyze(parser.parse(lexer.tokenize(duplicate_state_source)))
+core.assert_equal(duplicate_state_report.valid, false, "Rejects duplicate world state")
+core.assert_equal(duplicate_state_report.errors.length, 1, "Reports duplicate world state")
+
 let duplicate_import_program = {kind: "PROGRAM", children: [
     {kind: "MODULE", name: "app.main", children: []},
     {kind: "IMPORT", name: "std.core", alias: "shared", children: []},
