@@ -38,6 +38,9 @@ jobs:
           ./build/nyson eval examples/hello.nys
           ./build/nyson eval examples/basics.nys
 
+      - name: Diagnose Nyson compiler stages
+        run: ./build/nyson eval tests/bootstrap-compile-debug.nys
+
       - name: Bootstrap the Nyson compiler and build a program
         run: |
           ./build/nyson build examples/hello.nys -o build/hello.nyc
