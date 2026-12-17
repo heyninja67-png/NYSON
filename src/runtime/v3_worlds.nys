@@ -214,6 +214,7 @@ fn execute_listener_statements(instance, statements, locals) {
     let target = null
     let value = null
     let condition = false
+    let branch_taken = false
     var branch = null
 
     for each statement in statements {
@@ -245,10 +246,25 @@ fn execute_listener_statements(instance, statements, locals) {
             }
         } else if statement.kind == "WHEN" {
             condition = evaluate_runtime_expression(statement.condition, instance, locals)
+            branch_taken = condition
             if condition {
                 branch = execute_listener_statements(instance, statement.children, locals)
                 if branch.returned { return branch }
             }
+        } else if statement.kind == "OTHERWISE" {
+            if not branch_taken {
+                condition = true
+                if statement.condition != null {
+                    condition = evaluate_runtime_expression(statement.condition, instance, locals)
+                }
+                if condition {
+                    branch = execute_listener_statements(instance, statement.children, locals)
+                    branch_taken = true
+                    if branch.returned { return branch }
+                }
+            }
+        } else {
+            branch_taken = false
         }
     }
     return {returned: returned, value: result}
