@@ -217,8 +217,8 @@ proc parse_statement(p: Parser) -> Node {
     }
     when accept(p, "VAR") {
         let name = require(p, "IDENT", "Esperado nome de variável").value
-        require(p, ":", "Esperado tipo da variável local")
-        let type = parse_type(p)
+        var type = none
+        when accept(p, ":") { type = parse_type(p) }
         require(p, "=", "Esperado inicializador")
         var result = node("LOCAL", name, type, [parse_expression(p, 0)])
         accept(p, ";")
