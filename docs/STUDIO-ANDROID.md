@@ -1,43 +1,77 @@
-# Nyson Studio para Android e Termux
+# Nyson Studio nativo para Android e Termux
 
 ## Objetivo
 
-Entregar um único ambiente Nyson no Android: editor visual em APK e comandos CLI no Termux, usando o mesmo compilador e runtime.
+Construir um IDE cujo produto — interface, editor, explorador, console, gerenciamento de projetos, estado e eventos — seja escrito em Nyson e executado pelo runtime Nyson. Android e Termux compartilham o mesmo núcleo.
 
-## Arquitetura
+## Arquitetura obrigatória
 
-    Nyson Studio (interface e lógica em .nys)
-             |
-    Nyson VM / compilador Nyson
-             |
-    Host de plataforma mínimo
-       |                 |
-    Android UI       Termux process/files
-       |                 |
-    APK               CLI
+```
+apps/studio/*.nys
+  UI + editor + projetos + estado + eventos
+                 |
+          Nyson bytecode 0.3
+                 |
+       Nyson runtime ARM64
+                 |
+     intrinsics mínimos do host
+          /              \
+      Android           Termux
+```
 
-A interface e a lógica de edição pertencem à Nyson. O host nativo só adapta APIs do sistema operacional que a VM não consegue acessar diretamente.
+Não usar Kotlin, Java, Flutter, Dart, Python, JavaScript ou HTML para implementar a interface ou a lógica do Studio. Um bootstrap nativo pequeno só será permitido para inicialização do runtime e chamadas de sistema operacional ainda não disponíveis em Nyson.
 
-## Ordem de implementação
+## Situação verificada
 
-1. Tornar o lexer/parser 0.3 executáveis e cobertos por testes.
-2. Implementar AST, verificador de tipos e bytecode 0.3.
-3. Completar a VM e gerar binários Linux/Android arm64.
-4. Disponibilizar CLI para Termux e validar em Android real.
-5. Implementar os intrinsics de UI, arquivos, teclado e ciclo de vida Android.
-6. Empacotar o Nyson Studio em APK e publicar artefato assinado de teste.
-7. Compartilhar projeto, editor e runtime entre APK e Termux.
+- O Stage 0 existente é um bootstrap C compactado, construído para Linux x64 pelo workflow próprio.
+- O lexer/parser 0.3 estão escritos em Nyson, mas são uma implementação inicial e ainda não estão integrados ao Stage 0.
+- A gramática 0.3 ainda não implementa todos os módulos, imports, records e intrinsics necessários.
+- O runtime de worlds, estados e eventos 0.3 não está pronto.
+- O contrato Android em `apps/studio/platform.nys` é uma especificação, não uma API executável.
+- O modelo do produto está em `apps/studio/studio.nys`.
+- Não existe APK nativo do Nyson Studio neste momento.
+- O workflow que construía um editor Kotlin foi removido. Ele não será usado para declarar o Studio pronto.
 
-## Critério para declarar APK pronto
+## Plano técnico
 
-O APK só será anunciado como disponível depois que o workflow gerar o arquivo, o artefato for confirmado e uma instalação/abertura for validada. O pipeline Stage 0 atual produz Linux x64; não produz APK nem binário Android.
+### Fase 1 — Linguagem suficiente para o Studio
+1. Completar a gramática e o parser para módulos, imports, records, procedures, intrinsics e chamadas.
+2. Criar AST estável, diagnósticos com linha/coluna e testes de regressão.
+3. Implementar verificador de tipos, resolução de símbolos e validação de capacidades.
 
-## Estado
+### Fase 2 — Runtime Nyson
+1. Definir bytecode 0.3 versionado.
+2. Implementar execução de procedures, worlds, state e eventos.
+3. Implementar erros, limites de memória e cancelamento.
+4. Integrar o frontend 0.3 ao pipeline CI sem quebrar o Stage 0 existente.
 
-- [x] Definição do produto e arquitetura compartilhada.
-- [x] Modelo inicial do Studio escrito em Nyson.
-- [x] Contrato inicial dos intrinsics de plataforma.
-- [ ] Frontend 0.3 executável.
-- [ ] Runtime/CLI Android arm64.
-- [ ] Editor gráfico Android.
-- [ ] APK instalável e validado.
+### Fase 3 — Interface Nyson
+1. Definir uma árvore declarativa de UI em Nyson.
+2. Implementar layout, texto, botões, campos, listas, abas, painéis e editor.
+3. Conectar eventos da UI aos listeners Nyson.
+4. Implementar realce léxico e diagnósticos usando o próprio lexer.
+
+### Fase 4 — Android e Termux
+1. Compilar o runtime para Android ARM64.
+2. Implementar somente intrinsics de plataforma: janela, renderização de views, teclado, ciclo de vida e arquivos.
+3. Executar `apps/studio/studio.nys` sem uma segunda implementação da aplicação.
+4. Disponibilizar CLI Termux usando o mesmo compilador e runtime.
+
+### Fase 5 — APK
+1. Empacotar runtime ARM64, biblioteca Nyson e fontes do Studio.
+2. Gerar APK em GitHub Actions.
+3. Testar instalação, abertura, edição, teclado, criação de projeto e persistência em Android real.
+4. Publicar artifact somente após testes concluídos.
+
+## Critérios de aceite
+
+- A tela principal é criada a partir de código Nyson.
+- Os botões e interações disparam eventos Nyson.
+- O explorador e o editor são controlados por estado Nyson.
+- Abrir/salvar usa intrinsics mínimos de arquivos, chamados pela aplicação Nyson.
+- Nenhuma lógica de produto está duplicada em Kotlin/Java/Dart/JS.
+- O APK executa o mesmo núcleo de linguagem disponível no Termux.
+
+## Proteção do Stage 0
+
+O Stage 0 e seu workflow Linux x64 devem continuar isolados. A implementação Android não pode alterar silenciosamente a ABI, os testes ou os artefatos já validados do bootstrap.
