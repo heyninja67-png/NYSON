@@ -1,8 +1,8 @@
 // Interactive Nyson Studio host protocol runner.
-// MIGRATION STATUS: Nyson owns editor buffer, keyboard editing, cursor,
-// selection, caret/glyph layout, and syntax highlighting. The Android host
-// still interprets UI tree/layout records, hit-tests controls, paints primitive
-// shapes/text, and bridges SAF file operations. It is not yet a minimal host.
+// MIGRATION STATUS: Nyson owns editor state, keyboard semantics, layout,
+// visibility-aware hit-testing, UI actions, syntax highlighting and draw frames.
+// Android C only forwards raw input, rasterizes low-level primitives, manages
+// the surface/process and calls the SAF platform adapter.
 use std.io as io
 use std.text as text
 use std.collections as collections
@@ -40,7 +40,6 @@ fn drain_platform_effects(studio) {
     var effect = null
     while worlds.pending_effect_count(studio) > 0 {
         effect = worlds.take_effect(studio)
-        io.write_line("TRACE_EFFECT\t" + effect.name)
         if effect.name == "ui_render_tree" or effect.name == "ui_render_layout" {
             // Nyson emits the resolved drawing frame after state transitions.
         } else if effect.name == "ui_set_binding" {
@@ -384,22 +383,15 @@ let sources = [
     {source: io.read_text("apps/studio/termux.nys")},
     {source: io.read_text("apps/studio/renderer.nys")}
 ]
-io.write_line("TRACE_BEFORE_GRAPH")
 let graph = pipeline.resolve_modules(sources, "nyson.studio.app")
-io.write_line("TRACE_AFTER_GRAPH")
 let app_program = graph.programs[graph.programs.length - 1]
 let imports = worlds.link_imports(graph, "nyson.studio.app")
-io.write_line("TRACE_AFTER_LINK")
 let studio = worlds.create_instance_with_imports(app_program, "NysonStudioApplication", imports)
 worlds.dispatch_event(studio, "ApplicationStarted", {})
-io.write_line("TRACE_AFTER_DISPATCH")
 worlds.execute_next(studio)
 drain_platform_effects(studio)
-io.write_line("TRACE_AFTER_DRAIN")
 emit_draw_frame(studio)
-io.write_line("TRACE_AFTER_FRAME")
 emit_editor_view(studio)
-io.write_line("TRACE_AFTER_EDITOR")
 io.write_line("READY")
 
 var running = true
