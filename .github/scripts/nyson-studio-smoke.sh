@@ -37,4 +37,5 @@ grep -q "NYSON" build/nyson-studio-window.xml
 grep -q "STUDIO" build/nyson-studio-window.xml
 grep -q "Abrir pasta" build/nyson-studio-window.xml
 grep -q "Salvar" build/nyson-studio-window.xml
+adb logcat -d -s NysonLayout:D | grep -q "workspace"
 echo "Nyson Studio emulator smoke test passed."
