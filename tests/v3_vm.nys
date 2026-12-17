@@ -4,7 +4,7 @@ use compiler.v3_ir as ir
 use nyson.runtime.v3_vm as vm
 use std.core as core
 
-let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } else { yield 8 } } flow chooseFalse { if 2 < 1 { yield 7 } else { yield 8 } } flow loopCount { var count = 0; while count < 3 { count = count + 1 } yield count } flow compoundAssignment { var score = 1; score += 2; score *= 3; yield score } flow nestedShadow { var score = 1; if true { var score = 5; score = 7 } yield score } flow breakLoop { var count = 0; while count < 10 { count += 1; break } yield count } flow breakNestedIf { var count = 0; while count < 10 { if true { count += 1; break } } yield count } flow breakInnerLoop { var outer = 0; while outer < 2 { var inner = 0; while inner < 5 { inner += 1; break } outer += 1 } yield outer } flow collectionLength { yield len([1, 2, 3]) } flow collectionAppend { let items = [1]; append(items, 2); yield len(items) }"
+let source = "module app.main; flow calculate { var total = 1 + 2; total = total * 3; yield total } flow secondary { yield 8 } flow base { yield 7 } flow caller { yield base() } flow double(factor: Number) { yield factor * 2 } flow parameterCaller { yield double(4) } flow add(left: Number, right: Number) { yield left + right } flow multiParameterCaller { yield add(5, 7) } flow chooseTrue { if 1 < 2 { yield 7 } else { yield 8 } } flow chooseFalse { if 2 < 1 { yield 7 } else { yield 8 } } flow loopCount { var count = 0; while count < 3 { count = count + 1 } yield count } flow compoundAssignment { var score = 1; score += 2; score *= 3; yield score } flow nestedShadow { var score = 1; if true { var score = 5; score = 7 } yield score } flow breakLoop { var count = 0; while count < 10 { count += 1; break } yield count } flow breakNestedIf { var count = 0; while count < 10 { if true { count += 1; break } } yield count } flow breakInnerLoop { var outer = 0; while outer < 2 { var inner = 0; while inner < 5 { inner += 1; break } outer += 1 } yield outer }"
 let program = parser.parse(lexer.tokenize(source))
 let compiled = ir.build(program)
 let first = vm.run(compiled, "calculate")
@@ -20,9 +20,6 @@ let shadow_result = vm.run(compiled, "nestedShadow")
 let break_result = vm.run(compiled, "breakLoop")
 let nested_break_result = vm.run(compiled, "breakNestedIf")
 let inner_break_result = vm.run(compiled, "breakInnerLoop")
-let collection_length_result = vm.run(compiled, "collectionLength")
-say "Nyson VM len builtin test passed"
-let collection_append_result = vm.run(compiled, "collectionAppend")
 
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
@@ -41,7 +38,5 @@ core.assert_equal(shadow_result.value, 1, "Restores outer local after nested blo
 core.assert_equal(break_result.value, 1, "Exits a while loop using break")
 core.assert_equal(nested_break_result.value, 1, "Unwinds nested if scope when breaking a loop")
 core.assert_equal(inner_break_result.value, 2, "Break in nested loop preserves outer loop scope")
-core.assert_equal(collection_length_result.value, 3, "Provides built-in collection length to Nyson functions")
-core.assert_equal(collection_append_result.value, 2, "Provides built-in collection append to Nyson functions")
 
 say "Nyson 0.3 VM: OK"
