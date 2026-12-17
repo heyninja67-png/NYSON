@@ -33,6 +33,9 @@ jobs:
             ./build/nyson check "$file"
           done
 
+      - name: Check Nyson 0.3 frontend source contracts
+        run: bash tests/v3/check-source-contract.sh
+
       - name: Run Nyson bootstrap examples
         run: |
           ./build/nyson eval examples/hello.nys
