@@ -53,9 +53,9 @@ jobs:
           ./build/nyson eval tests/v3_modules.nys
           ./build/nyson eval tests/studio_modules.nys
           ./build/nyson eval apps/studio/boot.nys
-          printf 'EVENT\\tStudioUiAction\\t{"action":"project.open","value":"","number":0}\\nQUIT\\n' | ./build/nyson eval apps/studio/runner.nys > build/studio-host-protocol.log
-          grep -q '^NODE\\t' build/studio-host-protocol.log
-          grep -q '^PICK_DIRECTORY\\tProjectDirectorySelected
+          printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\nQUIT\n' | ./build/nyson eval apps/studio/runner.nys > build/studio-host-protocol.log
+          grep -q '^NODE' build/studio-host-protocol.log
+          grep -Fq $'PICK_DIRECTORY\tProjectDirectorySelected' build/studio-host-protocol.log
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
 
