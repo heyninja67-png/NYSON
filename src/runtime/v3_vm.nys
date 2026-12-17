@@ -20,9 +20,19 @@ fn pop(state) {
 }
 
 fn binary(operator, left, right) {
-    if operator == "+" { return left + right }
+    if operator == "+" {
+        say "binary plus"
+        say left
+        say right
+        return left + right
+    }
     if operator == "-" { return left - right }
-    if operator == "*" { return left * right }
+    if operator == "*" {
+        say "binary multiply"
+        say left
+        say right
+        return left * right
+    }
     if operator == "/" { return left / right }
     if operator == "%" { return left % right }
     if operator == "==" { return left == right }
