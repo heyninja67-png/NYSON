@@ -1,0 +1,7 @@
+# Nyson source files. This override becomes effective in GitHub language stats
+# once GitHub Linguist adds Nyson to its supported language registry.
+*.nys linguist-language=Nyson
+
+# This is a Bash test harness, not part of the Nyson language implementation.
+# Keep tooling from making the repository appear to be a Shell project.
+tests/v3/check-source-contract.sh linguist-detectable=false
