@@ -134,13 +134,7 @@ static int start_runner(Host*h){
 }
 
 static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
-static void protocol(Host*h,char*line){if(!strncmp(line,"FOCUS\t",6)){h->focused=!strcmp(line+6,"source-editor");if(h->focused)ANativeActivity_showSoftInput(h->app->activity,ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);return;}
- if(!strncmp(line,"EDITOR_BEGIN\t",13)){h->editor_glyph_count=0;h->editor_selection_count=0;h->editor_has_content=atoi(line+13)>0;h->editor_cursor_visible=0;return;}
- if(!strncmp(line,"EDITOR_GLYPH\t",13)){char*first=line+13;char*t1=strchr(first,'\t');if(!t1)return;*t1=0;char*second=t1+1;char*t2=strchr(second,'\t');if(!t2)return;*t2=0;if(h->editor_glyph_count<EDITOR_CAP){EditorGlyph*g=&h->editor_glyphs[h->editor_glyph_count++];g->x=atoi(first);g->y=atoi(second);json_decode(t2+1,g->text,sizeof(g->text));}return;}
- if(!strncmp(line,"EDITOR_SELECTION\t",17)){if(h->editor_selection_count<EDITOR_CAP){EditorSelectionRect*s=&h->editor_selections[h->editor_selection_count++];sscanf(line+17,"%d\t%d\t%d\t%d",&s->x,&s->y,&s->w,&s->h);}return;}
- if(!strncmp(line,"EDITOR_CURSOR\t",14)){sscanf(line+14,"%d\t%d",&h->editor_cursor_x,&h->editor_cursor_y);h->editor_cursor_visible=1;return;}
- if(!strcmp(line,"EDITOR_END"))return;
-if(!strncmp(line,"PICK_DIRECTORY\t",15)||!strncmp(line,"FS_LIST\t",8)||!strncmp(line,"FS_READ\t",8)||!strncmp(line,"FSstatic void protocol(Host*h,char*line){
+static void protocol(Host*h,char*line){
  if(!strcmp(line,"FRAME_BEGIN")){h->draw_count=0;return;}
  if(!strncmp(line,"DRAW_RECT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];memset(c,0,sizeof(*c));c->kind=1;sscanf(line+10,"%d\t%d\t%d\t%d\t%31s",&c->x,&c->y,&c->w,&c->h,c->color);}return;}
  if(!strncmp(line,"DRAW_TEXT\t",10)){if(h->draw_count<512){DrawCommand*c=&h->draw_commands[h->draw_count++];char raw[512]={0};memset(c,0,sizeof(*c));c->kind=2;if(sscanf(line+10,"%d\t%d\t%d\t%511[^\n]",&c->x,&c->y,&c->scale,raw)==4)json_decode(raw,c->text,sizeof(c->text));}return;}
