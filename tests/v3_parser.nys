@@ -1,0 +1,17 @@
+use compiler.v3_lexer as lexer
+use compiler.v3_parser as parser
+use std.core as core
+
+let source = "module app.main; record Count { value: Number } world Counter { state count: Count = 0 } proc start() -> Unit { when true { emit Changed() } } flow refresh { yield none }"
+let tokens = lexer.tokenize(source)
+let program = parser.parse(tokens)
+
+core.assert_equal(program.kind, "PROGRAM", "Creates program root")
+core.assert_equal(program.children[0].kind, "RECORD", "Parses record declaration")
+core.assert_equal(program.children[0].name, "Count", "Keeps record name")
+core.assert_equal(program.children[1].kind, "WORLD", "Parses world declaration")
+core.assert_equal(program.children[1].name, "Counter", "Keeps world name")
+core.assert_equal(program.children[2].kind, "PROC", "Parses proc declaration")
+core.assert_equal(program.children[2].name, "start", "Keeps proc name")
+core.assert_equal(program.children[3].kind, "FLOW", "Parses flow declaration")
+say "Nyson 0.3 structural parser: OK"
