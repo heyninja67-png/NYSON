@@ -315,7 +315,7 @@ fn parse_statement_expression(kind, segment) {
         if assignment_index >= collections.length(segment) or segment[assignment_index].kind != "=" {
             native.raise_error("Esperado '=' na declaração local")
         }
-        let initializer = collections.slice(segment, assignment_index + 1, collections.length(segment))
+        let initializer = statement_expression_tokens(segment, assignment_index + 1, false)
         return {kind: "DECLARE", name: segment[1].value, mutable: kind == "VAR", declared_type: declared_type, value: expression_from_tokens(initializer)}
     }
     if kind == "EXPRESSION" {
