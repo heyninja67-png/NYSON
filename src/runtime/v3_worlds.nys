@@ -334,15 +334,6 @@ fn evaluate_runtime_expression(expression, instance, locals) {
     }
     if expression.kind == "CALL" {
         let callee = expression.children[0]
-        if callee.kind == "GET" and callee.children[0].kind == "NAME" and callee.children[0].value == "native" {
-            let arguments = []
-            for each argument in expression.arguments {
-                collections.push(arguments, evaluate_runtime_expression(argument, instance, locals))
-            }
-            if callee.name == "text_length" { return native.text_length(arguments[0]) }
-            if callee.name == "text_slice" { return native.text_slice(arguments[0], arguments[1], arguments[2]) }
-            native.raise_error("Intrinsic nativa não permitida em listener: " + callee.name)
-        }
         if callee.kind == "GET" and callee.children[0].kind == "NAME" {
             let import_result = find_import(instance, callee.children[0].value)
             if import_result.found and collections.get(import_result.value, "kind", "") == "INTRINSIC_MODULE" {
