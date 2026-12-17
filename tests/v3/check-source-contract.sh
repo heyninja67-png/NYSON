@@ -8,6 +8,8 @@ contract="$root/tests/v3/frontend-contract.nys"
 studio="$root/apps/studio/studio.nys"
 platform="$root/apps/studio/platform.nys"
 host="$root/src/v3/compiler/host.nys"
+ast="$root/src/v3/compiler/ast.nys"
+frontend="$root/src/v3/compiler/frontend.nys"
 
 require_pattern() {
   local file="$1"
@@ -19,6 +21,14 @@ require_pattern() {
   fi
   echo "OK: $label"
 }
+
+# Shared AST records and public frontend entry points.
+require_pattern "$ast" "record Token" "shared Token record"
+require_pattern "$ast" "record Node" "shared Node record"
+require_pattern "$frontend" "proc tokenize\\(" "frontend tokenize entry point"
+require_pattern "$frontend" "proc parse_source\\(" "frontend parse entry point"
+require_pattern "$frontend" "lexer.scan" "frontend lexer integration"
+require_pattern "$frontend" "parser.parse" "frontend parser integration"
 
 # Lexer vocabulary coverage. This guards the 0.3 source contract; it does not
 # claim to execute the 0.3 lexer implementation.
