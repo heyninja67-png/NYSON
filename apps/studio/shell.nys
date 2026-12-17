@@ -1,0 +1,63 @@
+// Nyson Studio application shell.
+// This is the Nyson-owned screen/navigation model; platform.nys supplies drawing primitives only.
+
+world NysonStudioShell {
+    state activeScreen: Text = "welcome"
+    state activePanel: Text = "explorer"
+    state consoleVisible: Bool = true
+    state commandPaletteVisible: Bool = false
+    state settingsVisible: Bool = false
+    state windowTitle: Text = "Nyson Studio"
+    state notification: Text = "Pronto"
+
+    event ScreenRequested {
+        screen: Text
+    }
+
+    event PanelRequested {
+        panel: Text
+    }
+
+    event ConsoleToggled {
+        visible: Bool
+    }
+
+    event CommandPaletteToggled {
+        visible: Bool
+    }
+
+    event SettingsToggled {
+        visible: Bool
+    }
+
+    event NotificationRaised {
+        message: Text
+    }
+
+    listen ScreenRequested as request {
+        activeScreen = request.screen
+        commandPaletteVisible = false
+        settingsVisible = false
+    }
+
+    listen PanelRequested as request {
+        activePanel = request.panel
+    }
+
+    listen ConsoleToggled as request {
+        consoleVisible = request.visible
+    }
+
+    listen CommandPaletteToggled as request {
+        commandPaletteVisible = request.visible
+    }
+
+    listen SettingsToggled as request {
+        settingsVisible = request.visible
+        commandPaletteVisible = false
+    }
+
+    listen NotificationRaised as notice {
+        notification = notice.message
+    }
+}
