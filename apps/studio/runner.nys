@@ -57,6 +57,7 @@ fn drain_platform_effects(studio) {
             emit_tree_node(effect.args[0], "")
         } else if effect.name == "ui_set_binding" {
             if effect.args[0] == "projectFiles" {
+                io.write_line("FILES_BEGIN")
                 for each project_file in effect.args[1] {
                     io.write_line("FILE\t" + text.to_string(object_field(project_file, "name", "")) + "\t" + text.to_string(object_field(project_file, "path", "")))
                 }
