@@ -2,7 +2,7 @@
 set -euo pipefail
 
 mkdir -p build
-printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\nEVENT\tProjectDirectorySelected\t{"path":"/projects/demo"}\nEVENT\tProjectFilesListed\t{"path":"/projects/demo","files":[{"name":"main.nys","path":"content://demo/main.nys","directory":false}]}\nEVENT\tStudioUiAction\t{"action":"project.file-selected","value":"content://demo/main.nys","number":0}\nEVENT\tFileContentsLoaded\t{"path":"content://demo/main.nys","contents":"say hello","success":true}\nEVENT\tStudioUiAction\t{"action":"editor.content-changed","value":"say world","number":0}\nEVENT\tStudioUiAction\t{"action":"file.save","value":"","number":0}\nEVENT\tFileWriteCompleted\t{"path":"content://demo/main.nys","contents":"say world","success":true}\nQUIT\n' \
+printf 'EVENT\tStudioUiAction\t{"action":"project.open","value":"","number":0}\nEVENT\tProjectDirectorySelected\t{"path":"/projects/demo"}\nEVENT\tProjectFilesListed\t{"path":"/projects/demo","files":[{"name":"main.nys","path":"content://demo/main.nys","directory":false}]}\nEVENT\tStudioUiAction\t{"action":"project.file-selected","value":"content://demo/main.nys","number":0}\nEVENT\tFileContentsLoaded\t{"path":"content://demo/main.nys","contents":"say hello","success":true}\nEVENT\tStudioUiAction\t{"action":"editor.content-changed","value":"say world","number":0}\nEVENT\tStudioUiAction\t{"action":"file.save","value":"","number":0}\nEVENT\tFileWriteCompleted\t{"path":"content://demo/main.nys","contents":"say world","success":true}\nEVENT\tStudioUiAction\t{"action":"file.new","value":"","number":0}\nEVENT\tStudioUiAction\t{"action":"editor.content-changed","value":"say new","number":0}\nEVENT\tStudioUiAction\t{"action":"file.save","value":"","number":0}\nEVENT\tFileWriteCompleted\t{"path":"/projects/demo/untitled.nys","contents":"say new","success":true}\nQUIT\n' \
   | ./build/nyson eval apps/studio/runner.nys \
   > build/studio-host-protocol.log
 
@@ -14,4 +14,5 @@ grep -q 'FS_LIST' build/studio-host-protocol.log
 grep -q 'main.nys' build/studio-host-protocol.log
 grep -q 'FS_READ' build/studio-host-protocol.log
 grep -q 'FS_WRITE' build/studio-host-protocol.log
+grep -q 'untitled.nys' build/studio-host-protocol.log
 grep -q 'Arquivo salvo' build/studio-host-protocol.log
