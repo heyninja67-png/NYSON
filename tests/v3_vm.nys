@@ -18,11 +18,8 @@ let loop_result = vm.run(compiled, "loopCount")
 let compound_result = vm.run(compiled, "compoundAssignment")
 let shadow_result = vm.run(compiled, "nestedShadow")
 let break_result = vm.run(compiled, "breakLoop")
-say "VM checkpoint: breakLoop"
 let nested_break_result = vm.run(compiled, "breakNestedIf")
-say "VM checkpoint: breakNestedIf"
 let inner_break_result = vm.run(compiled, "breakInnerLoop")
-say "VM checkpoint: breakInnerLoop"
 
 
 core.assert_equal(first.value, 9, "Executes arithmetic and local assignment")
