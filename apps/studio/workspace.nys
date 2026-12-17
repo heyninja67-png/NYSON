@@ -1,0 +1,82 @@
+// Nyson Studio workspace model.
+// Project navigation, tabs, search and diagnostics are application state in Nyson.
+
+world NysonStudioWorkspace {
+    state projectRoot: Text = ""
+    state projectName: Text = "Sem projeto"
+    state projectFiles: List<Text> = []
+    state openTabs: List<Text> = []
+    state activeTab: Text = ""
+    state fileFilter: Text = ""
+    state selectedFile: Text = ""
+    state workspaceMessage: Text = "Abra uma pasta para começar"
+
+    event WorkspaceOpened {
+        root: Text
+        name: Text
+    }
+
+    event WorkspaceFilesLoaded {
+        files: List<Text>
+    }
+
+    event FileSelected {
+        path: Text
+    }
+
+    event TabOpened {
+        path: Text
+    }
+
+    event TabFocused {
+        path: Text
+    }
+
+    event FileFilterChanged {
+        query: Text
+    }
+
+    event WorkspaceNotice {
+        message: Text
+    }
+
+    listen WorkspaceOpened as workspace {
+        projectRoot = workspace.root
+        projectName = workspace.name
+        projectFiles = []
+        openTabs = []
+        activeTab = ""
+        selectedFile = ""
+        fileFilter = ""
+        workspaceMessage = "Carregando arquivos..."
+    }
+
+    listen WorkspaceFilesLoaded as loaded {
+        projectFiles = loaded.files
+        workspaceMessage = "Projeto carregado"
+    }
+
+    listen FileSelected as selected {
+        selectedFile = selected.path
+        workspaceMessage = "Arquivo selecionado"
+    }
+
+    listen TabOpened as opened {
+        activeTab = opened.path
+        selectedFile = opened.path
+        workspaceMessage = "Editando " + opened.path
+    }
+
+    listen TabFocused as focused {
+        activeTab = focused.path
+        selectedFile = focused.path
+    }
+
+    listen FileFilterChanged as filter {
+        fileFilter = filter.query
+    }
+
+    listen WorkspaceNotice as notice {
+        workspaceMessage = notice.message
+    }
+}
