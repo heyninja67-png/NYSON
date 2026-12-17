@@ -6,6 +6,16 @@ module nyson.studio.app
 
 use nyson.studio.platform as platform
 use nyson.studio.view_tree as view
+use nyson.studio.studio as studio
+use nyson.studio.commands as commands
+use nyson.studio.diagnostics as diagnostics
+use nyson.studio.editor as editor
+use nyson.studio.shell as shell
+use nyson.studio.syntax_highlighting as syntax_highlighting
+use nyson.studio.theme as theme
+use nyson.studio.ui_runtime as ui_runtime
+use nyson.studio.workspace as workspace
+use nyson.studio.termux as termux
 
 world NysonStudioApplication {
     state started: Bool = false
