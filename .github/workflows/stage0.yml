@@ -52,6 +52,7 @@ jobs:
           ./build/nyson eval tests/v3_pipeline.nys
           ./build/nyson eval tests/v3_modules.nys
           ./build/nyson eval tests/studio_modules.nys
+          ./build/nyson eval apps/studio/boot.nys
           ./build/nyson eval tests/v3_worlds.nys
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
