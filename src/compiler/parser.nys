@@ -68,7 +68,7 @@ fn parse_statement(parser) {
             alias = expect(parser, "IDENTIFIER", "Esperado alias do módulo").value
         }
         match(parser, [";"])
-        return node("IMPORT", {module: module_name, alias: alias}, [])
+        return node("IMPORT", {"module": module_name, alias: alias}, [])
     }
 
     if match(parser, ["LET", "CONST"]) {
