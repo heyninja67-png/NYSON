@@ -267,6 +267,8 @@ fn evaluate_runtime_expression(expression, instance, locals) {
     }
     if expression.kind == "CALL" {
         let callee = expression.children[0]
+        say "Listener call callee kind: " + callee.kind
+        if callee.kind == "GET" { say "Listener call namespace kind: " + callee.children[0].kind }
         if callee.kind == "GET" and callee.children[0].kind == "NAME" {
             let import_result = find_import(instance, callee.children[0].value)
             if import_result.found and collections.get(import_result.value, "kind", "") == "INTRINSIC_MODULE" {
