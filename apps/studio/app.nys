@@ -68,6 +68,7 @@ world NysonStudioApplication {
     event EditorCursorMoved { offset: Count }
     event EditorSelectionChanged { start: Count, finish: Count }
     event EditorKeyPressed { key: Text, text: Text, shift: Bool, ctrl: Bool }
+    event EditorClipboardLoaded { contents: Text }
     event PointerPressed { x: Count, y: Count }
     event CompilerBuildCompleted { success: Bool, output: Text }
     event CompilerExecutionCompleted { success: Bool, output: Text }
@@ -259,6 +260,34 @@ world NysonStudioApplication {
                 selectionEnd = cursorOffset
                 changed = true
             }
+        } otherwise when key.ctrl and key.key == "COPY" {
+            first = selectionStart
+            last = selectionEnd
+            when first > last {
+                first = selectionEnd
+                last = selectionStart
+            }
+            when first != last {
+                platform.clipboard_write_text(platform.text_slice(editorBuffer, first, last))
+            }
+        } otherwise when key.ctrl and key.key == "CUT" {
+            first = selectionStart
+            last = selectionEnd
+            when first > last {
+                first = selectionEnd
+                last = selectionStart
+            }
+            when first != last {
+                platform.clipboard_write_text(platform.text_slice(editorBuffer, first, last))
+                editorBuffer = platform.text_slice(editorBuffer, 0, first) + platform.text_slice(editorBuffer, last, length)
+                cursorOffset = first
+                selectionAnchor = cursorOffset
+                selectionStart = cursorOffset
+                selectionEnd = cursorOffset
+                changed = true
+            }
+        } otherwise when key.ctrl and key.key == "PASTE" {
+            platform.clipboard_read_text("EditorClipboardLoaded")
         } otherwise when key.key == "BACKSPACE" or key.key == "DELETE" {
             when first > last {
                 first = selectionEnd
@@ -406,6 +435,33 @@ world NysonStudioApplication {
         platform.ui_set_binding("editorCursor", cursorOffset)
         platform.ui_set_binding("editorSelectionStart", selectionStart)
         platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+    }
+
+    listen EditorClipboardLoaded as pasted {
+        var first = selectionStart
+        var last = selectionEnd
+        var length = platform.text_length(editorBuffer)
+        when first > last {
+            first = selectionEnd
+            last = selectionStart
+        }
+        when pasted.contents != "" {
+            undoBuffer = editorBuffer
+            undoAvailable = true
+            redoAvailable = false
+            editorBuffer = platform.text_slice(editorBuffer, 0, first) + pasted.contents + platform.text_slice(editorBuffer, last, length)
+            cursorOffset = first + platform.text_length(pasted.contents)
+            selectionAnchor = cursorOffset
+            selectionStart = cursorOffset
+            selectionEnd = cursorOffset
+            status = "Alterações não salvas"
+            platform.ui_set_binding("editorBuffer", editorBuffer)
+            platform.ui_set_binding("editorCursor", cursorOffset)
+            platform.ui_set_binding("editorSelectionStart", selectionStart)
+            platform.ui_set_binding("editorSelectionEnd", selectionEnd)
+            platform.ui_set_binding("dirty", dirty)
+            platform.ui_set_binding("status", status)
+        }
     }
 
     listen EditorCursorMoved as moved {
