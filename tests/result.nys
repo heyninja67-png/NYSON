@@ -1,0 +1,19 @@
+use std.core as core
+use std.result as result
+
+let present = result.some("Nyson")
+let missing = result.none()
+let success = result.ok(42)
+let failure = result.err("falhou")
+
+core.assert_equal(result.is_some(present), true, "Option some")
+core.assert_equal(result.is_none(missing), true, "Option none")
+core.assert_equal(result.unwrap_or(present, "fallback"), "Nyson", "Option unwrap")
+core.assert_equal(result.unwrap_or(missing, "fallback"), "fallback", "Option fallback")
+core.assert_equal(result.is_ok(success), true, "Result ok")
+core.assert_equal(result.is_err(failure), true, "Result err")
+core.assert_equal(result.value_or(success, 0), 42, "Result value")
+core.assert_equal(result.value_or(failure, 0), 0, "Result fallback")
+core.assert_equal(result.error_or(failure, ""), "falhou", "Result error")
+
+say "result stdlib: OK"
