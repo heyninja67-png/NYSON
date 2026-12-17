@@ -30,6 +30,33 @@ fn lookup_named(entries, name) {
     return {found: false, value: null}
 }
 
+fn collect_event_fields(member) {
+    let fields = []
+    let inside = false
+    let expect_name = false
+    for each token in member.tokens {
+        if token.kind == "{" {
+            inside = true
+            expect_name = true
+        } else if token.kind == "}" {
+            inside = false
+        } else if inside and token.kind == "," {
+            expect_name = true
+        } else if inside and expect_name {
+            collections.push(fields, token.value)
+            expect_name = false
+        }
+    }
+    return fields
+}
+
+fn find_event(instance, event_name) {
+    for each event in instance.events {
+        if event.name == event_name { return {found: true, value: event} }
+    }
+    return {found: false, value: null}
+}
+
 fn evaluate_initializer(expression, values, states) {
     if expression == null { return null }
     if expression.kind == "NUMBER" { return text.to_number(expression.value) }
@@ -111,7 +138,7 @@ fn create_instance_with_imports(program, world_name, imports) {
     }
     for each member in world.children[1].statements {
         if member.kind == "EVENT" {
-            collections.push(events, member.name)
+            collections.push(events, {name: member.name, fields: collect_event_fields(member)})
         }
         if member.kind == "LISTEN" {
             collections.push(listeners, {event: member.name, binding: member.binding, body: member.children})
@@ -136,7 +163,7 @@ fn set_state(instance, name, value) {
 }
 
 fn dispatch_event(instance, event_name, payload) {
-    if not collections.contains(instance.events, event_name) {
+    if not find_event(instance, event_name).found {
         native.raise_error("Evento não declarado no world " + instance.name + ": " + event_name)
     }
 
@@ -244,6 +271,28 @@ fn evaluate_runtime_expression(expression, instance, locals) {
     native.raise_error("Expressão ainda não executável em listener: " + expression.kind)
 }
 
+fn emit_runtime_event(instance, expression, locals) {
+    if expression == null or expression.kind != "CALL" or expression.children[0].kind != "NAME" {
+        native.raise_error("emit exige uma chamada de evento Nyson")
+    }
+    let event_name = expression.children[0].value
+    let event_result = find_event(instance, event_name)
+    if not event_result.found {
+        native.raise_error("Evento emitido não declarado: " + event_name)
+    }
+    let event = event_result.value
+    if collections.length(expression.arguments) != collections.length(event.fields) {
+        native.raise_error("Quantidade incorreta de argumentos para evento: " + event_name)
+    }
+    let payload_fields = []
+    let index = 0
+    while index < collections.length(event.fields) {
+        collections.push(payload_fields, {name: event.fields[index], value: evaluate_runtime_expression(expression.arguments[index], instance, locals)})
+        index += 1
+    }
+    return dispatch_event(instance, event_name, {kind: "OBJECT", fields: payload_fields})
+}
+
 fn execute_listener_statements(instance, statements, locals) {
     let returned = false
     let result = null
@@ -257,7 +306,9 @@ fn execute_listener_statements(instance, statements, locals) {
     for each statement in statements {
         if returned { return {returned: true, value: result} }
 
-        if statement.kind == "YIELD" or statement.kind == "RETURN" {
+        if statement.kind == "EMIT" {
+            emit_runtime_event(instance, statement.expression, locals)
+        } else if statement.kind == "YIELD" or statement.kind == "RETURN" {
             result = evaluate_runtime_expression(statement.expression, instance, locals)
             returned = true
         } else if statement.kind == "LET" or statement.kind == "VAR" {
