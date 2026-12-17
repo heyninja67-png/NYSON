@@ -1,3 +1,5 @@
+module nyson.studio.diagnostics
+
 // Nyson Studio diagnostics and problem list.
 record StudioDiagnostic {
     severity: Text
