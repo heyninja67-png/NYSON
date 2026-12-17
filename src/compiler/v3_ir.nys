@@ -124,6 +124,24 @@ fn compile_statement(statement, code) {
     native.raise_error("Instrução não suportada pelo IR: " + statement.kind)
 }
 
+fn read_parameters(header_tokens) {
+    let parameters = []
+    let index = 0
+    let token = null
+    while index < collections.length(header_tokens) and header_tokens[index].kind != "(" { index += 1 }
+    if index < collections.length(header_tokens) { index += 1 }
+    while index < collections.length(header_tokens) and header_tokens[index].kind != ")" {
+        token = header_tokens[index]
+        if token.kind == "IDENTIFIER" {
+            collections.push(parameters, token.value)
+            index += 1
+            while index < collections.length(header_tokens) and header_tokens[index].kind != "," and header_tokens[index].kind != ")" { index += 1 }
+        } else { index += 1 }
+        if index < collections.length(header_tokens) and header_tokens[index].kind == "," { index += 1 }
+    }
+    return parameters
+}
+
 fn build(program) {
     if program == null or program.kind != "PROGRAM" {
         native.raise_error("IR exige raiz PROGRAM")
@@ -138,7 +156,7 @@ fn build(program) {
                     compile_statement(statement, function_code)
                 }
             }
-            collections.push(result.functions, {name: declaration.name, code: function_code})
+            collections.push(result.functions, {name: declaration.name, params: read_parameters(declaration.children[0].tokens), code: function_code})
         }
     }
     return result
