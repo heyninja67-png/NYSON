@@ -268,7 +268,7 @@ fn parse_body_tokens(tokens) {
 
             if depth == 0 and (token.kind == ";" or cursor == length) {
                 reading = false
-            } else if depth == 0 and cursor < length and cursor > start + 1 and collections.contains(["STATE", "VALUE", "DERIVE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], tokens[cursor].kind) {
+            } else if depth == 0 and cursor < length and cursor > start + 1 and tokens[cursor - 1].kind != "." and collections.contains(["STATE", "VALUE", "DERIVE", "WHEN", "OTHERWISE", "EMIT", "YIELD", "LISTEN", "GRANT", "AWAIT", "SPAWN", "LET", "VAR", "RETURN", "WHILE", "IF", "ELSE", "BREAK"], tokens[cursor].kind) {
                 reading = false
             }
         }
