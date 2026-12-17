@@ -128,7 +128,14 @@ fn visit_statements(statements, state) {
         }
         visit_expression(statement.expression, state)
         visit_expression(statement.condition, state)
+        if statement.condition != null and collections.contains(["IF", "WHILE", "WHEN"], statement.kind) {
+            let condition_type = infer_expression_type(statement.condition, state)
+            if condition_type != "Bool" and condition_type != "Any" {
+                fail(state, "Condição de " + statement.kind + " exige Bool")
+            }
+        }
         visit_statements(statement.children, state)
+        visit_statements(statement.else_children, state)
     }
 }
 
