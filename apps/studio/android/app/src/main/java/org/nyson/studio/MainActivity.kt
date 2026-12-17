@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private var runnerWriter: BufferedWriter? = null
     private var pickerCallback = ""
     private var ready = false
+    private var activityResumed = false
     private var saveButton: Button? = null
     private var statusView: TextView? = null
 
@@ -158,6 +159,7 @@ class MainActivity : ComponentActivity() {
                 val node = StudioNode(parts[1], parts[2], parts[3])
                 runOnUiThread {
                     synchronized(nodes) {
+                        if (nodes.containsKey(node.id)) return@synchronized
                         nodes[node.id] = node
                         if (node.parentId.isEmpty()) rootId = node.id
                         else nodes[node.parentId]?.children?.add(node.id)
@@ -219,6 +221,7 @@ class MainActivity : ComponentActivity() {
             "READY" -> {
                 ready = true
                 android.util.Log.i("NysonHost", "Studio ready")
+                if (activityResumed) sendEvent("ApplicationResumed", JSONObject())
                 runOnUiThread {
                     rootId?.let { nodes[it]?.view?.let { root -> setContentView(root) } }
                     pendingBindings.forEach { (key, value) -> applyBinding(key, value) }
@@ -523,6 +526,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    override fun onResume() {
+        super.onResume()
+        activityResumed = true
+        if (ready) sendEvent("ApplicationResumed", JSONObject())
+    }
+
+    override fun onPause() {
+        if (activityResumed && ready) sendEvent("ApplicationPaused", JSONObject())
+        activityResumed = false
+        super.onPause()
+    }
 
     override fun onDestroy() {
         try {
