@@ -99,7 +99,7 @@ Nyson 0.3 é uma ruptura de linguagem. A sintaxe 0.2 não será reinterpretada s
 ## Estado
 
 - [x] Modelo conceitual e gramática inicial.
-- [x] Primeiro lexer 0.3 em Nyson.
+- [x] Primeiro lexer 0.3 em Nyson.\n- [x] Modelo compartilhado de tokens/AST e pontos de entrada do frontend em Nyson (ainda sem execução validada).
 - [x] Parser ampliado em fonte Nyson para módulos/imports, records, procedures, intrinsics e expressões postfix.
 - [ ] Testes executáveis do frontend 0.3.
 - [ ] Diagnósticos estruturados e recuperação de erros.
