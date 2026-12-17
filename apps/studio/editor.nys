@@ -69,8 +69,8 @@ world NysonStudioEditor {
 
     listen EditorInsertRequested as insertion {
         when not readOnly {
-            let before = text_slice(buffer, 0, selectionStart)
-            let after = text_slice(buffer, selectionEnd, text_length(buffer))
+            let before = platform.text_slice(buffer, 0, selectionStart)
+            let after = text_slice(buffer, selectionEnd, platform.text_length(buffer))
             buffer = before + insertion.text + after
             cursorOffset = selectionStart + text_length(insertion.text)
             selectionStart = cursorOffset
