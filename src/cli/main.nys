@@ -1,6 +1,9 @@
 module nyson.cli
 
 use compiler.compiler as compiler
+use std.collections as collections
+use std.io as io
+use std.paths as paths
 
 fn main(arguments) {
     if collections.length(arguments) < 2 {
