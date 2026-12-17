@@ -58,6 +58,7 @@ world NysonStudioApplication {
     event ProjectDirectorySelected { path: Text }
     event ProjectFilesListed { path: Text, files: List<Any> }
     event FileContentsLoaded { path: Text, contents: Text, success: Bool }
+    event FileCreated { path: Text, success: Bool }
     event FileWriteCompleted { path: Text, contents: Text, success: Bool }
     event FileSelected { path: Text }
     event EditorContentChanged { contents: Text }
@@ -482,7 +483,13 @@ world NysonStudioApplication {
             status = "Abra um projeto antes de criar um arquivo"
             platform.ui_set_binding("status", status)
         } otherwise {
-            activeFile = projectRoot + "/untitled.nys"
+            platform.fs_create_file(projectRoot, "untitled.nys", "FileCreated")
+        }
+    }
+
+    listen FileCreated as created {
+        when created.success {
+            activeFile = created.path
             editorBuffer = ""
             savedBuffer = ""
             undoBuffer = ""
@@ -497,6 +504,9 @@ world NysonStudioApplication {
             platform.ui_set_binding("editorBuffer", editorBuffer)
             platform.ui_set_binding("activeFile", activeFile)
             platform.ui_set_binding("dirty", dirty)
+            platform.ui_set_binding("status", status)
+        } otherwise {
+            status = "Falha ao criar arquivo"
             platform.ui_set_binding("status", status)
         }
     }
