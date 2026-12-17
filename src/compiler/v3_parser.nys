@@ -152,7 +152,7 @@ fn statement_expression_tokens(segment, skip_first, stop_at_block) {
 }
 
 fn parse_statement_expression(kind, segment) {
-    if collections.contains(["YIELD", "RETURN", "LET", "VAR", "EMIT", "AWAIT", "SPAWN"], kind) {
+    if collections.contains(["YIELD", "RETURN", "AWAIT", "SPAWN"], kind) {
         return expression_from_tokens(statement_expression_tokens(segment, 1, true))
     }
     return null
