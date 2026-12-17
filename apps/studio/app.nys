@@ -398,7 +398,8 @@ world NysonStudioApplication {
             when target == "project-files" {
                 var row = (pointer.y - 160) / 20
                 when row >= 0 and row < projectFiles.length {
-                    emit StudioUiAction("project.file-selected", projectFiles[row].path, 0)
+                    let selected_file = projectFiles[row]
+                    emit StudioUiAction("project.file-selected", selected_file.path, 0)
                 }
             } otherwise when target == "command-palette" { emit StudioUiAction("command.palette", "", 0) }
             } otherwise when target == "save-file" { emit StudioUiAction("file.save", "", 0) }
