@@ -91,6 +91,13 @@ static int start_runner(Host*h){
         safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR\tASSET_EXTRACTION_FAILED");
         return -1;
     }
+    if(chdir(root)!=0){
+        LOGE("Cannot enter Nyson app data directory %s: %s",root,strerror(errno));
+        h->runner_error=1;
+        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR\\tCHDIR_FAILED");
+        return -1;
+    }
+    LOGI("Nyson working directory: %s",root);
     /* Never fork a live Android/JVM process. Run the Stage 0 entry point on
        a dedicated thread and bridge its standard streams through host pipes. */
     void*runtime=dlopen("libnysonruntime.so",RTLD_NOW|RTLD_LOCAL);
