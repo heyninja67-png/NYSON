@@ -10,6 +10,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +30,11 @@ typedef struct {
     struct android_app *app;
     EGLDisplay display; EGLSurface surface; EGLContext context; EGLConfig config;
     int width,height,input_fd,output_fd;
-    pid_t runner_pid;
+    pthread_t runner_thread;
+    int runner_thread_started;
+    volatile int runner_done;
+    int runner_status;
+    int (*runtime_main)(int,char**);
     char line[8192]; size_t line_len;
     DrawCommand draw_commands[512]; int draw_count;
     int focused;
@@ -69,6 +74,13 @@ static int copy_asset_manifest(AAssetManager*m,const char*manifest,const char*ro
     AAsset_close(a);LOGI("Extracted %d Nyson source assets",copied);
     return copied>0?0:-1;
 }
+static void *runner_thread_main(void *opaque){
+    Host*h=(Host*)opaque;
+    char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
+    h->runner_status=h->runtime_main(3,argv);
+    h->runner_done=1;
+    return NULL;
+}
 static int start_runner(Host*h){
     const char*root=h->app->activity->internalDataPath;
     AAssetManager*m=h->app->activity->assetManager;
@@ -78,8 +90,8 @@ static int start_runner(Host*h){
         safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR\tASSET_EXTRACTION_FAILED");
         return -1;
     }
-    /* Android blocks execve() of app-private files (errno 13). Load the
-       runtime as an APK native library and invoke its exported main(). */
+    /* Never fork a live Android/JVM process. Run the Stage 0 entry point on
+       a dedicated thread and bridge its standard streams through host pipes. */
     void*runtime=dlopen("libnysonruntime.so",RTLD_NOW|RTLD_LOCAL);
     if(!runtime){
         const char*err=dlerror();
@@ -89,44 +101,38 @@ static int start_runner(Host*h){
         return -1;
     }
     dlerror();
-    int (*runtime_main)(int,char**)= (int (*)(int,char**))dlsym(runtime,"main");
+    h->runtime_main=(int (*)(int,char**))dlsym(runtime,"main");
     const char*symerr=dlerror();
-    if(symerr||!runtime_main){
+    if(symerr||!h->runtime_main){
         LOGE("Nyson runtime has no exported main(): %s",symerr?symerr:"symbol missing");
         h->runner_error=1;
         safe_copy(h->runner_error_text,sizeof(h->runner_error_text),symerr?symerr:"main symbol missing");
         return -1;
     }
     int to[2],from[2];
-    if(pipe(to)||pipe(from)){
+    if(pipe(to)!=0||pipe(from)!=0){
         LOGE("pipe failed: %s",strerror(errno));
         return -1;
     }
-    pid_t child=fork();
-    if(child<0){
-        LOGE("fork failed: %s",strerror(errno));
+    if(dup2(to[0],STDIN_FILENO)<0||dup2(from[1],STDOUT_FILENO)<0||dup2(from[1],STDERR_FILENO)<0){
+        LOGE("stdio pipe setup failed: %s",strerror(errno));
         close(to[0]);close(to[1]);close(from[0]);close(from[1]);
         return -1;
     }
-    if(child==0){
-        dup2(to[0],STDIN_FILENO);
-        dup2(from[1],STDOUT_FILENO);
-        dup2(from[1],STDERR_FILENO);
-        close(to[0]);close(to[1]);close(from[0]);close(from[1]);
-        setvbuf(stdout,NULL,_IONBF,0);
-        setvbuf(stderr,NULL,_IONBF,0);
-        dprintf(STDOUT_FILENO,"BOOTSTRAP\tENTER_MAIN\n");
-        if(chdir(root)!=0){dprintf(STDOUT_FILENO,"ERROR\tCHDIR_FAILED errno=%d\n",errno);_exit(126);}
-        char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
-        int rc=runtime_main(3,argv);
-        _exit(rc);
-    }
     close(to[0]);close(from[1]);
+    setvbuf(stdout,NULL,_IONBF,0);
+    setvbuf(stderr,NULL,_IONBF,0);
     h->input_fd=to[1];
     h->output_fd=from[0];
-    h->runner_pid=child;
+    if(pthread_create(&h->runner_thread,NULL,runner_thread_main,h)!=0){
+        LOGE("Cannot create Nyson runtime thread");
+        close(h->input_fd);close(h->output_fd);
+        h->input_fd=h->output_fd=-1;
+        return -1;
+    }
+    h->runner_thread_started=1;
     fcntl(h->output_fd,F_SETFL,O_NONBLOCK);
-    LOGI("Nyson runtime library loaded; runner process started pid=%d",child);
+    LOGI("Nyson runtime library loaded; runner thread started");
     return 0;
 }
 static void json_decode(const char*src,char*out,size_t cap){size_t j=0;const char*p=src;if(*p=='"')p++;while(*p&&*p!='"'&&j+1<cap){if(*p=='\\'&&p[1]){p++;switch(*p){case 'n':out[j++]='\n';break;case 'r':out[j++]='\r';break;case 't':out[j++]='\t';break;default:out[j++]=*p;break;}p++;}else out[j++]=*p++;}out[j]=0;}
@@ -233,4 +239,4 @@ static int on_input(struct android_app*a,AInputEvent*e){Host*h=a->userData;if(AI
  }
  return 0;
 }
-void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);if(h.runner_pid>0){int child_status=0;pid_t child_state=waitpid(h.runner_pid,&child_status,WNOHANG);if(child_state==h.runner_pid){h.runner_pid=-1;h.runner_error=1;char status_text[128];if(WIFEXITED(child_status))snprintf(status_text,sizeof(status_text),"ERROR\tRUNNER_EXITED code=%d",WEXITSTATUS(child_status));else if(WIFSIGNALED(child_status))snprintf(status_text,sizeof(status_text),"ERROR\tRUNNER_SIGNALED signal=%d",WTERMSIG(child_status));else safe_copy(status_text,sizeof(status_text),"ERROR\tRUNNER_STOPPED");safe_copy(h.runner_error_text,sizeof(h.runner_error_text),status_text);LOGE("%s",status_text);}}draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);}if(h.runner_pid>0){int s;if(waitpid(h.runner_pid,&s,WNOHANG)==0){kill(h.runner_pid,SIGTERM);waitpid(h.runner_pid,&s,0);}}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
+void android_main(struct android_app*a){app_dummy();Host h;memset(&h,0,sizeof(h));h.app=a;g_host=&h;h.display=EGL_NO_DISPLAY;h.surface=EGL_NO_SURFACE;h.context=EGL_NO_CONTEXT;h.input_fd=h.output_fd=-1;h.runner_pid=-1;a->userData=&h;a->onAppCmd=on_command;a->onInputEvent=on_input;start_runner(&h);while(!a->destroyRequested){int events;struct android_poll_source*source;int timeout=h.output_fd>=0?16:-1;while(ALooper_pollOnce(timeout,NULL,&events,(void**)&source)>=0){if(source)source->process(a,source);if(a->destroyRequested)break;timeout=0;}read_runner(&h);if(h.runner_thread_started&&h.runner_done){h.runner_thread_started=0;h.runner_error=1;char status_text[128];snprintf(status_text,sizeof(status_text),"ERROR\tRUNNER_EXITED code=%d",h.runner_status);safe_copy(h.runner_error_text,sizeof(h.runner_error_text),status_text);LOGE("%s",status_text);}draw_frame(&h);}if(h.input_fd>=0){write(h.input_fd,"QUIT\n",5);close(h.input_fd);h.input_fd=-1;}if(h.runner_thread_started){pthread_join(h.runner_thread,NULL);h.runner_thread_started=0;}if(h.output_fd>=0)close(h.output_fd);egl_destroy(&h);}
