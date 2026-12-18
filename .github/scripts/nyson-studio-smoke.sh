@@ -22,19 +22,29 @@ adb shell am force-stop org.nyson.studio || true
 adb shell am start -n org.nyson.studio/android.app.NativeActivity
 
 ready=0
+failed=0
 for attempt in $(seq 1 90); do
-  if adb logcat -d -s NysonNative:I | grep -q "Nyson runtime READY"; then
+  current_log="$(adb logcat -d -s NysonNative:I)"
+  if grep -q "Nyson runtime READY" <<<"$current_log"; then
     ready=1
+    break
+  fi
+  if grep -Eq "RUNNER_EXITED|RUNNER_SIGNALED|Nyson runtime: ERROR|CHDIR_FAILED|FATAL EXCEPTION" <<<"$current_log"; then
+    failed=1
     break
   fi
   sleep 1
 done
 
-adb logcat -d > build/native-emulator-logcat.txt
+adb logcat -d > build/emulator-logcat.txt
 if [ "$ready" -ne 1 ]; then
   adb shell dumpsys activity activities > build/nyson-studio-activity.txt || true
-  grep -E "NysonNative|Nyson:|FATAL EXCEPTION|AndroidRuntime|ANR" build/native-emulator-logcat.txt | tail -n 180 || true
-  echo "C NativeActivity did not start the Nyson runner within 90 seconds" >&2
+  grep -E "NysonNative|Nyson:|FATAL EXCEPTION|AndroidRuntime|ANR" build/emulator-logcat.txt | tail -n 180 || true
+  if [ "$failed" -eq 1 ]; then
+    echo "Nyson runner exited before sending READY." >&2
+  else
+    echo "C NativeActivity did not start the Nyson runner within 90 seconds." >&2
+  fi
   exit 1
 fi
 
