@@ -246,7 +246,7 @@ fn emit_editor_view(studio) {
             x = editor_rect[0] + 12
             y += 18
         } else {
-            emit_draw_text(x, y, 2, character)
+            emit_draw_text_color(x, y, 16, "mono", "#DCE8F6", character)
             x += 12
         }
         offset += 1
@@ -284,61 +284,81 @@ fn emit_draw_text(x, y, scale, value) {
 fn emit_draw_node(node, studio, layouts) {
     let id = text.to_string(object_field(node, "id", ""))
     let kind = text.to_string(object_field(node, "type", ""))
+    let style = text.to_string(object_field(node, "style", ""))
     let visible_when = text.to_string(object_field(node, "visibleWhen", ""))
     let visible = true
-    if visible_when != "" {
-        visible = worlds.get_state(studio, visible_when)
-    }
+    if visible_when != "" { visible = worlds.get_state(studio, visible_when) }
     if not visible { return }
 
     let x = layout_value(layouts, id, 1)
     let y = layout_value(layouts, id, 2)
     let width = layout_value(layouts, id, 3)
     let height = layout_value(layouts, id, 4)
-    let background = text.to_string(object_field(node, "background", ""))
-    let color = background
+    let color = text.to_string(object_field(node, "background", ""))
     let label = object_field(node, "text", "")
     let binding = text.to_string(object_field(node, "textBinding", ""))
     let placeholder = object_field(node, "placeholder", "")
 
-    if color != "" {
-        emit_draw_rect(x, y, width, height, color)
-    } else if kind == "window" {
-        emit_draw_rect(x, y, width, height, "#090D16")
-    } else if kind == "button" {
-        emit_draw_rect(x + 2, y + 2, width - 4, height - 4, "#19263B")
-    } else if kind == "editor" {
-        emit_draw_rect(x, y, width, height, "#060A12")
-    } else if kind == "console" or kind == "list" {
-        emit_draw_rect(x, y, width, height, "#101725")
+    if color == "" {
+        if kind == "window" { color = "#070D18" }
+        else if id == "top-bar" { color = "#0B1728" }
+        else if id == "activity-rail" { color = "#0A1423" }
+        else if id == "project-explorer" { color = "#0D192A" }
+        else if id == "editor-area" { color = "#080F1B" }
+        else if id == "bottom-console" { color = "#0B1626" }
+        else if id == "status-bar" { color = "#071321" }
+        else if kind == "button" and id == "run-project" { color = "#176FC2" }
+        else if kind == "button" { color = "#142A43" }
+        else if kind == "editor" { color = "#080F1B" }
+        else if kind == "console" or kind == "list" { color = "#0B1727" }
     }
+    if color != "" { emit_draw_rect(x, y, width, height, color) }
 
-    if binding != "" {
-        label = worlds.get_state(studio, binding)
-    }
-    if kind == "console" {
-        label = worlds.get_state(studio, "consoleOutput")
-    }
-    if kind == "editor" and text.to_string(worlds.get_state(studio, "editorBuffer")) == "" {
-        label = placeholder
-    }
-    if kind == "text" or kind == "button" or kind == "console" {
-        emit_draw_text(x + 8, y + 8, 1, label)
+    if binding != "" { label = worlds.get_state(studio, binding) }
+    if kind == "console" { label = worlds.get_state(studio, "consoleOutput") }
+    if kind == "editor" and text.to_string(worlds.get_state(studio, "editorBuffer")) == "" { label = placeholder }
+
+    if kind == "button" {
+        let text_size = 14
+        let text_color = "#DCE9F8"
+        if id == "run-project" {
+            text_color = "#FFFFFF"
+            emit_draw_rect(x + 10, y + height - 3, width - 20, 2, "#39D5E3")
+        }
+        emit_draw_text_color(x + 13, y + (height - text_size) / 2, text_size, "sans", text_color, label)
+    } else if kind == "text" {
+        let text_size = 14
+        let text_color = "#EAF3FC"
+        if style == "brand-mark" { text_size = 21; text_color = "#47DCE7" }
+        else if style == "product-name" { text_size = 15; text_color = "#B7CBE1" }
+        else if style == "panel-heading" { text_size = 14; text_color = "#DCE9F8" }
+        else if style == "muted" { text_size = 13; text_color = "#8FA8C3" }
+        else if style == "active-tab" { text_size = 14; text_color = "#EAF3FC" }
+        else if style == "console-tab" { text_size = 12; text_color = "#829AB4" }
+        else if style == "console-tab-active" { text_size = 12; text_color = "#42D7E4" }
+        else if style == "status-left" { text_size = 11; text_color = "#86A0BA" }
+        else if style == "status-right" { text_size = 11; text_color = "#C3D7EA" }
+        emit_draw_text_color(x + 14, y + (height - text_size) / 2, text_size, "sans", text_color, label)
+        if style == "console-tab-active" { emit_draw_rect(x + 10, y + height - 2, 72, 2, "#36D6E4") }
     } else if kind == "editor" and text.to_string(worlds.get_state(studio, "editorBuffer")) == "" {
-        emit_draw_text(x + 12, y + 14, 1, label)
+        emit_draw_text_color(x + 28, y + 28, 18, "sans", "#819BB6", placeholder)
+    } else if kind == "console" {
+        emit_draw_text_color(x + 16, y + 12, 13, "mono", "#AFC4DA", label)
     } else if kind == "list" {
         let files = worlds.get_state(studio, "projectFiles")
         var row = 0
-        for each file in files {
-            emit_draw_text(x + 8, y + 8 + row * 20, 1, object_field(file, "name", ""))
-            row += 1
+        if collections.length(files) == 0 {
+            emit_draw_text_color(x + 16, y + 22, 13, "sans", "#728AA5", "Nenhum arquivo listado")
+        } else {
+            for each file in files {
+                emit_draw_text_color(x + 16, y + 12 + row * 28, 13, "sans", "#C2D5E8", object_field(file, "name", ""))
+                row += 1
+            }
         }
     }
 
     let children = object_field(node, "children", [])
-    for each child in children {
-        emit_draw_node(child, studio, layouts)
-    }
+    for each child in children { emit_draw_node(child, studio, layouts) }
 }
 
 fn emit_draw_frame(studio) {

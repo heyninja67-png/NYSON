@@ -65,6 +65,7 @@ jobs:
           cp -R src/stdlib/. "$ASSETS/src/stdlib/"
           cp apps/studio/*.nys "$ASSETS/apps/studio/"
           (cd "$ASSETS" && find src apps -type f -print | sort > nyson-assets.list)
+          printf '%s\\n' "${GITHUB_SHA}" > "$ASSETS/nyson-assets.version"
           test -s "$ASSETS/nyson-assets.list"
 
       - uses: gradle/actions/setup-gradle@v4

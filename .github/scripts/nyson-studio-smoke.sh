@@ -19,7 +19,7 @@ fi
 
 adb logcat -c
 adb shell am force-stop org.nyson.studio || true
-adb shell am start -n org.nyson.studio/android.app.NativeActivity
+adb shell am start -n org.nyson.studio/.NysonStudioActivity
 
 ready=0
 failed=0

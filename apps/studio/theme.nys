@@ -1,61 +1,48 @@
 module nyson.studio.theme
 
-// Nyson Studio visual identity: VS Code-inspired workspace structure,
-// with the deep-violet / electric-cyan / magenta identity from the supplied art.
-// All product styling is declared in Nyson and consumed by the Nyson renderer.
-
 world NysonStudioTheme {
     value productName = "NYSON STUDIO"
-    value productTagline = "THE NATIVE IDE FOR NYSON"
+    value productTagline = "IDE NATIVO PARA NYSON"
     value themeMode = "dark"
     value windowOrientation = "landscape"
-
-    // Editor-first dark surfaces.
-    value colorBackground = "#080611"
-    value colorTitleBar = "#0B0915"
-    value colorActivityBar = "#0D0B19"
-    value colorSidebar = "#100E1B"
-    value colorEditor = "#0B0A14"
-    value colorPanel = "#100D1B"
-    value colorSurface = "#151222"
-    value colorSurfaceRaised = "#1D1830"
-    value colorBorder = "#29223D"
-
-    // Nyson signature accents.
-    value colorAccent = "#42A5FF"
-    value colorAccentGlow = "#153A70"
-    value colorCyan = "#50F0F5"
-    value colorMagenta = "#F04CCB"
-    value colorViolet = "#8752FF"
-    value colorText = "#F4F2FF"
-    value colorTextMuted = "#A39BB8"
-    value colorSuccess = "#55D6A5"
-    value colorWarning = "#FFC66D"
-    value colorError = "#FF6685"
-
-    // Editor and syntax palette.
-    value colorSyntaxKeyword = "#C792EA"
-    value colorSyntaxString = "#C3E88D"
-    value colorSyntaxNumber = "#F78C6C"
-    value colorSyntaxFunction = "#82AAFF"
-    value colorSyntaxType = "#FFCB6B"
-    value colorSyntaxComment = "#77718A"
-    value colorSelection = "#29365B"
-    value colorCursor = "#50F0F5"
-    value colorLineNumber = "#625C73"
-
-    value fontInterface = "Inter"
-    value fontCode = "JetBrains Mono"
-    value editorFontSize = 14
-    value editorLineHeight = 1.55
-    value titleBarHeight = 44
-    value activityBarWidth = 52
-    value explorerWidth = 224
-    value bottomPanelHeight = 168
-    value statusBarHeight = 24
-    value panelRadius = 8
-    value controlRadius = 6
-    value compactSpacing = 6
-    value normalSpacing = 12
-    value wideSpacing = 20
+    value colorBackground = "#070D18"
+    value colorTitleBar = "#0B1728"
+    value colorActivityBar = "#0A1423"
+    value colorSidebar = "#0D192A"
+    value colorEditor = "#080F1B"
+    value colorPanel = "#0B1626"
+    value colorSurface = "#122238"
+    value colorSurfaceRaised = "#18304B"
+    value colorBorder = "#1B3552"
+    value colorAccent = "#2685E8"
+    value colorAccentGlow = "#123A66"
+    value colorCyan = "#34D7E5"
+    value colorText = "#EAF3FC"
+    value colorTextMuted = "#91A9C3"
+    value colorSuccess = "#4BD5A0"
+    value colorWarning = "#F4C66A"
+    value colorError = "#FF7185"
+    value colorSyntaxKeyword = "#68B9FF"
+    value colorSyntaxString = "#A6D98D"
+    value colorSyntaxNumber = "#F3B879"
+    value colorSyntaxFunction = "#70D9E5"
+    value colorSyntaxType = "#83B9F5"
+    value colorSyntaxComment = "#71869E"
+    value colorSelection = "#1D4770"
+    value colorCursor = "#45DCE8"
+    value colorLineNumber = "#69819B"
+    value fontInterface = "Roboto"
+    value fontCode = "Roboto Mono"
+    value editorFontSize = 16
+    value editorLineHeight = 1.5
+    value titleBarHeight = 56
+    value activityBarWidth = 64
+    value explorerWidth = 278
+    value bottomPanelHeight = 146
+    value statusBarHeight = 28
+    value panelRadius = 10
+    value controlRadius = 8
+    value compactSpacing = 8
+    value normalSpacing = 14
+    value wideSpacing = 22
 }

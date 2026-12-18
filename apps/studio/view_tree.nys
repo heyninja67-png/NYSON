@@ -1,143 +1,109 @@
-// Nyson Studio declarative view tree.
-// This is the declarative product tree. Nyson computes layout, hit-testing,
-// visibility and draw commands; Android only rasterizes low-level primitives.
-
 module nyson.studio.view_tree
 
 world NysonStudioViewTree {
     value root = {
-        type: "window",
-        id: "nyson-studio",
-        orientation: "landscape",
-        background: "#090D16",
+        type: "window", id: "nyson-studio", orientation: "landscape", background: "#070D18",
         children: [
             {
-                type: "column",
-                id: "application-shell",
+                type: "column", id: "application-shell",
                 children: [
                     {
-                        type: "row",
-                        id: "top-bar",
-                        height: 44,
+                        type: "row", id: "top-bar", height: 56, background: "#0B1728",
                         children: [
-                            { type: "text", id: "brand", text: "NYSON", style: "brand-mark" },
-                            { type: "text", id: "product", text: "STUDIO", style: "product-name" },
+                            { type: "text", id: "brand", width: 96, text: "NYSON", style: "brand-mark" },
+                            { type: "text", id: "product", width: 154, text: "STUDIO", style: "product-name" },
                             { type: "spacer" },
-                            { type: "button", id: "command-palette", text: "Buscar comando", action: "command.palette" },
-                            { type: "button", id: "save-file", text: "Salvar", action: "file.save" },
-                            { type: "button", id: "run-project", text: "Executar", action: "compiler.run", enabled: true }
+                            { type: "button", id: "command-palette", width: 204, height: 40, text: "Buscar comando", action: "command.palette" },
+                            { type: "button", id: "save-file", width: 100, height: 40, text: "Salvar", action: "file.save" },
+                            { type: "button", id: "run-project", width: 120, height: 40, text: "Executar", action: "compiler.run", enabled: true }
                         ]
                     },
                     {
-                        type: "row",
-                        id: "workspace",
+                        type: "row", id: "workspace",
                         children: [
                             {
-                                type: "column",
-                                id: "activity-rail",
-                                width: 52,
+                                type: "column", id: "activity-rail", width: 64, background: "#0A1423",
                                 children: [
-                                    { type: "button", id: "explorer", text: "Arquivos", action: "panel-explorer" },
-                                    { type: "button", id: "search", text: "Buscar", action: "panel-search" },
-                                    { type: "button", id: "extensions", text: "Extensões", action: "panel-extensions" }
+                                    { type: "button", id: "explorer", width: 64, height: 64, text: "ARQ", action: "panel-explorer" },
+                                    { type: "button", id: "search", width: 64, height: 64, text: "BUS", action: "panel-search" },
+                                    { type: "button", id: "extensions", width: 64, height: 64, text: "EXT", action: "panel-extensions" }
                                 ]
                             },
                             {
-                                type: "column",
-                                id: "project-explorer",
-                                width: 224,
+                                type: "column", id: "project-explorer", width: 278, background: "#0D192A",
                                 children: [
-                                    { type: "text", text: "EXPLORADOR", style: "panel-heading" },
-                                    { type: "text", textBinding: "projectName", style: "muted" },
-                                    { type: "button", id: "open-project", text: "Abrir pasta", action: "project.open" },
-                                    { type: "list", id: "project-files", source: "projectFiles", onSelect: "project.file-selected" },
-                                    { type: "button", id: "new-file", text: "Novo arquivo Nyson", action: "file.new" }
+                                    { type: "text", id: "explorer-heading", height: 44, text: "EXPLORADOR", style: "panel-heading" },
+                                    { type: "text", id: "project-name", height: 38, textBinding: "projectName", style: "muted" },
+                                    { type: "button", id: "open-project", height: 44, text: "Abrir pasta", action: "project.open" },
+                                    { type: "list", id: "project-files", source: "projectFiles", onSelect: "project.file-selected", grow: true },
+                                    { type: "button", id: "new-file", height: 50, text: "+  Novo arquivo .nys", action: "file.new" }
                                 ]
                             },
                             {
-                                type: "column",
-                                id: "editor-area",
-                                grow: 1,
+                                type: "column", id: "editor-area", grow: true, background: "#080F1B",
                                 children: [
                                     {
-                                        type: "row",
-                                        id: "editor-tabs",
+                                        type: "row", id: "editor-tabs", height: 44, background: "#0D1929",
                                         children: [
-                                            { type: "text", textBinding: "activeFile", style: "active-tab" }
+                                            { type: "text", id: "active-tab", width: 260, textBinding: "activeFile", style: "active-tab" },
+                                            { type: "spacer" }
                                         ]
                                     },
                                     {
-                                        type: "editor",
-                                        id: "source-editor",
-                                        language: "nyson",
+                                        type: "editor", id: "source-editor", language: "nyson",
                                         highlighter: "nyson.studio.syntax_highlighting.highlights",
-                                        textBinding: "editorBuffer",
-                                        onChange: "editor.content-changed",
-                                        onCursorChange: "editor.cursor-changed",
-                                        lineNumbers: true,
-                                        minimap: false,
-                                        placeholder: "// Comece a programar em Nyson",
-                                        grow: 1
+                                        textBinding: "editorBuffer", onChange: "editor.content-changed",
+                                        onCursorChange: "editor.cursor-changed", lineNumbers: true, minimap: false,
+                                        placeholder: "Abra uma pasta ou crie um arquivo .nys para começar.", grow: true
                                     }
                                 ]
                             }
                         ]
                     },
                     {
-                        type: "column",
-                        id: "bottom-console",
-                        height: 168,
+                        type: "column", id: "bottom-console", height: 146, background: "#0B1626",
                         children: [
                             {
-                                type: "row",
-                                id: "console-tabs",
+                                type: "row", id: "console-tabs", height: 42, background: "#0E1C2E",
                                 children: [
-                                    { type: "text", text: "PROBLEMAS", style: "console-tab" },
-                                    { type: "text", text: "SAÍDA", style: "console-tab" },
-                                    { type: "text", text: "TERMINAL", style: "console-tab-active" }
+                                    { type: "text", width: 122, text: "PROBLEMAS", style: "console-tab" },
+                                    { type: "text", width: 100, text: "SAÍDA", style: "console-tab" },
+                                    { type: "text", width: 122, text: "TERMINAL", style: "console-tab-active" }
                                 ]
                             },
-                            { type: "console", id: "integrated-console", textBinding: "consoleOutput", placeholder: "A saída do compilador aparecerá aqui." }
+                            { type: "console", id: "integrated-console", textBinding: "consoleOutput", placeholder: "A saída do compilador aparecerá aqui.", grow: true }
                         ]
                     },
                     {
-                        type: "overlay",
-                        id: "command-palette-modal",
-                        visibleWhen: "commandPaletteVisible",
+                        type: "overlay", id: "command-palette-modal", visibleWhen: "commandPaletteVisible",
                         children: [
-                            { type: "input", id: "command-query", placeholder: "Digite um comando...", onChange: "command.query-changed" },
-                            { type: "list", id: "command-results", source: "NysonStudioCommands.registry", onSelect: "command.invoke" },
-                            { type: "button", id: "close-command-palette", text: "Fechar", action: "command.close" }
+                            { type: "input", id: "command-query", placeholder: "Digite um comando...", height: 46 },
+                            { type: "list", id: "command-results", source: "NysonStudioCommands.registry", grow: true },
+                            { type: "button", id: "close-command-palette", height: 44, text: "Fechar", action: "command.close" }
                         ]
                     },
                     {
-                        type: "overlay",
-                        id: "settings-modal",
-                        visibleWhen: "settingsVisible",
+                        type: "overlay", id: "settings-modal", visibleWhen: "settingsVisible",
                         children: [
-                            { type: "text", text: "CONFIGURAÇÕES", style: "panel-heading" },
-                            { type: "text", text: "Configurações do Nyson Studio", style: "muted" },
-                            { type: "button", text: "Fechar", action: "settings.close" }
+                            { type: "text", height: 44, text: "CONFIGURAÇÕES", style: "panel-heading" },
+                            { type: "text", height: 40, text: "Configurações do Nyson Studio", style: "muted" },
+                            { type: "button", height: 44, text: "Fechar", action: "settings.close" }
                         ]
                     },
                     {
-                        type: "overlay",
-                        id: "search-panel",
-                        visibleWhen: "searchVisible",
+                        type: "overlay", id: "search-panel", visibleWhen: "searchVisible",
                         children: [
-                            { type: "text", text: "BUSCAR ARQUIVOS", style: "panel-heading" },
-                            { type: "input", id: "file-search", placeholder: "Busca de arquivos em desenvolvimento", enabled: false },
-                            { type: "button", text: "Fechar", action: "search.close" }
+                            { type: "text", height: 44, text: "BUSCAR ARQUIVOS", style: "panel-heading" },
+                            { type: "input", id: "file-search", height: 46, placeholder: "Buscar arquivos" },
+                            { type: "button", height: 44, text: "Fechar", action: "search.close" }
                         ]
                     },
                     {
-                        type: "row",
-                        id: "status-bar",
-                        height: 24,
+                        type: "row", id: "status-bar", height: 28, background: "#071321",
                         children: [
-                            { type: "text", text: "Nyson 0.3 · Android", style: "status-left" },
+                            { type: "text", width: 210, text: "Nyson 0.3  ·  Android", style: "status-left" },
                             { type: "spacer" },
-                            { type: "text", textBinding: "status", style: "status-right" }
+                            { type: "text", width: 300, textBinding: "status", style: "status-right" }
                         ]
                     }
                 ]
