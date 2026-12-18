@@ -275,12 +275,15 @@ fn emit_draw_rect(x, y, width, height, color) {
     }
 }
 
-fn emit_draw_text(x, y, scale, value) {
+fn emit_draw_text_color(x, y, size, font, color, value) {
     if text.to_string(value) != "" {
-        io.write_line("DRAW_TEXT\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + text.to_string(scale) + "\t" + json_quote(value))
+        io.write_line("DRAW_TEXT\t" + text.to_string(x) + "\t" + text.to_string(y) + "\t" + text.to_string(size) + "\t" + font + "\t" + color + "\t" + json_quote(value))
     }
 }
 
+fn emit_draw_text(x, y, size, value) {
+    emit_draw_text_color(x, y, size, "sans", "#EAF3FC", value)
+}
 fn emit_draw_node(node, studio, layouts) {
     let id = text.to_string(object_field(node, "id", ""))
     let kind = text.to_string(object_field(node, "type", ""))
