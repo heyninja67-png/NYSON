@@ -94,7 +94,7 @@ static int start_runner(Host*h){
     if(chdir(root)!=0){
         LOGE("Cannot enter Nyson app data directory %s: %s",root,strerror(errno));
         h->runner_error=1;
-        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR\\tCHDIR_FAILED");
+        safe_copy(h->runner_error_text,sizeof(h->runner_error_text),"ERROR_CHDIR_FAILED");
         return -1;
     }
     LOGI("Nyson working directory: %s",root);
