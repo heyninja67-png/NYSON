@@ -53,6 +53,80 @@ jobs:
           ./build/nyson eval tests/v3_modules.nys
           ./build/nyson eval tests/studio_modules.nys
           ./build/nyson eval apps/studio/boot.nys
+      - name: Smoke-test the interactive Studio runner bootstrap
+        run: |
+          printf 'QUIT\n' | timeout 30 ./build/nyson eval apps/studio/runner.nys | tee build/studio-runner-bootstrap.log
+          grep -q '^READY          ./build/nyson eval tests/compiler.nys
+          ./build/nyson eval tests/runtime_contract.nys
+          ./build/nyson eval tests/math.nys
+          ./build/nyson eval tests/result.nys
+          ./build/nyson eval tests/collections.nys
+
+      - name: Diagnose Nyson compiler stages
+        run: ./build/nyson eval tests/bootstrap-compile-debug.nys
+
+      - name: Bootstrap the Nyson compiler and build a program
+        run: |
+          ./build/nyson build examples/hello.nys -o build/hello.nyc
+          ./build/nyson verify build/hello.nyc
+          ./build/nyson run build/hello.nyc
+
+      - name: Verify bytecode encode/decode round trip
+        run: ./build/nyson eval tests/bytecode-roundtrip.nys
+
+      - name: Run generated Nyson bytecode fixtures
+        run: |
+          mkdir -p build/fixtures
+          for source in tests/fixtures/*.nys; do
+            name="$(basename "$source" .nys)"
+            output="build/fixtures/$name.nyc"
+            echo "Building $source"
+            ./build/nyson build "$source" -o "$output"
+            ./build/nyson verify "$output"
+            ./build/nyson run "$output"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-stage0-linux-x64
+          path: |
+            build/nyson
+            build/hello.nyc
+          if-no-files-found: error
+
+  stage0-android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install pinned Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Prepare the isolated bootstrap source
+        run: |
+          mkdir -p build
+          gzip -dc bootstrap/native/stage0.c.gz > build/stage0.c
+          perl -0pi -e 's/Array array;/Array *array;/; s/v\.type = V_ARRAY; return v;/v.type = V_ARRAY; v.as.array = xmalloc(sizeof(Array)); memset(v.as.array, 0, sizeof(Array)); return v;/; s/Array \*a = &v->as\.array;/Array *a = v->as.array;/; s/\.as\.array\.(len|items|cap)/.as.array->$1/g; s/->as\.array\.(len|items|cap)/->as.array->$1/g' build/stage0.c
+
+      - name: Compile Stage 0 for Android ARM64
+        run: |
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          "$CLANG" -std=c11 -O2 -Wall -Wextra build/stage0.c -lm -o build/nyson-android-arm64
+          file build/nyson-android-arm64
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h build/nyson-android-arm64 | grep -E 'Class:|Machine:'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyson-stage0-android-arm64
+          path: build/nyson-android-arm64
+          if-no-files-found: error
+ build/studio-runner-bootstrap.log
           ./build/nyson eval tests/compiler.nys
           ./build/nyson eval tests/runtime_contract.nys
           ./build/nyson eval tests/math.nys
