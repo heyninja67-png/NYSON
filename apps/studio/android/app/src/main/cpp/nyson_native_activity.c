@@ -117,7 +117,7 @@ static int start_runner(Host*h){
         setvbuf(stderr,NULL,_IONBF,0);
         dprintf(STDOUT_FILENO,"BOOTSTRAP\tENTER_MAIN\n");
         if(chdir(root)!=0){dprintf(STDOUT_FILENO,"ERROR\tCHDIR_FAILED errno=%d\n",errno);_exit(126);}
-        char *argv[]={"nyson","run","apps/studio/runner.nys",NULL};
+        char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
         int rc=runtime_main(3,argv);
         _exit(rc);
     }
