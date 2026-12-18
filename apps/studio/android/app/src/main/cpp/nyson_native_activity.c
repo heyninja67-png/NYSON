@@ -111,12 +111,13 @@ static int start_runner(Host*h){
     if(child==0){
         dup2(to[0],STDIN_FILENO);
         dup2(from[1],STDOUT_FILENO);
+        dup2(from[1],STDERR_FILENO);
         close(to[0]);close(to[1]);close(from[0]);close(from[1]);
         setvbuf(stdout,NULL,_IONBF,0);
         setvbuf(stderr,NULL,_IONBF,0);
         dprintf(STDOUT_FILENO,"BOOTSTRAP\tENTER_MAIN\n");
         if(chdir(root)!=0){dprintf(STDOUT_FILENO,"ERROR\tCHDIR_FAILED errno=%d\n",errno);_exit(126);}
-        char *argv[]={"nyson","eval","apps/studio/runner.nys",NULL};
+        char *argv[]={"nyson","run","apps/studio/runner.nys",NULL};
         int rc=runtime_main(3,argv);
         _exit(rc);
     }
