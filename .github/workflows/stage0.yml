@@ -61,11 +61,10 @@ jobs:
 
       - name: Smoke-test the interactive Studio runner bootstrap
         run: |
-          printf 'QUIT\\n' | timeout 30 ./build/nyson eval apps/studio/runner.nys | tee build/studio-runner-bootstrap.log
+          printf 'QUIT\n' | timeout 30 ./build/nyson eval apps/studio/runner.nys | tee build/studio-runner-bootstrap.log
           grep -q '^READY$' build/studio-runner-bootstrap.log
 
       - name: Diagnose Nyson compiler stages
-        run: ./build/nyson eval tests/bootstrap-compile-debug.nys
         run: ./build/nyson eval tests/bootstrap-compile-debug.nys
 
       - name: Bootstrap the Nyson compiler and build a program
